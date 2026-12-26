@@ -11,6 +11,7 @@ class_name RegionWorld
 @onready var quest_label: Label = $HUD/Quest
 @onready var message_label: Label = $HUD/Message
 @onready var boss_spawner: BossEncounterSpawner = $BossSpawner
+@onready var shrine: CheckpointShrine = $ForestShrine
 
 var message_timer: float = 0.0
 var boss_defeated: bool = false
@@ -20,6 +21,7 @@ func _ready() -> void:
 		player.global_position = RegionProgression.consume_pending_spawn()
 	player.health_changed.connect(_on_health_changed)
 	player.charges_changed.connect(_on_charges_changed)
+	shrine.activated.connect(_on_checkpoint_activated)
 	boss_spawner.boss_health_changed.connect(_on_boss_health_changed)
 	boss_spawner.boss_defeated.connect(_on_boss_defeated)
 	_on_health_changed(player.health, player.max_health)
@@ -66,3 +68,8 @@ func _interact_with_story_npc() -> bool:
 func _show_message(message: String, duration: float) -> void:
 	message_label.text = message
 	message_timer = duration
+
+func _on_checkpoint_activated(spawn_position: Vector2) -> void:
+	player.restore_at_checkpoint(spawn_position)
+	RegionProgression.capture_player_state(player, spawn_position)
+	_show_message("Santuário da Floresta ativado. Seu ponto de retorno foi salvo.", 4.0)
