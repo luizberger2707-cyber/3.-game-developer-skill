@@ -41,5 +41,29 @@ func _run() -> void:
 	await process_frame
 	assert(duplicate.is_queued_for_deletion(), "A collected objective must not respawn after reload")
 
-	print("PASS: quest objective collection persists and cannot award duplicate progress after reload.")
+
+	# An objective touched before its quest is accepted must not be consumed.
+	var inactive: StoryQuestObjective = ObjectiveScene.instantiate()
+	inactive.npc_id = "talo"
+	inactive.objective_index = 998
+	root.add_child(inactive)
+	await process_frame
+	inactive._on_body_entered(player)
+	var inactive_save := ConfigFile.new()
+	assert(inactive_save.load(OBJECTIVE_SAVE) == OK)
+	assert(not bool(inactive_save.get_value("collected", "talo_998", false)), "An inactive quest must not consume its objective")
+	assert(QuestRegistry.start("talo"), "The quest should be startable after the initial interaction")
+
+	var accepted: StoryQuestObjective = ObjectiveScene.instantiate()
+	accepted.npc_id = "talo"
+	accepted.objective_index = 998
+	root.add_child(accepted)
+	await process_frame
+	accepted._on_body_entered(player)
+	assert(QuestRegistry.status("talo").progress == 1, "The objective should award progress after the quest is accepted")
+	var accepted_save := ConfigFile.new()
+	assert(accepted_save.load(OBJECTIVE_SAVE) == OK)
+	assert(bool(accepted_save.get_value("collected", "talo_998", false)), "Accepted objective must be persisted")
+
+	print("PASS: quest objective persistence, inactive rollback and duplicate prevention.")
 	quit(0)
