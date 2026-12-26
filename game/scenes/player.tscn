@@ -34,6 +34,11 @@ monitoring = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea"]
 shape = SubResource("RectangleShape_attack")
 
+[node name="SlashVisual" type="Polygon2D" parent="AttackArea"]
+z_index = 2
+polygon = PackedVector2Array(-28, 10, -8, -16, 18, -22, 9, -5, 31, 0, 7, 8, -9, 23)
+color = Color(0.48, 0.96, 0.88, 0.78)
+
 [node name="Camera2D" type="Camera2D" parent="."]
 position_smoothing_enabled = true
 position_smoothing_speed = 7.0
