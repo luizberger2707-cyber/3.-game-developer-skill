@@ -1,71 +1,63 @@
-# Metroidvania Studio — Specialist Skill Suite
+# LEGENDS OF THE FRACTURED WORLD
 
-Conjunto modular de Skills e perfis de agentes para planejar, construir, testar e polir **LEGENDS OF THE FRACTURED WORLD**, um Metroidvania 2D original de fantasia sombria + épica.
+Projeto de um Metroidvania 2D original de fantasia sombria e aventura, desenvolvido em **Godot 4.3 + GDScript**.
 
-## Projeto
+## Visão do jogo
 
 - Protagonista: Veyr.
 - Mundo: Elyndra, fragmentado após A Ruptura.
-- Engine planejada: Godot 4 + GDScript.
-- Escala pretendida: 15 regiões, cerca de 40 chefes, 80+ inimigos, 25 NPCs importantes, 20+ habilidades, 10 armas, 50 missões secundárias, 30+ áreas secretas e 4 finais.
-- Esses números são metas de design, não conteúdo implementado.
+- Rota principal planejada: 15 regiões conectadas por habilidades e atalhos.
+- Escopo de design: 40 chefes, 80 inimigos, 25 NPCs importantes, 22 habilidades, 10 estilos de arma, 50 missões secundárias, 30 áreas secretas e 4 finais.
+- Idiomas planejados: português, inglês, chinês, hindi, espanhol, francês, árabe, bengali, russo e urdu.
+- Controles: teclado, mouse e gamepad, com remapeamento.
 
-## Orquestrador
+Os números acima descrevem o escopo de design. A existência de dados, cenas ou protótipos não significa que todo esse conteúdo esteja finalizado ou validado em jogabilidade.
 
-- `SKILL.md` — coordena especialistas, processo, decisões de projeto e critérios de qualidade.
+## Estado técnico atual
 
-## 20 Skills especialistas
+O projeto Godot está em `game/`. A cena inicial é o menu principal.
 
-| Skill | Responsabilidade |
-|---|---|
-| `.agents/skills/metroidvania-design/SKILL.md` | Visão criativa, pilares e identidade |
-| `.agents/skills/metroidvania-gameplay/SKILL.md` | Loop central, habilidades e progressão |
-| `.agents/skills/player-movement/SKILL.md` | Movimento e plataforma |
-| `.agents/skills/combat-enemy-design/SKILL.md` | Combate e inimigos |
-| `.agents/skills/boss-design/SKILL.md` | Chefes, fases e arenas |
-| `.agents/skills/world-map-progression/SKILL.md` | Mapa, gates e atalhos |
-| `.agents/skills/level-design-platforming/SKILL.md` | Salas, puzzles e segredos |
-| `.agents/skills/art-animation/SKILL.md` | Arte, sprites e animação |
-| `.agents/skills/ui-map-accessibility/SKILL.md` | HUD, mapa e acessibilidade |
-| `.agents/skills/audio-atmosphere/SKILL.md` | Música e atmosfera |
-| `.agents/skills/narrative-lore/SKILL.md` | História e narrativa ambiental |
-| `.agents/skills/godot-implementation/SKILL.md` | Implementação em Godot 4 |
-| `.agents/skills/qa-performance-release/SKILL.md` | Testes, desempenho e builds |
-| `.agents/skills/production-scope/SKILL.md` | Escopo e produção |
-| `.agents/skills/game-feel/SKILL.md` | Resposta dos controles e feedback |
-| `.agents/skills/camera-director/SKILL.md` | Câmera 2D e enquadramento |
-| `.agents/skills/quest-npc-systems/SKILL.md` | NPCs, diálogos e missões |
-| `.agents/skills/vfx-specialist/SKILL.md` | Efeitos visuais 2D |
-| `.agents/skills/game-economy-balance/SKILL.md` | Economia e balanceamento |
-| `.agents/skills/world-simulation/SKILL.md` | Estados persistentes e eventos do mundo |
+Já existem implementações e protótipos para:
+- Movimento de Veyr, pulo variável, coyote time, jump buffer, dash, cura e combate corpo a corpo.
+- HUD, checkpoints, salvamento local e transição entre regiões.
+- Manifesto com 15 regiões, salas planejadas, rota principal e atalhos condicionais.
+- Cenas-base regionais e spawners reutilizáveis.
+- Controlador compartilhado e cenas de dados para 40 chefes; cada encontro ainda precisa de identidade visual, mecânicas próprias, integração de arena e playtest.
+- 25 NPCs, catálogo de diálogos por estado e APIs de objetivos/missões; integração narrativa e objetivos no mundo ainda incompletos.
+- Menu, configurações, créditos, volume, temas visuais e remapeamento de controles.
+- Primeira camada de interface localizada em 10 idiomas. Diálogos, missões, itens, história, fontes e qualidade RTL ainda precisam de cobertura completa.
+- Protótipo de música procedural; trilha final, temas de chefes, efeitos sonoros e mixagem ainda pendentes.
 
-## 6 perfis de agentes personalizados
+## Verificação automatizada
 
-Em `.github/agents/`:
-- `game-feel.agent.md`
-- `camera-director.agent.md`
-- `quest-npc-systems.agent.md`
-- `vfx-specialist.agent.md`
-- `game-economy-balance.agent.md`
-- `world-simulation.agent.md`
+O workflow **Godot validation** executa:
+1. Auditoria de recompensas e economia.
+2. Validação estrutural do manifesto das 15 regiões.
+3. Importação do projeto e compilação de scripts.
+4. Inicialização headless da cena principal.
+5. Testes smoke de localização, controles, chefes, diálogos, progressão e conteúdo regional.
 
-Esses perfis podem ser usados por ambientes compatíveis com agentes customizados, como instruções de especialistas. Não são processos autônomos executando em segundo plano e não são instalados automaticamente no ChatGPT.
+Um teste automatizado aprovado não substitui testes manuais de jogabilidade, acessibilidade, desempenho e builds finais. Consulte a aba Actions do GitHub para o resultado mais recente.
 
-## Método de trabalho
+## Próximas prioridades
 
-1. Consolidar a visão e o mapa de progressão.
-2. Prototipar movimento, câmera e combate.
-3. Construir uma vertical slice integrada.
-4. Testar, balancear e corrigir.
-5. Expandir o mundo por etapas.
-6. Validar progressão, salvamento, desempenho e exportação.
+1. Manter toda a suíte de CI verde e corrigir erros de regressão.
+2. Consolidar movimento, combate, colisões e feedback do jogador.
+3. Integrar regiões em uma rota realmente jogável, com salas, gates, checkpoints e retornos.
+4. Tornar chefes e inimigos distintos em comportamento, arenas, animação e áudio.
+5. Conectar NPCs, missões, segredos, recompensas e finais aos eventos do mundo.
+6. Completar localização, acessibilidade, arte, animação, música e efeitos.
+7. Fazer playtests humanos, balanceamento, otimização e exportação para Windows.
 
-## Compatibilidade
+## Skills e perfis de especialistas
 
-As Skills seguem a estrutura aberta Agent Skills: https://agentskills.io/specification.
+A pasta `.agents/` contém instruções reutilizáveis para áreas como design de Metroidvania, gameplay, movimento, combate, chefes, level design, arte, áudio, narrativa, Godot, QA e produção. Os perfis são orientações de trabalho; não são processos autônomos executando continuamente.
 
-Os arquivos estão versionados no GitHub. Eles não são instalados automaticamente no ChatGPT: o ambiente ou agente utilizado precisa oferecer suporte e carregar as Skills.
+## Estrutura
 
-## Estado atual
+- `game/` — projeto Godot.
+- `docs/` — design, roadmap, relatórios e especificações.
+- `tools/` — validadores e auditorias automatizadas.
+- `.agents/` — skills e perfis especializados.
 
-A equipe de design foi ampliada para 20 Skills e 6 perfis de agentes personalizados. Isso fortalece o planejamento, mas não significa que o jogo já esteja implementado. O próximo passo é inspecionar/criar o projeto Godot e começar pela fundação técnica: movimento, câmera, game feel e combate.
+**Regra de produção:** só marcar um recurso como concluído quando estiver implementado e houver evidência adequada de validação. Cenas placeholder e documentos de design não contam como conteúdo final.
