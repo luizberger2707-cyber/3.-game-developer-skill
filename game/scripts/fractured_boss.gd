@@ -17,6 +17,8 @@ var defeated_once: bool = false
 var attack_cooldown: float = 0.0
 var attack_index: int = 0
 var current_move: String = ""
+# One hit per player per attack prevents a single overlap from draining health every frame.
+var hit_targets: Dictionary = {}
 @onready var visual: Polygon2D = $Visual
 @onready var warning: Polygon2D = $Warning
 @onready var attack_area: Area2D = $AttackArea
@@ -91,6 +93,7 @@ func _begin_telegraph() -> void:
 	warning.scale = Vector2(1.0 + float(phase - 1) * 0.2, 1.0)
 	visual.modulate = Color(1.0, 0.55, 0.25, 1.0)
 func _activate_attack() -> void:
+	hit_targets.clear()
 	state = "attack"
 	warning.visible = false
 	visual.modulate = Color(1.0, 0.82, 0.52, 1.0)
@@ -165,9 +168,14 @@ func _activate_attack() -> void:
 	attack_area.set_deferred("monitoring", true)
 func _damage_overlapping_targets() -> void:
 	for body in attack_area.get_overlapping_bodies():
-		if body.is_in_group("player") and body.has_method("take_damage"):
-			var damage := 2 if phase >= 2 and current_move.contains("slam") else 1
-			body.take_damage(damage, global_position)
+		if not body.is_in_group("player") or not body.has_method("take_damage"):
+			continue
+		var target_id := body.get_instance_id()
+		if hit_targets.has(target_id):
+			continue
+		hit_targets[target_id] = true
+		var damage := 2 if phase >= 2 and current_move.contains("slam") else 1
+		body.take_damage(damage, global_position)
 func take_damage(amount: int, attack_direction: int) -> void:
 	if defeated_once or amount <= 0: return
 	health = maxi(0, health - amount)
