@@ -6,6 +6,9 @@ config/name="Legends of the Fractured World"
 run/main_scene="res://scenes/world.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
+[autoload]
+RegionProgression="*res://scripts/region_progression.gd"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
