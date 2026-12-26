@@ -5,6 +5,13 @@ func _initialize() -> void:
 	call_deferred("_run_tests")
 func _run_tests() -> void:
 	assert(BossRosterData.ROWS.size() == 40, "Expected 40 boss definitions")
+	# The same target may only be registered once during one attack.
+	var hit_guard := FracturedBoss.new()
+	assert(hit_guard._register_target_hit(12345), "First hit should be accepted")
+	assert(not hit_guard._register_target_hit(12345), "Repeated hit in the same attack must be rejected")
+	hit_guard.hit_targets.clear()
+	assert(hit_guard._register_target_hit(12345), "A new attack should allow a fresh hit")
+	hit_guard.free()
 	for boss_id in BossRosterData.all_ids():
 		var definition: Dictionary = BossRosterData.get_boss(boss_id)
 		assert(not definition.is_empty())
