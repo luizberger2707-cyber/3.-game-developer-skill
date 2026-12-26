@@ -30,6 +30,10 @@ func _ready() -> void:
 	quest_label.text = "MISSÃO: encontre a Memória Cristalina"
 	message_label.text = "Fale com o Ancião usando E."
 	_load_progress()
+	if RegionProgression.has_pending_spawn:
+		player.global_position = RegionProgression.consume_pending_spawn()
+	if RegionProgression.current_region == "emerald_forest":
+		call_deferred("_resume_forest")
 
 func _process(delta: float) -> void:
 	if message_timer > 0.0:
@@ -137,3 +141,6 @@ func _interact_with_story_npc() -> bool:
 			_show_message(npc.display_name() + ": " + npc.interact(), 6.0)
 			return true
 	return false
+
+func _resume_forest() -> void:
+	get_tree().change_scene_to_file("res://scenes/regions/emerald_forest.tscn")
