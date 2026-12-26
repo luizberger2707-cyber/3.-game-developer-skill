@@ -1,0 +1,68 @@
+extends Node2D
+class_name RegionWorld
+
+@export var region_id: String = "emerald_forest"
+@export var region_title: String = "FLORESTA ESMERALDA"
+
+@onready var player: VeyrController = $Player
+@onready var health_label: Label = $HUD/Health
+@onready var charges_label: Label = $HUD/Charges
+@onready var boss_label: Label = $HUD/BossHealth
+@onready var quest_label: Label = $HUD/Quest
+@onready var message_label: Label = $HUD/Message
+@onready var boss_spawner: BossEncounterSpawner = $BossSpawner
+
+var message_timer: float = 0.0
+var boss_defeated: bool = false
+
+func _ready() -> void:
+	if RegionProgression.has_pending_spawn:
+		player.global_position = RegionProgression.consume_pending_spawn()
+	player.health_changed.connect(_on_health_changed)
+	player.charges_changed.connect(_on_charges_changed)
+	boss_spawner.boss_health_changed.connect(_on_boss_health_changed)
+	boss_spawner.boss_defeated.connect(_on_boss_defeated)
+	_on_health_changed(player.health, player.max_health)
+	_on_charges_changed(player.heal_charges, player.max_heal_charges)
+	boss_label.text = "THORNMOTHER VIRE — RASTRO DA RAIZ-MÃE"
+	quest_label.text = "EXPLORE: encontre Aru, Vell e a Raiz-Mãe"
+	message_label.text = "A Floresta Esmeralda guarda caminhos entre as raízes."
+	if RegionProgression.has_visited(region_id):
+		message_label.text = "Você retornou à Floresta Esmeralda."
+
+func _process(delta: float) -> void:
+	if message_timer > 0.0:
+		message_timer -= delta
+		if message_timer <= 0.0:
+			message_label.text = "E: conversar / atravessar   J: atacar   SHIFT: impulso"
+	if Input.is_action_just_pressed("interact"):
+		if _interact_with_story_npc():
+			return
+		_show_message("As raízes sussurram. Procure os habitantes da clareira.", 2.5)
+
+func _on_health_changed(current: int, maximum: int) -> void:
+	health_label.text = "VIDA  " + "◆ ".repeat(current) + "◇ ".repeat(maximum - current)
+
+func _on_charges_changed(current: int, maximum: int) -> void:
+	charges_label.text = "ESSÊNCIA  " + "✦ ".repeat(current) + "· ".repeat(maximum - current)
+
+func _on_boss_health_changed(current: int, maximum: int) -> void:
+	boss_label.text = "THORNMOTHER VIRE  " + "■ ".repeat(current) + "□ ".repeat(maximum - current)
+
+func _on_boss_defeated(defeated_id: String, reward: String) -> void:
+	boss_defeated = true
+	RegionProgression.unlock_ability("Gancho de Esporos")
+	boss_label.text = "RAIZ-MÃE LIBERTADA"
+	quest_label.text = "HABILIDADE DESBLOQUEADA: GANCHO DE ESPOROS"
+	_show_message("Thornmother Vire foi derrotada. O Gancho de Esporos despertou em Veyr.", 7.0)
+
+func _interact_with_story_npc() -> bool:
+	for npc in get_tree().get_nodes_in_group("story_npcs"):
+		if npc is StoryNPC and npc.overlaps_body(player):
+			_show_message(npc.display_name() + ": " + npc.interact(), 6.0)
+			return true
+	return false
+
+func _show_message(message: String, duration: float) -> void:
+	message_label.text = message
+	message_timer = duration
