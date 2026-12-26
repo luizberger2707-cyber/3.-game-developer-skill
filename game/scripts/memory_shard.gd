@@ -1,4 +1,5 @@
 extends Area2D
+class_name MemoryShard
 signal collected
 
 var taken: bool = false
