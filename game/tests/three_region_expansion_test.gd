@@ -1,54 +1,15 @@
 extends SceneTree
 
 const CASES := [
-	{
-		"path": "res://scenes/regions/sunken_abyss.tscn",
-		"region": "sunken_abyss",
-		"boss": "drowned_bell",
-		"npcs": 2,
-		"previous": "emerald_forest",
-		"next": "bone_desert"
-	},
-	{
-		"path": "res://scenes/regions/bone_desert.tscn",
-		"region": "bone_desert",
-		"boss": "ossuary_colossus",
-		"npcs": 1,
-		"previous": "sunken_abyss",
-		"next": "sky_city"
-	},
-	{
-		"path": "res://scenes/regions/sky_city.tscn",
-		"region": "sky_city",
-		"boss": "seraph_broken_lift",
-		"npcs": 2,
-		"previous": "bone_desert",
-		"next": "frozen_mountains"
-	}
-	{
-		"path": "res://scenes/regions/frozen_mountains.tscn",
-		"region": "frozen_mountains",
-		"boss": "frozen_hour",
-		"npcs": 2,
-		"previous": "sky_city",
-		"next": "eternal_volcano"
-	},
-	{
-		"path": "res://scenes/regions/eternal_volcano.tscn",
-		"region": "eternal_volcano",
-		"boss": "cinder_sovereign",
-		"npcs": 2,
-		"previous": "frozen_mountains",
-		"next": "cursed_swamp"
-	},
-	{
-		"path": "res://scenes/regions/cursed_swamp.tscn",
-		"region": "cursed_swamp",
-		"boss": "mire_matron",
-		"npcs": 1,
-		"previous": "eternal_volcano",
-		"next": "mushroom_kingdom"
-	}
+	{"path":"res://scenes/regions/sunken_abyss.tscn","region":"sunken_abyss","boss":"drowned_bell","npcs":2,"previous":"emerald_forest","next":"bone_desert"},
+	{"path":"res://scenes/regions/bone_desert.tscn","region":"bone_desert","boss":"ossuary_colossus","npcs":1,"previous":"sunken_abyss","next":"sky_city"},
+	{"path":"res://scenes/regions/sky_city.tscn","region":"sky_city","boss":"seraph_broken_lift","npcs":2,"previous":"bone_desert","next":"frozen_mountains"},
+	{"path":"res://scenes/regions/frozen_mountains.tscn","region":"frozen_mountains","boss":"frozen_hour","npcs":2,"previous":"sky_city","next":"eternal_volcano"},
+	{"path":"res://scenes/regions/eternal_volcano.tscn","region":"eternal_volcano","boss":"cinder_sovereign","npcs":2,"previous":"frozen_mountains","next":"cursed_swamp"},
+	{"path":"res://scenes/regions/cursed_swamp.tscn","region":"cursed_swamp","boss":"mire_matron","npcs":1,"previous":"eternal_volcano","next":"mushroom_kingdom"},
+	{"path":"res://scenes/regions/mushroom_kingdom.tscn","region":"mushroom_kingdom","boss":"mycella_shared_crown","npcs":2,"previous":"cursed_swamp","next":"forgotten_cathedral"},
+	{"path":"res://scenes/regions/forgotten_cathedral.tscn","region":"forgotten_cathedral","boss":"unwritten_bishop","npcs":2,"previous":"mushroom_kingdom","next":"soul_garden"},
+	{"path":"res://scenes/regions/soul_garden.tscn","region":"soul_garden","boss":"ashas_regret","npcs":1,"previous":"forgotten_cathedral","next":"mechanical_empire"}
 ]
 
 func _initialize() -> void:
@@ -56,15 +17,22 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var progression: Node = root.get_node("RegionProgression")
-	for ability in ["Gancho de Esporos", "Pulso de Maré", "Véu de Areia", "Asa de Retorno", "Âncora Gravitacional", "Núcleo Térmico", "Sopro Purificador"]:
+	var abilities := [
+		"Gancho de Esporos", "Pulso de Maré", "Véu de Areia", "Asa de Retorno",
+		"Âncora Gravitacional", "Núcleo Térmico", "Sopro Purificador",
+		"Passo Micelial", "Ressonância", "Passagem Etérea"
+	]
+	for ability in abilities:
 		progression.unlock_ability(ability)
-	assert(progression.can_travel("emerald_forest", "sunken_abyss"))
-	assert(progression.can_travel("sunken_abyss", "bone_desert"))
-	assert(progression.can_travel("bone_desert", "sky_city"))
-	assert(progression.can_travel("sky_city", "frozen_mountains"))
-	assert(progression.can_travel("frozen_mountains", "eternal_volcano"))
-	assert(progression.can_travel("eternal_volcano", "cursed_swamp"))
-	assert(progression.can_travel("cursed_swamp", "mushroom_kingdom"))
+	var routes := [
+		["emerald_forest", "sunken_abyss"], ["sunken_abyss", "bone_desert"],
+		["bone_desert", "sky_city"], ["sky_city", "frozen_mountains"],
+		["frozen_mountains", "eternal_volcano"], ["eternal_volcano", "cursed_swamp"],
+		["cursed_swamp", "mushroom_kingdom"], ["mushroom_kingdom", "forgotten_cathedral"],
+		["forgotten_cathedral", "soul_garden"], ["soul_garden", "mechanical_empire"]
+	]
+	for route in routes:
+		assert(progression.can_travel(str(route[0]), str(route[1])), "Route gate failed: %s -> %s" % [route[0], route[1]])
 
 	for data in CASES:
 		var packed := load(str(data.path)) as PackedScene
@@ -84,5 +52,5 @@ func _run() -> void:
 		region.queue_free()
 		await process_frame
 
-	print("PASS: six expanded regions, gates, checkpoints, NPCs, objectives and bosses.")
+	print("PASS: nine expanded regions, gates, checkpoints, NPCs, objectives and bosses.")
 	quit(0)
