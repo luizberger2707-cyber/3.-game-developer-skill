@@ -23,6 +23,10 @@ func _ready() -> void:
 	MusicDirector.play_region(region_id)
 	if RegionProgression.has_pending_spawn:
 		player.global_position = RegionProgression.consume_pending_spawn()
+	# Restore the health and healing charges captured before travelling.
+	# Without this, every newly loaded region silently resets the player to
+	# the controller's scene defaults even though progression saved a snapshot.
+	RegionProgression.apply_player_state(player)
 	player.health_changed.connect(_on_health_changed)
 	player.charges_changed.connect(_on_charges_changed)
 	shrine.activated.connect(_on_checkpoint_activated)
