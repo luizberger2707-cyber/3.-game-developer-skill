@@ -1,28 +1,33 @@
-# LEGENDS OF THE FRACTURED WORLD — projeto Godot
+# Legends of the Fractured World — Godot project
 
-## Requisitos
-- Godot 4.3 ou superior.
-- Nenhum asset externo é necessário nesta etapa.
+This is the playable project folder for the 2D Metroidvania.
 
-## Como abrir
-1. Baixe ou clone este repositório.
-2. Abra o Godot Project Manager.
-3. Clique em **Importar** e selecione a pasta `game`.
-4. Abra o projeto e pressione **F5**.
+## Requirements
+- Godot **4.3** or newer (the automated validation currently pins 4.3).
 
-## Controles
-- A / D ou setas: mover.
-- Espaço: pular (soltar cedo faz um salto menor).
-- J: atacar.
+## Open the project
+1. Download or clone this repository.
+2. In Godot Project Manager, choose **Import**.
+3. Select `game/project.godot`.
+4. Run the project with F6/F5 or the Play button.
 
-## Conteúdo implementado no repositório
-- Veyr: movimentação horizontal, aceleração, gravidade, salto variável, coyote time e jump buffer.
-- Câmera suavizada.
-- Ataque corpo a corpo com área de acerto, dano e tempo de recarga.
-- Vida do jogador, invulnerabilidade temporária, empurrão ao receber dano e reinício após perder toda a vida.
-- Inimigo inicial Ashen Crawler: patrulha simples, vida, reação ao golpe e dano por contato.
-- Dois inimigos colocados no cenário de teste.
-- HUD provisório para exibir vida.
+## Current controls
+- **A / D** or **Left / Right arrows**: move
+- **Space**: jump
+- **J**: melee attack
 
-## Validação
-Os arquivos estão no GitHub, mas ainda não foram executados no Godot neste ambiente. Abra o projeto no Godot 4.3+ e confira a aba **Erros** antes de considerar esta fatia validada. Ajustes de sensação de combate e colisões dependem de playtest.
+## Current playable slice
+- Veyr's movement includes acceleration, air control, coyote time and jump buffering.
+- Melee combat has a short active hit window, cooldown and one-hit-per-swing target tracking.
+- Veyr has health, temporary invulnerability and knockback.
+- Ashen Crawlers patrol, damage the player on contact, take hits and briefly recoil.
+- The HUD displays the player's health.
+
+## Validation
+A GitHub Actions workflow in `.github/workflows/godot-validation.yml` imports the project in headless Godot 4.3 and launches the main scene. A successful workflow run is the automated engine-level validation; it does not replace hands-on gameplay testing.
+
+## Current limitations
+- Art is still placeholder geometry.
+- No checkpoint/save system yet.
+- Player defeat currently restores health and returns Veyr to the initial position.
+- This is the first playable slice, not the complete planned game.
