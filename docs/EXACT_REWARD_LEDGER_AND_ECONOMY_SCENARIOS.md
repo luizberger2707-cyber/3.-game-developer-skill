@@ -35,7 +35,7 @@
 | 19 | a_aurora_guardada | 1 FM + 8 E |
 | 20 | o_primeiro_fogo | 2 MA |
 | 21 | valvulas_do_caldeirao | 3 MA |
-| 22 | o_nome_da_for nalha | 10 E |
+| 22 | o_nome_da_fornalha | 10 E |
 | 23 | mascaras_de_barro | 1 FM |
 | 24 | a_agua_que_cura | 3 MA |
 | 25 | vozes_no_poco | 12 E |
@@ -65,7 +65,7 @@
 | 49 | a_ultima_prova | 2 FM |
 | 50 | um_lugar_para_recomecar | 2 FM + 15 E |
 
-**Quest reward totals:** 26 FM, 32 MA, 207 E. Quest rewards do not include unique non-currency unlocks such as shortcuts, services, cosmetics, map layers or story flags.
+**Quest reward totals:** 26 FM, 37 MA, 228 E. Quest rewards do not include unique non-currency unlocks such as shortcuts, services, cosmetics, map layers or story flags.
 
 ## 3. Exact rewards for 30 secret areas
 | # | Secret ID | Reward |
@@ -101,7 +101,7 @@
 | 29 | cofre_das_quinze | 2 FM |
 | 30 | camara_de_maera | 2 FM |
 
-**Secret reward totals:** 23 FM, 4 MA, 111 E. Secret rewards are one-time. If a secret is also the location of a quest objective, the quest and secret IDs remain distinct and each reward is granted only for its own completion.
+**Secret reward totals:** 22 FM, 4 MA, 133 E. Secret rewards are one-time. If a secret is also the location of a quest objective, the quest and secret IDs remain distinct and each reward is granted only for its own completion.
 
 ## 4. Exact rewards for the 25 optional bosses
 The 15 regional anchor bosses are not repeated here. These are the other 25 entries in the current 40-boss roster.
@@ -134,7 +134,7 @@ The 15 regional anchor bosses are not repeated here. These are the other 25 entr
 | prime_anchor | 2 MA + Selo da Âncora Primordial |
 | origin_regent | Final Secreto (no repeatable currency) |
 
-Optional-boss currency subtotal: 64 E and 14 MA. Story, map, shortcut, technique, material and cosmetic rewards are unique unlock flags/items, not additional currency unless explicitly listed.
+Optional-boss currency subtotal: 82 E and 14 MA. Story, map, shortcut, technique, material and cosmetic rewards are unique unlock flags/items, not additional currency unless explicitly listed.
 
 ## 5. Scenario simulations
 These are deterministic route profiles, not claims about player behavior.
@@ -149,16 +149,16 @@ These are deterministic route profiles, not claims about player behavior.
 ### Curious explorer profile
 Reference profile: complete the main route, 10 side quests (selected from the 50), and 10 secret areas, without optional bosses.
 - Main-route income: 30 MA + 30 FM.
-- Side-quest income is determined by the exact IDs in the journal; across the whole quest set, average per quest is 0.52 FM, 0.64 MA and 4.14 E.
-- Ten secrets provide between 10 and 12 FM if the player chooses the FM-bearing entries, or a lower amount if they choose Ecos-bearing secrets. The journal/map preview communicates reward type before entry.
+- Side-quest income is determined by the exact IDs in the journal; across the whole quest set, average per quest is 0.52 FM, 0.74 MA and 4.56 E.
+- Ten secrets provide between 10 and 14 FM if the player chooses the FM-bearing entries, or a lower amount if they choose Ecos-bearing secrets. The journal/map preview communicates reward type before entry.
 - This profile can afford all health upgrades and one weapon tune path if it completes all 15 anchors; additional optional resources support cosmetic/hint choices. The exact total varies by the ten selected quest and secret IDs, so the UI should show a live ledger rather than promise one fixed total.
 
 ### Completionist profile
 Assuming all 50 quests, all 30 secrets, all 25 optional bosses and all 15 regional anchors are completed:
-- Total income: **48 MA, 79 FM and 389 E**.
-- After all four health upgrades and one full weapon tuning path: **32 MA, 53 FM and 389 E** remain.
+- Total income: **85 MA, 78 FM and 443 E**.
+- After all four health upgrades and one full weapon tuning path: **69 MA, 52 FM and 443 E** remain.
 - A single weapon path remains affordable; tuning every weapon is intentionally not completionist-affordable from these rewards alone. Weapon tuning is a specialization choice, respec is free at hubs, and no player is expected to max all ten.
-- Cosmetic/hint prices must be checked against the 389 E total. The current price bands permit multiple cosmetics and map hints without requiring repeated farming.
+- Cosmetic/hint prices must be checked against the 443 E total. The current price bands permit multiple cosmetics and map hints without requiring repeated farming.
 
 ## 6. Required implementation safeguards
 1. Use the exact IDs in this ledger as persistent reward keys.
