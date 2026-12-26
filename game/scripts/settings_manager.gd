@@ -58,6 +58,21 @@ func _binding_device_type(event: InputEvent) -> String:
  if event is InputEventJoypadButton: return "joy_button"
  if event is InputEventJoypadMotion: return "joy_axis"
  return "unknown"
+
+## Replaces one mapping from the same input-device class without touching
+## the user's mappings for other device classes.
+func replace_binding_for_device(action: String, event: InputEvent) -> bool:
+ if not InputMap.has_action(action):
+  return false
+ var device_type := _binding_device_type(event)
+ if device_type == "unknown" or _has_equivalent_binding(action, event):
+  return false
+ for existing in InputMap.action_get_events(action):
+  if _binding_device_type(existing) == device_type:
+   InputMap.action_erase_event(action, existing)
+   break
+ InputMap.action_add_event(action, event.duplicate(true))
+ return true
 func _load_settings() -> void:
  var c := ConfigFile.new()
  if c.load("user://settings.cfg") != OK: return
@@ -121,18 +136,7 @@ func _input(event: InputEvent) -> void:
    if event is InputEventJoypadButton and not event.pressed: return
    if event is InputEventJoypadMotion and absf(event.axis_value) < 0.55: return
    var action := waiting_action
-   var device_type := _binding_device_type(event)
-   # Replace only one binding from the same device class. Keep the other
-   # keyboard, mouse and gamepad mappings intact.
-   var existing_events := InputMap.action_get_events(action)
-   var replaced := false
-   for existing in existing_events:
-    if _binding_device_type(existing) == device_type:
-     InputMap.action_erase_event(action, existing)
-     replaced = true
-     break
-   if not _has_equivalent_binding(action, event):
-    InputMap.action_add_event(action, event.duplicate(true))
+   replace_binding_for_device(action, event)
    waiting_action = ""
    save_settings()
    get_viewport().set_input_as_handled()
