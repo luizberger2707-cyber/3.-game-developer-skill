@@ -1,0 +1,27 @@
+name: Godot validation
+
+on:
+  push:
+    paths:
+      - "game/**"
+      - ".github/workflows/godot-validation.yml"
+  pull_request:
+    paths:
+      - "game/**"
+      - ".github/workflows/godot-validation.yml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Import project and validate scripts
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --editor --path . --quit
+
+      - name: Launch main scene headlessly
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --quit-after 5
