@@ -5,6 +5,10 @@ func _initialize() -> void:
 	call_deferred("_run_tests")
 func _run_tests() -> void:
 	assert(BossRosterData.ROWS.size() == 40, "Expected 40 boss definitions")
+	assert(ResourceLoader.exists("res://scenes/boss_projectile.tscn"), "Missing boss projectile scene")
+	assert(FracturedBoss.projectile_count_for_move("seed_fan") == 3, "Fan attacks should spawn a spread")
+	assert(FracturedBoss.projectile_count_for_move("line_projectile") == 1, "Line attacks should spawn one projectile")
+	assert(FracturedBoss.projectile_count_for_move("projectile_grid") == 3, "Grid attacks should spawn a spread")
 	assert(FracturedBoss.warning_offset_for_facing(-1).x == -100.0, "Left warning must sit at attack reach")
 	assert(FracturedBoss.warning_offset_for_facing(1).x == 100.0, "Right warning must sit at attack reach")
 	assert(FracturedBoss.warning_scale_for_facing(-1, 1).x < 0.0, "Left-facing warning must mirror")
