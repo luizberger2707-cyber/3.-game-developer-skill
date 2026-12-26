@@ -192,3 +192,14 @@ The six expansion scenes are connected vertical slices, not finished full-size r
 - [ ] Replace polygon placeholders with final original art, animation, VFX and audio.
 
 The new scenes are vertical slices, not finished full-size regions. Enemy variants currently share the existing patrol/contact behavior, and bosses use the shared encounter controller; bespoke implementation and playtesting remain outstanding.
+
+
+## Playable vertical slices 9–11 — 2026-12-26
+- [x] Add connected Império Mecânico, Oceano Perdido and Dimensão Fragmentada scenes, each with distinct palettes, platforms, enemy variants, NPC/objective spawners, checkpoints, route gates and boss encounters.
+- [x] Add Polarity Drone, Brine Stalker and Phase Shade enemy scene variants.
+- [x] Connect Maera's NPC placement to the Fractured Dimension story region.
+- [x] Extend the headless region smoke test to cover twelve connected region slices and their main-route gates through the Trono dos Antigos entrance.
+- [ ] Complete multi-room layouts, unique enemy AI, bespoke boss arenas/mechanics, secrets, and human-tested traversal for these slices.
+- [ ] Replace polygon placeholders with final original art, animation, VFX and audio.
+
+The three new regions are connected vertical slices, not finished full-size regions. Their enemy variants still share the existing patrol/contact behavior, and bosses use the shared encounter controller; bespoke implementation and playtesting remain outstanding.
