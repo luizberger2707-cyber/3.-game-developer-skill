@@ -51,4 +51,4 @@ jobs:
 
       - name: Run world progression tests
         run: |
-          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/world_progression_test.gd
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/world_progression_test.gd --quit-after 5
