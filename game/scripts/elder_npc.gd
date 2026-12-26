@@ -11,4 +11,5 @@ func interact() -> String:
 	elif quest_resolved: state_index = 4
 	elif met: state_index = 1
 	met = true
+	if state_index == 1: StoryQuestRegistry.start("orun")
 	return NPCDialogueCatalog.line_for("orun", state_index)
