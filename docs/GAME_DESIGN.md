@@ -1,60 +1,38 @@
-# 100 DAYS UNDERGROUND — Game Design Document
+# LEGENDS OF THE FRACTURED WORLD — Game Design Document
 
-**Versão:** 0.1  
-**Gênero:** sobrevivência e exploração 2D  
-**Modo:** single-player, offline  
-**Plataforma inicial:** PC  
-**Visual:** pixel art subterrânea  
-**Engine principal:** Godot 4 / GDScript
+**Versão:** 0.2 — visão ativa do projeto  
+**Gênero:** Metroidvania 2D de ação e aventura  
+**Engine:** Godot 4 / GDScript  
+**Protagonista:** Veyr  
+**Mundo:** Elyndra, fragmentado após A Ruptura
 
 ## Premissa
-O jogador desperta em uma grande rede de cavernas e precisa sobreviver por 100 dias. A exploração revela recursos, áreas escondidas e pistas sobre a origem do lugar. O abrigo é a base para descansar, guardar materiais e preparar expedições.
+Veyr é uma criatura artificial criada a partir de um fragmento da Origem. Em Elyndra, um mundo partido pela Ruptura, ele desperta sem compreender quem o criou nem por que sua existência parece ligada às cicatrizes do mundo. A exploração revela civilizações, memórias e forças que disputam o futuro do que restou.
 
 ## Pilares
-1. Explorar cavernas e descobrir novas regiões.
-2. Coletar e administrar recursos limitados.
-3. Construir e melhorar um abrigo.
-4. Sobreviver e progredir dia após dia.
-5. Descobrir a história do mundo subterrâneo.
+1. Movimento e combate precisos, responsivos e legíveis.
+2. Exploração de um mundo interconectado com atalhos e caminhos alternativos.
+3. Habilidades que abrem rotas e também ampliam opções de combate.
+4. Chefes com padrões próprios, arenas memoráveis e leitura justa.
+5. Regiões com identidade visual, sonora e ecológica distintas.
+6. NPCs, missões e segredos que recompensam curiosidade.
 
 ## Loop principal
-Explorar → coletar → retornar ao abrigo → fabricar ou construir → descansar → avançar o dia → explorar mais longe.
+Explorar → encontrar obstáculos e personagens → lutar e descobrir segredos → obter habilidades ou chaves de progressão → abrir novas rotas → revisitar áreas com novas possibilidades.
 
-## Escopo do primeiro protótipo
-- Movimento em visão superior.
-- Mapa de caverna delimitado.
-- Recursos coletáveis: madeira, pedra, água, cogumelos e cristais.
-- Mochila/inventário simples.
-- Barras de fome, vida e energia.
-- Abrigo básico construído com recursos.
-- Descanso no abrigo para avançar o dia.
-- Condição de vitória após 100 dias e condição de derrota.
+## Escala desejada
+15 regiões, aproximadamente 40 chefes, 80+ inimigos, 25 NPCs importantes, 20+ habilidades, 10 armas, 50 missões secundárias, 30+ áreas secretas e 4 finais. São metas de longo prazo, sujeitas a cortes e revisão após playtests; não representam conteúdo existente.
 
-## Controles planejados
-- WASD / setas: mover.
-- E: coletar recurso próximo.
-- C: construir abrigo.
-- F: dormir perto do abrigo.
-- Q: comer cogumelo.
-- R: beber água.
-- I: abrir/fechar mochila.
+## Regiões planejadas
+Reino das Cinzas; Floresta Esmeralda; Abismo Submerso; Deserto dos Ossos; Cidade Celestial; Montanhas Congeladas; Vulcão Eterno; Pântano dos Condenados; Reino dos Cogumelos; Catedral Esquecida; Jardim das Almas; Império Mecânico; Oceano Perdido; Dimensão Fragmentada; Trono dos Antigos.
 
-## Recursos
-- Madeira: construção.
-- Pedra: construção e melhorias.
-- Água: recuperar energia.
-- Cogumelo: alimento para recuperar fome.
-- Cristal: material raro para melhorias futuras.
+## Primeira fatia jogável
+A primeira entrega técnica valida a base de plataforma: Veyr, movimentação, salto, câmera e um cenário de teste. Combate, arte final, narrativa em jogo, inimigos e progressão entram em fatias posteriores.
 
-## Próximas fases
-1. Ferramentas e receitas de criação.
-2. Armazenamento e melhorias do abrigo.
-3. Novas regiões: minas, bosque de fungos, lago subterrâneo e ruínas.
-4. Eventos ambientais e personagens amistosos.
-5. Salvamento, configurações, áudio e arte final.
+## Direção visual
+Fantasia sombria com escala épica, silhuetas fortes, contraste de leitura e ambientes em camadas. O protótipo usa formas geométricas temporárias; elas serão substituídas por arte original depois que a jogabilidade estiver validada.
 
-## Direção de arte
-Pixel art com paleta escura, contraste suficiente para leitura, pontos de luz quentes no abrigo e cores fáceis de distinguir para recursos. Toda a interface deve estar em português brasileiro.
-
-## Restrições de produção
-Primeiro validar a jogabilidade com formas provisórias. Evitar sistemas online e requisitos gráficos altos. Recursos futuros não devem ser apresentados como implementados antes de existirem.
+## Restrições
+- Não copiar personagens, mapas, arte, música ou conteúdo de jogos existentes.
+- Priorizar qualidade e testes antes de multiplicar conteúdo.
+- Não declarar sistemas como concluídos sem implementação e validação real.
