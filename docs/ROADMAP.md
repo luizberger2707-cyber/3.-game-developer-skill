@@ -90,3 +90,20 @@ The 16 agent profiles are role instructions, not autonomous agents running in th
 - [ ] Attach StoryNPC to each of the other 24 NPC scenes and connect their quest flags/choices; those NPC scenes do not yet exist.
 - [ ] Implement and playtest the other 39 boss encounters. Only Ashen Warden currently exists as a playable boss.
 - [ ] Run human playtests for hitboxes, timing, damage, difficulty at 6/8/10 health, and controls. CI smoke tests are not a substitute.
+
+
+## Boss and NPC runtime implementation — 2026-12-26
+- [x] Added a data-driven roster for all 40 bosses with stable IDs, regions, health, movement speed, pattern family, phase count and reward.
+- [x] Added 40 individual boss scene resources, each configured to its roster ID.
+- [x] Added a shared runtime boss controller with telegraph, active attack, recovery, phase transitions, health signals and defeat rewards.
+- [x] Added distinct attack-range profiles for charge, dive, burrow, roots, pulse/resonance, tide/shards, slam/vent/bounce, projectile, gears, mirror/echo, linked/stance and trial/regent pattern families.
+- [x] Added a boss encounter spawner that loads a boss by ID.
+- [x] Added 25 individual NPC scene resources and a reusable story NPC component.
+- [x] Added six dialogue states per NPC, display names, persistent quest identifiers and choice storage.
+- [x] Added 25 objective definitions with persistent start/progress/completion tracking and one-time completion flags.
+- [x] Added region-based NPC spawning; the Ashen prototype scene now spawns its regional cast.
+- [x] Expanded the headless smoke test to instantiate every boss and NPC scene and exercise quest progression.
+- [ ] Await a successful CI run for the latest commit before treating automated validation as passed.
+- [ ] Boss scenes currently share a controller and placeholder polygon art. Their roster stats and pattern families differ, but each boss still needs bespoke animation, arena hazards, full attack sequences, VFX/audio and individual playtesting.
+- [ ] NPCs have individual scenes, six dialogue lines, persistent quest state and objective APIs; their authored objectives still need to be connected to actual world collectibles, switches, boss outcomes and cinematic branches in each region.
+- [ ] No human playtest or balance certification has been performed for the 40 encounters.
