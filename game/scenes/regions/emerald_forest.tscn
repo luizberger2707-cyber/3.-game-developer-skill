@@ -1,0 +1,218 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/thornling.tscn" id="2_thornling"]
+[ext_resource type="Script" path="res://scripts/boss_encounter_spawner.gd" id="3_boss_spawner"]
+[ext_resource type="Script" path="res://scripts/region_world.gd" id="4_world"]
+[ext_resource type="Script" path="res://scripts/npc_region_spawner.gd" id="5_npc_spawner"]
+[ext_resource type="Script" path="res://scripts/quest_objective_spawner.gd" id="6_quest_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="7_gate"]
+[ext_resource type="PackedScene" path="res://scenes/checkpoint_shrine.tscn" id="8_shrine"]
+
+[sub_resource type="RectangleShape2D" id="ForestFloorShape"]
+size = Vector2(2400, 100)
+
+[sub_resource type="RectangleShape2D" id="ForestPlatformShape"]
+size = Vector2(250, 26)
+
+[node name="EmeraldForest" type="Node2D"]
+script = ExtResource("4_world")
+region_id = "emerald_forest"
+region_title = "FLORESTA ESMERALDA"
+
+[node name="Background" type="Polygon2D" parent="."]
+z_index = -10
+polygon = PackedVector2Array(-1500, -1300, 1500, -1300, 1500, 1300, -1500, 1300)
+color = Color(0.018, 0.075, 0.058, 1)
+
+[node name="CanopyGlow" type="Polygon2D" parent="."]
+z_index = -9
+position = Vector2(180, -310)
+polygon = PackedVector2Array(-760, 0, -400, -180, 0, -250, 420, -160, 760, 0, 420, 110, 0, 150, -430, 100)
+color = Color(0.08, 0.28, 0.17, 0.28)
+
+[node name="CanopyLeft" type="Polygon2D" parent="."]
+z_index = -8
+position = Vector2(-740, 60)
+polygon = PackedVector2Array(-220, -360, -80, -500, 100, -380, 190, -210, 80, -80, -180, -100)
+color = Color(0.035, 0.19, 0.11, 0.9)
+
+[node name="CanopyRight" type="Polygon2D" parent="."]
+z_index = -8
+position = Vector2(780, 35)
+polygon = PackedVector2Array(-200, -310, -70, -480, 90, -420, 220, -220, 140, -70, -160, -90)
+color = Color(0.035, 0.2, 0.12, 0.9)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(0, 390)
+
+[node name="Visual" type="Polygon2D" parent="Floor"]
+polygon = PackedVector2Array(-1200, -50, 1200, -50, 1200, 50, -1200, 50)
+color = Color(0.12, 0.28, 0.19, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("ForestFloorShape")
+
+[node name="PlatformA" type="StaticBody2D" parent="."]
+position = Vector2(-470, 260)
+
+[node name="Visual" type="Polygon2D" parent="PlatformA"]
+polygon = PackedVector2Array(-125, -13, 125, -13, 125, 13, -125, 13)
+color = Color(0.2, 0.39, 0.25, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformA"]
+shape = SubResource("ForestPlatformShape")
+
+[node name="PlatformB" type="StaticBody2D" parent="."]
+position = Vector2(-80, 175)
+
+[node name="Visual" type="Polygon2D" parent="PlatformB"]
+polygon = PackedVector2Array(-125, -13, 125, -13, 125, 13, -125, 13)
+color = Color(0.2, 0.39, 0.25, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformB"]
+shape = SubResource("ForestPlatformShape")
+
+[node name="PlatformC" type="StaticBody2D" parent="."]
+position = Vector2(310, 260)
+
+[node name="Visual" type="Polygon2D" parent="PlatformC"]
+polygon = PackedVector2Array(-125, -13, 125, -13, 125, 13, -125, 13)
+color = Color(0.2, 0.39, 0.25, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformC"]
+shape = SubResource("ForestPlatformShape")
+
+[node name="PlatformD" type="StaticBody2D" parent="."]
+position = Vector2(640, 170)
+
+[node name="Visual" type="Polygon2D" parent="PlatformD"]
+polygon = PackedVector2Array(-125, -13, 125, -13, 125, 13, -125, 13)
+color = Color(0.2, 0.39, 0.25, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformD"]
+shape = SubResource("ForestPlatformShape")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(-900, 250)
+
+[node name="ReturnGate" parent="." instance=ExtResource("7_gate")]
+position = Vector2(-1080, 340)
+destination_region = "ashen"
+destination_scene = "res://scenes/world.tscn"
+destination_spawn = Vector2(930, 250)
+locked_hint = "IMPULSO"
+
+[node name="ForestShrine" parent="." instance=ExtResource("8_shrine")]
+position = Vector2(-690, 340)
+
+[node name="ThornlingA" parent="." instance=ExtResource("2_thornling")]
+position = Vector2(-260, 340)
+
+[node name="ThornlingB" parent="." instance=ExtResource("2_thornling")]
+position = Vector2(420, 340)
+
+[node name="ForestNPCSpawner" type="Node2D" parent="."]
+position = Vector2(-720, 340)
+script = ExtResource("5_npc_spawner")
+region_id = "emerald_forest"
+spacing = 145.0
+
+[node name="ForestQuestObjectives" type="Node2D" parent="."]
+position = Vector2(-280, 300)
+script = ExtResource("6_quest_spawner")
+region_id = "emerald_forest"
+spacing = 115.0
+start_position = Vector2(0, -90)
+
+[node name="BossSpawner" type="Node2D" parent="."]
+position = Vector2(830, 294)
+script = ExtResource("3_boss_spawner")
+boss_id = "thornmother_vire"
+spawn_offset = Vector2.ZERO
+
+[node name="SealedPassage" type="Polygon2D" parent="."]
+position = Vector2(1110, 320)
+polygon = PackedVector2Array(-34, 70, -34, -38, -20, -60, 20, -60, 34, -38, 34, 70)
+color = Color(0.16, 0.31, 0.22, 1)
+
+[node name="PassageLabel" type="Label" parent="."]
+offset_left = 930.0
+offset_top = 225.0
+offset_right = 1270.0
+offset_bottom = 255.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.62, 0.82, 0.67, 1)
+text = "PASSAGEM DO BREJO — SELADA"
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 18.0
+offset_right = 780.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.55, 0.95, 0.68, 1)
+theme_override_font_sizes/font_size = 21
+text = "ELYNDRA  /  FLORESTA ESMERALDA"
+
+[node name="Health" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 430.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.92, 0.7, 0.62, 1)
+text = "VIDA"
+
+[node name="Charges" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 80.0
+offset_right = 430.0
+offset_bottom = 106.0
+theme_override_colors/font_color = Color(0.55, 0.95, 0.85, 1)
+text = "ESSÊNCIA"
+
+[node name="Quest" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 112.0
+offset_right = 820.0
+offset_bottom = 140.0
+theme_override_colors/font_color = Color(0.9, 0.9, 0.65, 1)
+text = "EXPLORE A FLORESTA"
+
+[node name="BossHealth" type="Label" parent="HUD"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -250.0
+offset_top = 22.0
+offset_right = 250.0
+offset_bottom = 52.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.72, 1, 0.64, 1)
+text = "THORNMOTHER VIRE"
+
+[node name="Message" type="Label" parent="HUD"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 70.0
+offset_top = -92.0
+offset_right = 1210.0
+offset_bottom = -52.0
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.9, 0.96, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "A Floresta Esmeralda guarda caminhos entre as raízes."
+
+[node name="Help" type="Label" parent="HUD"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -470.0
+offset_top = 18.0
+offset_right = -22.0
+offset_bottom = 100.0
+horizontal_alignment = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.72, 0.82, 0.75, 1)
+text = "A/D: mover   ESPAÇO: pular\nJ: atacar   SHIFT: impulso\nQ: curar   E: interagir"
