@@ -7,6 +7,7 @@ class_name BossProjectile
 
 var direction: Vector2 = Vector2.LEFT
 var remaining_lifetime: float
+var impacted: bool = false
 
 func _ready() -> void:
 	remaining_lifetime = lifetime
@@ -19,8 +20,9 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 func _on_body_entered(body: Node2D) -> void:
-	if not body.is_in_group("player"):
+	if impacted or not body.is_in_group("player"):
 		return
+	impacted = true
 	if body.has_method("take_damage"):
 		body.take_damage(damage, global_position)
 	queue_free()
