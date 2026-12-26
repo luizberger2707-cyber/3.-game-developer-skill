@@ -10,9 +10,9 @@
 | Ability progression | NEEDS DETAIL | 22 abilities are named, but acquisition rooms and first mandatory gates were not consistently mapped. A canonical matrix is below. |
 | Room maps | PASS AS GREYBOX BRIEFS | All regions have room concepts and local connections; exact geometry, platform coordinates, dimensions and full cross-region door placement remain future level-design work. |
 | Enemy roster | PASS AS ROSTER | 80 variants have regional roles; individual stat tables and full state machines still need implementation/playtest tuning. |
-| Boss roster | PARTIAL | 15 regional bosses have phase-level briefs. The other 25 have initial mechanics only and still need full attack/phase/reward sheets. |
-| NPCs and quests | PARTIAL | The 25 NPC roster and 50 quest concepts exist. Dialogue samples cover the core cast, while six secondary NPCs still have hook-level notes rather than complete state trees. |
-| Economy and balance | INITIAL TARGETS ONLY | Resource roles and baseline combat targets exist; prices, upgrade costs, damage curves and reward pacing need spreadsheet/simulation and playtests. |
+| Boss roster | COMPLETE AS WRITTEN DESIGN | All 40 encounters now have arena, phases/moves, tells, counterplay, reward and retry specifications. They remain unimplemented and unplaytested. |
+| NPCs and quests | COMPLETE AS WRITTEN DESIGN | All 25 important NPCs now have state-based dialogue samples, persistent flags and epilogue behavior. They remain unwired in-game. |
+| Economy and balance | SPECIFIED, NOT VALIDATED | Resource caps, upgrade costs, reward budgets and anti-grind rules are documented. Resource simulation and playtests are still required. |
 | Visual/audio direction | PASS AS ART DIRECTION | The art and audio identity is coherent on paper. No final art, animation, music or sound assets exist yet, so actual beauty/polish cannot honestly be rated. |
 | Accessibility and saves | REQUIRE IMPLEMENTATION TESTS | Requirements are listed, but controller remapping, settings, save migration, backups and regression tests are not yet proven in-game. |
 | Prototype foundation | PROMISING, NEEDS PLAYTEST | Existing scripts provide movement, dash, melee, healing, two enemy types, one boss, NPC, collectible, checkpoint and local save. This is still a small prototype. |
@@ -117,4 +117,4 @@ The written direction is promising: painterly environments, strong silhouettes, 
 - [ ] Final art/audio assets are reviewed in-engine.
 - [ ] CI and Windows export are validated; manual playtest evidence is recorded.
 
-**Final verdict:** the concept and high-level design are strong and internally understandable after the canonical corrections above. The project is ready for a vertical-slice production plan, not yet a claim of complete production-ready content. Keep implementation paused until the user explicitly authorizes it.
+## 9. Completed written content package\nThe new [Complete Boss, NPC & Economy Design Bible](COMPLETE_BOSS_NPC_BALANCE_BIBLE.md) provides full encounter sheets for all 40 bosses, state/dialogue coverage for all 25 important NPCs, and first-pass numeric economy tables. This closes the remaining writing gaps identified in the previous review. The economy still needs spreadsheet simulation; all encounter and dialogue content still needs implementation and playtesting.\n\n**Final verdict:** the written pre-production content package is substantially complete. It is ready for user review and a controlled vertical-slice production plan, not a claim that the full game is production-complete. Keep implementation paused until the user explicitly authorizes it.
