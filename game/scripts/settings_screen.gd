@@ -2,6 +2,7 @@ extends Control
 var body: VBoxContainer
 var status: Label
 func _ready() -> void:
+ LocaleManager.apply_layout(self)
  body=$Panel/Scroll/Body
  _heading("settings")
  _heading("language")
