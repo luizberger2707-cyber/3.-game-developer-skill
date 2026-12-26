@@ -18,6 +18,7 @@ var message_timer: float = 0.0
 var save_path: String = "user://elyndra_save.cfg"
 
 func _ready() -> void:
+	MusicDirector.play_region("ashen")
 	player.health_changed.connect(_on_health_changed)
 	player.charges_changed.connect(_on_charges_changed)
 	shrine.activated.connect(_on_checkpoint_activated)
