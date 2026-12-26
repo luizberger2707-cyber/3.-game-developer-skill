@@ -1,0 +1,409 @@
+{
+  "schema_version": 1,
+  "title": "LEGENDS OF THE FRACTURED WORLD",
+  "route_approval": "User instructed to proceed with the canonical route and progression on 2026-12-26; route accepted as the implementation baseline, subject to later playtest changes.",
+  "critical_path": [
+    "ashen",
+    "emerald_forest",
+    "sunken_abyss",
+    "bone_desert",
+    "sky_city",
+    "frozen_mountains",
+    "eternal_volcano",
+    "cursed_swamp",
+    "mushroom_kingdom",
+    "forgotten_cathedral",
+    "soul_garden",
+    "mechanical_empire",
+    "lost_ocean",
+    "fractured_dimension",
+    "ancient_throne"
+  ],
+  "links": [
+    {
+      "from": "ashen",
+      "to": "emerald_forest",
+      "type": "main",
+      "gate": "Impulso"
+    },
+    {
+      "from": "emerald_forest",
+      "to": "sunken_abyss",
+      "type": "main",
+      "gate": "Gancho de Esporos"
+    },
+    {
+      "from": "sunken_abyss",
+      "to": "bone_desert",
+      "type": "main",
+      "gate": "Pulso de Maré"
+    },
+    {
+      "from": "bone_desert",
+      "to": "sky_city",
+      "type": "main",
+      "gate": "Véu de Areia"
+    },
+    {
+      "from": "sky_city",
+      "to": "frozen_mountains",
+      "type": "main",
+      "gate": "Asa de Retorno"
+    },
+    {
+      "from": "frozen_mountains",
+      "to": "eternal_volcano",
+      "type": "main",
+      "gate": "Âncora Gravitacional"
+    },
+    {
+      "from": "eternal_volcano",
+      "to": "cursed_swamp",
+      "type": "main",
+      "gate": "Núcleo Térmico"
+    },
+    {
+      "from": "cursed_swamp",
+      "to": "mushroom_kingdom",
+      "type": "main",
+      "gate": "Sopro Purificador"
+    },
+    {
+      "from": "mushroom_kingdom",
+      "to": "forgotten_cathedral",
+      "type": "main",
+      "gate": "Passo Micelial"
+    },
+    {
+      "from": "forgotten_cathedral",
+      "to": "soul_garden",
+      "type": "main",
+      "gate": "Ressonância"
+    },
+    {
+      "from": "soul_garden",
+      "to": "mechanical_empire",
+      "type": "main",
+      "gate": "Passagem Etérea"
+    },
+    {
+      "from": "mechanical_empire",
+      "to": "lost_ocean",
+      "type": "main",
+      "gate": "Chave de Fase"
+    },
+    {
+      "from": "lost_ocean",
+      "to": "fractured_dimension",
+      "type": "main",
+      "gate": "Maré Reversa"
+    },
+    {
+      "from": "fractured_dimension",
+      "to": "ancient_throne",
+      "type": "main",
+      "gate": "Síntese"
+    },
+    {
+      "from": "emerald_forest",
+      "to": "cursed_swamp",
+      "type": "shortcut",
+      "gate": "Sopro Purificador"
+    },
+    {
+      "from": "emerald_forest",
+      "to": "soul_garden",
+      "type": "shortcut",
+      "gate": "Passagem Etérea"
+    },
+    {
+      "from": "sunken_abyss",
+      "to": "lost_ocean",
+      "type": "shortcut",
+      "gate": "Mergulho de Pressão"
+    },
+    {
+      "from": "bone_desert",
+      "to": "frozen_mountains",
+      "type": "shortcut",
+      "gate": "Véu de Areia / Âncora Gravitacional"
+    },
+    {
+      "from": "sky_city",
+      "to": "fractured_dimension",
+      "type": "shortcut",
+      "gate": "Chave de Fase"
+    },
+    {
+      "from": "eternal_volcano",
+      "to": "mechanical_empire",
+      "type": "shortcut",
+      "gate": "Núcleo Térmico"
+    },
+    {
+      "from": "mushroom_kingdom",
+      "to": "lost_ocean",
+      "type": "shortcut",
+      "gate": "Passo Micelial / Maré Reversa"
+    },
+    {
+      "from": "forgotten_cathedral",
+      "to": "ashen",
+      "type": "shortcut",
+      "gate": "Ressonância"
+    },
+    {
+      "from": "soul_garden",
+      "to": "fractured_dimension",
+      "type": "shortcut",
+      "gate": "Passagem Etérea"
+    }
+  ],
+  "regions": [
+    {
+      "id": "ashen",
+      "name": "Reino das Cinzas",
+      "boss_id": "ashen_warden",
+      "rooms": [
+        "Pórtico do Despertar",
+        "Rua das Cinzas",
+        "Pátio dos Sinos",
+        "Viela do Carvão",
+        "Forja Sepultada",
+        "Galeria de Fuligem",
+        "Ponte dos Sinos",
+        "Torre do Sino Oco",
+        "Santuário do Último Braseiro",
+        "Arena do Guardião Cinéreo"
+      ]
+    },
+    {
+      "id": "emerald_forest",
+      "name": "Floresta Esmeralda",
+      "boss_id": "thornmother_vire",
+      "rooms": [
+        "Trilha das Lanternas",
+        "Clareira dos Saltos",
+        "Raízes Suspensas",
+        "Lago das Lanternas",
+        "Bosque dos Espinhos",
+        "Observatório Coberto",
+        "Ninho da Raiz-Mãe",
+        "Árvore de Dentro",
+        "Jardim das Sementes",
+        "Passagem do Brejo"
+      ]
+    },
+    {
+      "id": "sunken_abyss",
+      "name": "Abismo Submerso",
+      "boss_id": "drowned_bell",
+      "rooms": [
+        "Doca Afogada",
+        "Elevador Afogado",
+        "Jardim de Coral",
+        "Túnel de Pressão",
+        "Arquivo da Concha",
+        "Fenda do Eco",
+        "Catedral de Coral",
+        "Sino Submerso",
+        "Canal do Deserto"
+      ]
+    },
+    {
+      "id": "bone_desert",
+      "name": "Deserto dos Ossos",
+      "boss_id": "ossuary_colossus",
+      "rooms": [
+        "Portão da Caravana",
+        "Dunas Brancas",
+        "Mar de Costelas",
+        "Poço de Vidro",
+        "Túmulo em Movimento",
+        "Cânion das Vértebras",
+        "Farol de Vidro",
+        "Câmara do Colosso",
+        "Elevador do Zênite"
+      ]
+    },
+    {
+      "id": "sky_city",
+      "name": "Cidade Celestial",
+      "boss_id": "seraph_broken_lift",
+      "rooms": [
+        "Praça dos Elevadores",
+        "Distrito Suspenso",
+        "Arquivo dos Ventos",
+        "Ponte do Zênite",
+        "Distrito sob as Nuvens",
+        "Torre dos Cabos",
+        "Jardins do Conselho",
+        "Plataforma do Serafim",
+        "Portal Boreal"
+      ]
+    },
+    {
+      "id": "frozen_mountains",
+      "name": "Montanhas Congeladas",
+      "boss_id": "frozen_hour",
+      "rooms": [
+        "Passo do Degelo",
+        "Ponte de Gelo Azul",
+        "Gruta Morna",
+        "Observatório Boreal",
+        "Encosta dos Carneiros",
+        "Mosteiro da Hora Imóvel",
+        "Galeria do Glaciar",
+        "Câmara da Hora",
+        "Túnel da Caldeira"
+      ]
+    },
+    {
+      "id": "eternal_volcano",
+      "name": "Vulcão Eterno",
+      "boss_id": "cinder_sovereign",
+      "rooms": [
+        "Mina Rubra",
+        "Galeria Basáltica",
+        "Caldeira dos Reis",
+        "Válvulas do Caldeirão",
+        "Forja sem Chama",
+        "Tubo de Lava Fria",
+        "Câmara do Primeiro Fogo",
+        "Trono de Escória",
+        "Elevador do Brejo"
+      ]
+    },
+    {
+      "id": "cursed_swamp",
+      "name": "Pântano dos Condenados",
+      "boss_id": "mire_matron",
+      "rooms": [
+        "Passarela das Máscaras",
+        "Brejo das Lanternas",
+        "Poço das Vozes",
+        "Ponte dos Sapos",
+        "Câmara do Sino",
+        "Ninho das Máscaras",
+        "Piscinas de Purificação",
+        "Coração do Brejo",
+        "Anel Micelial"
+      ]
+    },
+    {
+      "id": "mushroom_kingdom",
+      "name": "Reino dos Cogumelos",
+      "boss_id": "mycella_shared_crown",
+      "rooms": [
+        "Mercado Micelial",
+        "Campos de Chapéus",
+        "Torre dos Chapéus",
+        "Anel Pequeno",
+        "Jardim de Esporos",
+        "Ponte das Hifas",
+        "Salão das Muitas Vozes",
+        "Coroa Compartilhada",
+        "Canais de Sal"
+      ]
+    },
+    {
+      "id": "forgotten_cathedral",
+      "name": "Catedral Esquecida",
+      "boss_id": "unwritten_bishop",
+      "rooms": [
+        "Escadaria Sem Nome",
+        "Nave Sem Nome",
+        "Galeria dos Ecos",
+        "Cripta dos Fundadores",
+        "Campanário Partido",
+        "Arquivo Rasurado",
+        "Pátio das Vidraças",
+        "Câmara do Bispo",
+        "Coro de Pedra",
+        "Jardim dos Nomes"
+      ]
+    },
+    {
+      "id": "soul_garden",
+      "name": "Jardim das Almas",
+      "boss_id": "ashas_regret",
+      "rooms": [
+        "Portão das Pétalas",
+        "Lago dos Nomes",
+        "Estufa das Lembranças",
+        "Árvore dos Ausentes",
+        "Jardim Reconstruído",
+        "Caminho das Flores Fásicas",
+        "Clareira do Remorso",
+        "Arquivo Vivo",
+        "Passagem da Fratura"
+      ]
+    },
+    {
+      "id": "mechanical_empire",
+      "name": "Império Mecânico",
+      "boss_id": "engine_regent",
+      "rooms": [
+        "Estação Central",
+        "Linha de Montagem",
+        "Pátio dos Engrenagens",
+        "Arquivo de Cerâmica",
+        "Oficina de Polaridade",
+        "Torre do Motor",
+        "Galeria Magnética",
+        "Câmara do Regente",
+        "Piso dos Protótipos",
+        "Doca de Sal"
+      ]
+    },
+    {
+      "id": "lost_ocean",
+      "name": "Oceano Perdido",
+      "boss_id": "leviathan_lost_port",
+      "rooms": [
+        "Porto Invertido",
+        "Cemitério de Navios",
+        "Biblioteca de Sal",
+        "Jardim de Kelp",
+        "Trincheira Luminosa",
+        "Boca do Leviatã",
+        "Doca das Correntes",
+        "Câmara do Capitão",
+        "Portão do Leviatã",
+        "Espelho Oceânico"
+      ]
+    },
+    {
+      "id": "fractured_dimension",
+      "name": "Dimensão Fragmentada",
+      "boss_id": "fracture_twin",
+      "rooms": [
+        "Corredor das Possibilidades",
+        "Praça Invertida",
+        "Sala do Caminho Não Tomado",
+        "Espelho da Origem",
+        "Ponte dos Dois Mundos",
+        "Jardim de Geometria",
+        "Câmara dos Gêmeos",
+        "Arquivo de Maera",
+        "Pontos de Costura",
+        "Escadaria dos Primeiros"
+      ]
+    },
+    {
+      "id": "ancient_throne",
+      "name": "Trono dos Antigos",
+      "boss_id": "empty_regent",
+      "rooms": [
+        "Escadaria dos Primeiros",
+        "Salão das Quinze",
+        "Cofre das Quinze",
+        "Câmara de Maera",
+        "Pátio do Regente",
+        "Câmara do Coração",
+        "Trono Vazio",
+        "Origem Desatada"
+      ]
+    }
+  ]
+}
