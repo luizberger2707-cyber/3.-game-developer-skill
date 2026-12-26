@@ -22,6 +22,14 @@ Legend: [x] implemented in repository; [ ] not implemented or still requires in-
 - [ ] Tune boss attack timings, hitboxes, enemy damage and ability cooldowns through playtesting.
 - [ ] Replace placeholder geometry with final art, animation and VFX.
 
+## Pre-production design package
+- [x] Define all 15 regions, their identities, landmarks, conflicts, traversal themes and world links.
+- [x] Specify 25 important NPCs and their state model.
+- [x] Design 80 regular enemy variants and 40 boss encounters.
+- [x] Define 22 traversal abilities, 10 weapon styles, 50 side quests, 30 secrets and four endings.
+- [x] Document accessibility, save-state and progression safety requirements.
+- [ ] Review and approve the full design package with the user before implementation.
+
 ## Metroidvania expansion
 - [ ] Build the remaining 14 major regions and their connected room graphs.
 - [ ] Implement a persistent world map and room discovery.
@@ -40,3 +48,7 @@ Legend: [x] implemented in repository; [ ] not implemented or still requires in-
 
 ## Completion standard
 A file committed to GitHub is not automatically verified. Automated validation confirms project import and scene startup only. Gameplay claims require in-engine playtesting.
+
+
+## User's current production instruction
+**Do not continue implementing the game yet.** The requested task is to finish the remaining design/content specification first. The existing first-chapter prototype remains as-is. No additional gameplay code, scenes, levels, sprites or mechanics should be created until the user explicitly authorizes game implementation.
