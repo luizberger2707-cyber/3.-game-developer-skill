@@ -36,3 +36,12 @@ Fantasia sombria com escala épica, silhuetas fortes, contraste de leitura e amb
 - Não copiar personagens, mapas, arte, música ou conteúdo de jogos existentes.
 - Priorizar qualidade e testes antes de multiplicar conteúdo.
 - Não declarar sistemas como concluídos sem implementação e validação real.
+
+
+## Design package status
+The complete pre-production content package is documented in:
+- [World Bible](WORLD_BIBLE.md): all 15 regions, narrative foundation, regional identities and world connectivity.
+- [Characters, Bestiary & Bosses](CHARACTERS_BESTIARY_BOSSES.md): 25 important NPCs, 80 enemy variants and 40 boss encounters.
+- [Progression, Quests & Systems](PROGRESSION_QUESTS_SYSTEMS.md): Veyr's character specification, 22 abilities, 10 weapons, 50 side quests, 30 secrets, four endings, UI and accessibility requirements.
+
+These are design specifications, not implemented game content. The user explicitly requested that the remaining design work be prepared without creating/expanding the game itself. No gameplay code, scenes, sprites or levels were added in this design pass.
