@@ -35,6 +35,10 @@ func _ready() -> void:
   language = str(cfg.get_value("accessibility","language","pt"))
  if not LANGUAGES.has(language): language = "pt"
  TranslationServer.set_locale(language)
+ if language == "ar" or language == "ur":
+  get_tree().root.set_layout_direction(Control.LAYOUT_DIRECTION_RTL)
+ else:
+  get_tree().root.set_layout_direction(Control.LAYOUT_DIRECTION_LTR)
 func tr_key(key: String) -> String:
  if EXTRA.get(language, {}).has(key): return str(EXTRA[language][key])
  if EXTRA["pt"].has(key): return str(EXTRA["pt"][key])
