@@ -108,3 +108,17 @@ The 16 agent profiles are role instructions, not autonomous agents running in th
 - [ ] Boss scenes currently share a controller and placeholder polygon art. Their roster stats and pattern families differ, but each boss still needs bespoke animation, arena hazards, full attack sequences, VFX/audio and individual playtesting.
 - [ ] NPCs have individual scenes, six dialogue lines, persistent quest state and objective APIs; their authored objectives still need to be connected to actual world collectibles, switches, boss outcomes and cinematic branches in each region.
 - [ ] No human playtest or balance certification has been performed for the 40 encounters.
+
+
+## Production pass — route, economy and world graph — 2026-12-26
+- [x] User authorized proceeding with the canonical route and progression as the implementation baseline; changes remain possible after playtesting.
+- [x] Add structured 15-region manifest with all 130 room briefs, 15 regional boss IDs, 14 main-route edges and 9 shortcut/late links: `game/data/region_manifest.json`.
+- [x] Add exact DP reward audit covering every possible selection of 10 quests and every possible selection of 10 secrets; equal reward totals are merged without losing exact reachable totals.
+- [x] Verify 50 quest rows, 30 secret rows, 25 optional boss rows and exact currency totals.
+- [x] Calculate 10-quest / 10-secret source-set counts and exact independent reward bounds.
+- [x] Add structural world graph validator: `tools/validate_world_manifest.py`.
+- [x] Add both validators to GitHub Actions.
+- [x] CI run 142: reward DP audit PASS; 15-region graph audit PASS. Godot import/startup/smoke checks were still running at the time this roadmap entry was written; see the Actions run before treating the whole workflow as green.
+- [ ] Create and integrate actual playable room scenes, measured collision geometry, gates, NPC/objective placements, enemies, secrets, boss arenas and save coverage for all 15 regions.
+- [ ] Complete human playtests and balance sign-off using `docs/PRODUCTION_ACCEPTANCE_REPORT.md`.
+- [ ] Produce and integrate final original art, animation, music, VFX and SFX; current art remains placeholder geometry.
