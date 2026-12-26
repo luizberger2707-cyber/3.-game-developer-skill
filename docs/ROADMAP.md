@@ -73,11 +73,11 @@ A file committed to GitHub is not automatically verified. Automated validation c
 - [x] Record prototype risks and pre-production acceptance gates.
 - [x] Create 16 reusable specialist agent profiles and collaboration protocol.
 - [ ] User approves the canonical route and ability-gate matrix.
-- [x] Complete written boss sheets for all 40 encounters, state-based dialogue for all 25 NPCs, and first-pass numeric economy specification.\n- [x] Run critical-path economy arithmetic simulation; critical-path affordability passes. See docs/ECONOMY_AND_PROTOTYPE_TEST_REPORT.md.\n- [ ] Complete exact reward ledger for explorer/completionist simulations.\n- [ ] Validate boss/economy values through in-engine playtests.
+- [x] Complete written boss sheets for all 40 encounters, state-based dialogue for all 25 NPCs, and first-pass numeric economy specification.\n- [x] Run critical-path economy arithmetic simulation; critical-path affordability passes. See docs/ECONOMY_AND_PROTOTYPE_TEST_REPORT.md.\n- [x] Publish exact one-time reward IDs and fixed reward values for all 50 quests, 30 secrets, 25 optional bosses and 15 regional anchors; document critical-path and completionist totals in `docs/EXACT_REWARD_LEDGER_AND_ECONOMY_SCENARIOS.md`.\n- [ ] Validate boss/economy values through in-engine playtests.
 - [ ] User approves the canonical route, ability-gate matrix and completed design bible.\n- [ ] User authorizes vertical-slice implementation.
 
 The 16 agent profiles are role instructions, not autonomous agents running in the background. The completed written design bible is docs/COMPLETE_BOSS_NPC_BALANCE_BIBLE.md. All 40 boss sheets, 25 NPC state/dialogue entries and a first-pass economy model are now documented. Numerical simulation, in-engine playtests and implementation remain pending. No gameplay code, scenes, levels or final art were created in this pass.
-\n\n## Test report\n- [Economy & Prototype Test Report](ECONOMY_AND_PROTOTYPE_TEST_REPORT.md): critical-path economy arithmetic passes; explorer/completionist totals and all designed boss combat remain untested due to missing exact reward ledger and unimplemented content.\n
+\n\n## Test report\n- [Economy & Prototype Test Report](ECONOMY_AND_PROTOTYPE_TEST_REPORT.md): critical-path economy arithmetic passes; the exact reward ledger is now documented; exhaustive combination enumeration, in-engine economy validation and boss playtesting remain pending.\n
 
 ## Implementation pass — 2026-12-26
 - [x] Ashen Warden now transitions into a second phase at half health, with a delayed phase-two tell, faster charge, and safe recovery window.
