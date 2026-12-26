@@ -10,7 +10,7 @@
 | 2. Exhaustive reward simulation | **Automated DP audit added** | `tools/economy_exhaustive.py` checks all reward source rows, totals, exact reachable totals for every 10-quest selection and every 10-secret selection, and the combined independent bounds. CI runs it. |
 | 3. Real gameplay and balance tests | **Not honestly certifiable yet** | Headless CI can validate scripts/scenes and smoke tests, but cannot assess human game feel, difficulty, readability, comfort or accessibility. A human playtest protocol is specified below. |
 | 4. Final art, animation, music and VFX | **Not produced** | Existing project art is placeholder geometry. Final assets require a production pass, import, integration and in-engine review; written art/audio briefs are not finished assets. |
-| 5. Build and integrate all 15 regions | **World graph manifest created; playable regions not complete** | `game/data/region_manifest.json` records 15 regions, room briefs, boss IDs, the critical route and shortcut links. It is a validated design/data manifest, not 15 finished playable levels. |
+| 5. Build and integrate all 15 regions | **2 of 15 have playable vertical slices; 13 remain** | Ashen Kingdom and Emerald Forest have connected scenes, traversal gates, NPC/objective spawners and boss encounters. The manifest is still a plan for the other regions, not completed levels. |
 
 ## 1. Approved route baseline
 The canonical first-discovery route is approved as the working baseline:
@@ -33,7 +33,7 @@ The reward audit uses dynamic programming over resource totals. It merges source
   - **E: 0–273**
 - Main-route income remains 30 MA + 30 FM. After the four health upgrades (20 FM) and one full weapon tune path (16 MA + 6 FM), the route leaves **14 MA + 4 FM**.
 
-The DP method is exact for the reachable resource vectors and extrema. It is not a brute-force listing of each individual source subset; all subsets with identical totals are represented by one state. The audit asserts row counts and source totals so ledger edits fail CI if totals drift. GitHub Actions run 142 passed both Python audits, Godot headless import, main-scene startup and the boss/NPC/quest smoke test.
+The DP method is exact for the reachable resource vectors and extrema. It is not a brute-force listing of each individual source subset; all subsets with identical totals are represented by one state. The audit asserts row counts and source totals so ledger edits fail CI if totals drift. GitHub Actions run 164 passed both Python audits, Godot headless import, main-scene startup, boss/NPC/quest smoke tests, region progression tests and the Emerald Forest content smoke test.
 
 ## 3. Human playtest protocol — required before balance sign-off
 Automated tests are not substitutes for the following. Record each session, build commit, controller, resolution, player health and observed failures.
@@ -85,7 +85,7 @@ The current visual prototype uses simple polygon placeholders. Final art is not 
 All art, animation, music and SFX must be original or properly licensed, have source files retained, be named consistently and pass Godot import checks. No final asset should be approved from a still image alone; check it in motion at native game scale.
 
 ## 5. Fifteen-region implementation gates
-The manifest contains the 15 region identities, 140 room briefs, 15 regional boss IDs, 14 main-route links and 9 optional/late links. The graph validator checks all regions, room counts, boss IDs, critical-path edges and graph connectivity.
+The manifest contains the 15 region identities, 140 room briefs, 15 regional boss IDs, 14 main-route links and 9 optional/late links. The graph validator checks all regions, room counts, boss IDs, critical-path edges and graph connectivity. The Ashen Kingdom and Emerald Forest are now connected playable slices: bidirectional gates, scene transitions, player resource carry-over, saved region/spawn state, Ashen enemies/NPCs/boss, and Forest Thornlings, Iven/Aru/Vell, quest-objective spawns, checkpoint shrine and Thornmother Vire. Defeating Thornmother unlocks Gancho de Esporos. The forest scene is not yet a complete ten-room region and its exit toward the Abismo Submerso is still sealed.
 
 A region is only "implemented" when it has:
 1. Actual room scenes with collision and measured platform geometry.
@@ -108,7 +108,7 @@ CI should run:
 - Main-scene startup.
 - Boss/NPC/quest smoke tests.
 
-GitHub Actions run 142 (commit `a1c558061584761cb0b02be172a8119b398a046c`) passed the reward audit, world graph audit, Godot import, main-scene startup and boss/NPC/quest smoke test. A green CI run means the automated checks passed. It does **not** certify final balance, final art, final audio, all 15 playable regions or release readiness.
+GitHub Actions run 164 (commit `a41fcd554e772b3d0e06ed9eb5847ed5b9e4e2a0`) passed the reward audit, world graph audit, Godot import, main-scene startup, boss/NPC/quest tests, region progression test and Emerald Forest content smoke test. A green CI run means the automated checks passed. It does **not** certify final balance, final art, final audio, all 15 playable regions or release readiness.
 
 ## Final decision
-The route baseline and automated reward simulation are completed. The world graph manifest and automated structural validator are added. Human playtesting, final asset production and the actual 15-region playable build remain production work; they are not marked complete until the evidence described above exists.
+The route baseline, automated reward simulation and world graph validator are completed. Two connected region slices are playable in the project; 13 regions, human playtesting, final asset production and release validation remain production work. A green CI run is not a human playtest or release certification.
