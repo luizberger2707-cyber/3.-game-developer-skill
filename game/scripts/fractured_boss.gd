@@ -127,12 +127,16 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 func _begin_telegraph() -> void:
 	state = "tell"
+	if target != null and is_instance_valid(target):
+		facing = 1 if target.global_position.x > global_position.x else -1
+		visual.scale.x = float(facing)
 	var moves: Array = definition.get("moves", [])
 	var pattern := str(definition.pattern)
 	current_move = str(moves[attack_index % moves.size()]) if not moves.is_empty() else pattern
 	timer = telegraph_duration_for_move(current_move, phase)
 	warning.visible = true
-	warning.scale = Vector2(1.0 + float(phase - 1) * 0.2, 1.0)
+	warning.position = Vector2(float(facing) * 100.0, -4.0)
+	warning.scale = Vector2(float(facing) * (1.0 + float(phase - 1) * 0.2), 1.0)
 	visual.modulate = Color(1.0, 0.55, 0.25, 1.0)
 func _activate_attack() -> void:
 	hit_targets.clear()
