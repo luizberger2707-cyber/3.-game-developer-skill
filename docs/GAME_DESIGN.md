@@ -59,3 +59,6 @@ These are specifications only. They do not represent implemented content or fina
 ## Final review and production roles
 - [Final Design & Prototype Review](FINAL_DESIGN_AND_PROTOTYPE_REVIEW.md): canonical world route, ability-gate matrix, static prototype findings and remaining acceptance gates.
 - [16 Specialist Agent Profiles](../.agents/AGENTS_INDEX.md): reusable role instructions for future production. These profiles are not autonomous background processes.
+
+
+## Complete design bible\n- [Complete Boss, NPC & Economy Design Bible](COMPLETE_BOSS_NPC_BALANCE_BIBLE.md): full written encounter sheets for all 40 bosses, state/dialogue coverage for all 25 important NPCs, and a first-pass numeric economy model. Costs and encounters remain unvalidated until simulation and playtests.
