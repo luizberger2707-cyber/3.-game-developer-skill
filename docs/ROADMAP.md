@@ -170,3 +170,15 @@ The Emerald Forest is a playable vertical slice, not a finished 10-room region. 
 - [ ] Replace placeholder polygon art and shared enemy behavior with final art, animations, bespoke AI, audio and effects.
 
 These three scenes are playable vertical slices, not complete multi-room regional maps. Their regional NPC and quest content is spawned from the existing catalogs; bespoke quest event integration and human playtesting remain pending.
+
+
+## Playable vertical slices 3–5 — 2026-12-26
+- [x] Add connected Abismo Submerso, Deserto dos Ossos and Cidade Celestial scenes, each with two enemy instances, regional NPC/objective spawners, shrine, bidirectional route gates and boss encounter.
+- [x] Add three reusable enemy scene variants for the new environments.
+- [x] Add connected Montanhas Congeladas, Vulcão Eterno and Pântano dos Condenados vertical slices, each with regional palette, traversal platforms, enemies, NPC/objective spawners, checkpoint, route gates and boss encounter.
+- [x] Add Frost Ram, Slag Walker and Bog Maskling scene variants.
+- [x] Extend the headless region expansion test to validate the six newly implemented regions and their main-route links.
+- [ ] Complete multi-room layouts, unique enemy AI, bespoke boss mechanics/arenas, secret rooms, and human playtesting for these slices.
+- [ ] Replace polygon placeholders with final original art, animation, VFX and audio.
+
+The six expansion scenes are connected vertical slices, not finished full-size regions. Their enemy variants currently share the existing patrol/contact behavior, and the bosses use the shared boss controller; bespoke implementation and playtesting remain outstanding.
