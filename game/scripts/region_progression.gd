@@ -87,6 +87,7 @@ func consume_pending_spawn() -> Vector2:
 	var result := pending_spawn_position
 	has_pending_spawn = false
 	pending_spawn_position = Vector2.ZERO
+	save_progress()
 	return result
 
 func unlock_ability(ability_id: String) -> bool:
@@ -119,6 +120,9 @@ func save_progress() -> void:
 	config.set_value("player", "health", carried_health)
 	config.set_value("player", "heal_charges", carried_heal_charges)
 	config.set_value("player", "has_snapshot", has_player_snapshot)
+	config.set_value("player", "has_pending_spawn", has_pending_spawn)
+	config.set_value("player", "pending_spawn_x", pending_spawn_position.x)
+	config.set_value("player", "pending_spawn_y", pending_spawn_position.y)
 	var error := config.save(SAVE_PATH)
 	if error != OK:
 		push_warning("Could not save world progression: %s" % error)
@@ -141,6 +145,11 @@ func load_progress() -> void:
 	carried_health = int(config.get_value("player", "health", carried_health))
 	carried_heal_charges = int(config.get_value("player", "heal_charges", carried_heal_charges))
 	has_player_snapshot = bool(config.get_value("player", "has_snapshot", false))
+	has_pending_spawn = bool(config.get_value("player", "has_pending_spawn", false))
+	pending_spawn_position = Vector2(
+		float(config.get_value("player", "pending_spawn_x", 0.0)),
+		float(config.get_value("player", "pending_spawn_y", 0.0))
+	)
 	var saved_abilities: Variant = config.get_value("world", "unlocked_abilities", START_ABILITIES)
 	if saved_abilities is Array:
 		unlocked_abilities = START_ABILITIES.duplicate()
