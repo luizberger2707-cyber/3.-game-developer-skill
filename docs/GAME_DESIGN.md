@@ -54,3 +54,8 @@ These are design specifications, not implemented game content. The user explicit
 - [Art, Audio & Production Bible](ART_AUDIO_PRODUCTION_BIBLE.md): visual identity, animation requirements, VFX, regional music direction and asset pipeline.
 
 These are specifications only. They do not represent implemented content or final assets.
+
+
+## Final review and production roles
+- [Final Design & Prototype Review](FINAL_DESIGN_AND_PROTOTYPE_REVIEW.md): canonical world route, ability-gate matrix, static prototype findings and remaining acceptance gates.
+- [16 Specialist Agent Profiles](../.agents/AGENTS_INDEX.md): reusable role instructions for future production. These profiles are not autonomous background processes.
