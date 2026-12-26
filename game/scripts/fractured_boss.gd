@@ -1,5 +1,7 @@
 extends CharacterBody2D
 class_name FracturedBoss
+
+const BOSS_PROJECTILE_SCENE: PackedScene = preload("res://scenes/boss_projectile.tscn")
 signal health_changed(current: int, maximum: int)
 signal phase_changed(phase: int)
 signal defeated(boss_id: String, reward: String)
@@ -66,6 +68,12 @@ static func _contains_any(value: String, terms: Array) -> bool:
 		if value.contains(str(term)):
 			return true
 	return false
+
+static func projectile_count_for_move(move_name: String) -> int:
+	var move := move_name.to_lower()
+	if _contains_any(move, ["fan", "grid", "shards", "paired"]):
+		return 3
+	return 1
 
 static func telegraph_duration_for_move(move_name: String, phase_number: int) -> float:
 	var base := 0.72
@@ -222,7 +230,31 @@ func _activate_attack() -> void:
 	var rectangle := attack_shape.shape as RectangleShape2D
 	if rectangle != null: rectangle.size = attack_size
 	attack_area.position = Vector2(float(facing) * offset, -4.0)
-	attack_area.set_deferred("monitoring", true)
+	if move_family(current_move) == "ranged":
+		_spawn_projectiles()
+		attack_area.set_deferred("monitoring", false)
+	else:
+		attack_area.set_deferred("monitoring", true)
+
+func _spawn_projectiles() -> void:
+	var projectile_count := projectile_count_for_move(current_move)
+	var base_direction := Vector2(float(facing), 0.0)
+	if target != null and is_instance_valid(target):
+		var toward_target := target.global_position - global_position
+		if toward_target.length_squared() > 0.001:
+			base_direction = toward_target.normalized()
+	var parent := get_tree().current_scene
+	if parent == null:
+		parent = get_tree().root
+	for index in range(projectile_count):
+		var projectile := BOSS_PROJECTILE_SCENE.instantiate() as BossProjectile
+		if projectile == null:
+			continue
+		var spread_index := float(index) - float(projectile_count - 1) * 0.5
+		projectile.direction = base_direction.rotated(spread_index * 0.2)
+		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0)
+		parent.add_child(projectile)
+
 func _damage_overlapping_targets() -> void:
 	for body in attack_area.get_overlapping_bodies():
 		if not body.is_in_group("player") or not body.has_method("take_damage"):
