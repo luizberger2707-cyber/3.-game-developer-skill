@@ -22,6 +22,7 @@ func _run_tests() -> void:
 		boss.queue_free()
 		await process_frame
 	assert(DialogueCatalog.all_ids().size() == 25, "Expected 25 NPC definitions")
+	assert(ResourceLoader.exists("res://scenes/quest_objective.tscn"), "Missing quest objective scene")
 	for npc_id in DialogueCatalog.all_ids():
 		for state_index in range(6):
 			assert(not DialogueCatalog.line_for(npc_id, state_index).is_empty(), "Missing NPC line")
