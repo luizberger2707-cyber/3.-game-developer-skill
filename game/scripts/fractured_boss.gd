@@ -137,6 +137,25 @@ func _activate_attack() -> void:
 		"trial_strike", "origin_melee", "measured_melee", "basic_melee":
 			attack_size = Vector2(175, 100)
 			offset = 65.0
+	if attack_size == Vector2(190, 90):
+		if current_move.contains("sweep") or current_move.contains("arc") or current_move.contains("melee") or current_move.contains("strike"):
+			attack_size = Vector2(230, 105)
+			offset = 65.0
+		elif current_move.contains("charge") or current_move.contains("dash") or current_move.contains("dive") or current_move.contains("roll") or current_move.contains("burrow"):
+			attack_size = Vector2(260, 90)
+			offset = 125.0
+		elif current_move.contains("pulse") or current_move.contains("ring") or current_move.contains("wave") or current_move.contains("lane") or current_move.contains("column") or current_move.contains("field"):
+			attack_size = Vector2(300, 155)
+			offset = 0.0
+		elif current_move.contains("projectile") or current_move.contains("orb") or current_move.contains("fan") or current_move.contains("shard") or current_move.contains("echo"):
+			attack_size = Vector2(140, 78)
+			offset = 135.0
+		elif current_move.contains("root") or current_move.contains("eruption") or current_move.contains("vent") or current_move.contains("stomp") or current_move.contains("piston"):
+			attack_size = Vector2(220, 135)
+			offset = 25.0
+		elif current_move.contains("shift") or current_move.contains("mirror") or current_move.contains("swap") or current_move.contains("repeat"):
+			attack_size = Vector2(190, 115)
+			offset = 85.0
 	if str(definition.pattern) in ["roots", "pulse", "resonance", "tide", "shards", "spores"]:
 		timer = maxf(timer, 0.5)
 	if phase >= 2: attack_size *= 1.12
