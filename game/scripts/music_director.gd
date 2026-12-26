@@ -7,8 +7,8 @@ var sample_clock := 0
 var region := "ashen"
 var phase := 0.0
 const RATE := 22050
-const BPM := 78.0
-const SCALE := [0,3,5,7,10,12,15,17,19,22]
+const BPM_BY_REGION := {"ashen":72.0,"emerald_forest":82.0,"sunken_abyss":66.0,"bone_desert":88.0,"sky_city":76.0,"frozen_mountains":60.0,"eternal_volcano":96.0,"cursed_swamp":68.0,"mushroom_kingdom":90.0,"forgotten_cathedral":64.0,"soul_garden":74.0,"mechanical_empire":104.0,"lost_ocean":70.0,"fractured_dimension":112.0,"ancient_throne":58.0}
+const SCALES := {"ashen":[0,3,5,7,10,12,15,17],"emerald_forest":[0,2,4,7,9,12,14,16],"sunken_abyss":[0,3,5,6,10,12,15,17],"bone_desert":[0,2,5,7,9,12,14,17],"sky_city":[0,2,4,7,9,12,14,16],"frozen_mountains":[0,2,5,7,9,12,14,17],"eternal_volcano":[0,3,5,7,10,12,15,17],"cursed_swamp":[0,3,5,6,10,12,15,17],"mushroom_kingdom":[0,2,3,7,9,12,14,15],"forgotten_cathedral":[0,3,5,7,10,12,15,17],"soul_garden":[0,2,4,7,9,12,14,16],"mechanical_empire":[0,1,5,7,8,12,13,17],"lost_ocean":[0,2,5,7,9,12,14,17],"fractured_dimension":[0,1,4,7,8,11,12,16],"ancient_throne":[0,3,5,6,10,12,15,17]}
 const ROOTS := {"ashen":45,"emerald_forest":50,"sunken_abyss":42,"bone_desert":47,"sky_city":52,"frozen_mountains":44,"eternal_volcano":40,"cursed_swamp":43,"mushroom_kingdom":48,"forgotten_cathedral":46,"soul_garden":53,"mechanical_empire":41,"lost_ocean":45,"fractured_dimension":49,"ancient_throne":38}
 func _ready() -> void:
  var bus := AudioServer.get_bus_index("Music")
@@ -25,7 +25,9 @@ func _process(_delta: float) -> void:
  if count <= 0: return
  var buffer := PackedVector2Array()
  var root := int(ROOTS.get(region,45))
- var beat_samples := int(RATE*60.0/BPM/2.0)
+ var bpm := float(BPM_BY_REGION.get(region,72.0))
+ var scale: Array = SCALES.get(region,SCALES["ashen"])
+ var beat_samples := int(RATE*60.0/bpm/2.0)
  for i in range(count):
   var t := float(sample_clock)/RATE
   var beat := int(sample_clock/beat_samples)
@@ -40,8 +42,8 @@ func _process(_delta: float) -> void:
   var bass_hz := _midi_hz(root-12)
   var bass_env := 0.55+0.45*cos(TAU*within)
   var bass := sin(TAU*bass_hz*t)*0.075*bass_env
-  var arp_index := (beat+int(beat/8))%SCALE.size()
-  var arp_hz := _midi_hz(root+12+SCALE[arp_index])
+  var arp_index := (beat+int(beat/8))%scale.size()
+  var arp_hz := _midi_hz(root+12+int(scale[arp_index]))
   var arp_env := exp(-within*5.0)
   var arp := (sin(TAU*arp_hz*t)+0.25*sin(TAU*arp_hz*2.0*t))*0.045*arp_env
   var shimmer := sin(TAU*_midi_hz(root+24)*t+sin(t*0.17))*0.012
