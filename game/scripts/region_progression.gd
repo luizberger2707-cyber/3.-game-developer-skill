@@ -20,7 +20,9 @@ var has_pending_spawn: bool = false
 
 func _ready() -> void:
 	_load_manifest()
-	unlocked_abilities = START_ABILITIES.duplicate()
+	unlocked_abilities.clear()
+	for starting_ability in START_ABILITIES:
+		unlocked_abilities.append(str(starting_ability))
 	load_progress()
 
 func _load_manifest() -> void:
