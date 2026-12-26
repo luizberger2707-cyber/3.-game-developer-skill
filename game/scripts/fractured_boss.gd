@@ -36,6 +36,13 @@ func _ready() -> void:
 	attack_area.monitoring = false
 	attack_shape.shape = attack_shape.shape.duplicate()
 	health_changed.emit(health, health)
+static func warning_offset_for_facing(direction: int) -> Vector2:
+	return Vector2(-1.0 if direction < 0 else 1.0, -4.0)
+
+static func warning_scale_for_facing(direction: int, phase_number: int) -> Vector2:
+	var sign_x := -1.0 if direction < 0 else 1.0
+	return Vector2(sign_x * (1.0 + float(maxi(0, phase_number - 1)) * 0.2), 1.0)
+
 static func move_family(move_name: String) -> String:
 	var move := move_name.to_lower()
 	if _contains_any(move, ["charge", "dive", "dash", "burrow", "roll", "hop"]):
@@ -100,6 +107,8 @@ func _physics_process(delta: float) -> void:
 			if target and is_instance_valid(target):
 				facing = 1 if target.global_position.x > global_position.x else -1
 				visual.scale.x = float(facing)
+				warning.position = warning_offset_for_facing(facing)
+				warning.scale = warning_scale_for_facing(facing, phase)
 			if timer <= 0.0: _activate_attack()
 		"attack":
 			var speed := float(definition.speed) * (1.0 + 0.12 * float(phase - 1))
@@ -135,8 +144,8 @@ func _begin_telegraph() -> void:
 	current_move = str(moves[attack_index % moves.size()]) if not moves.is_empty() else pattern
 	timer = telegraph_duration_for_move(current_move, phase)
 	warning.visible = true
-	warning.position = Vector2(float(facing) * 100.0, -4.0)
-	warning.scale = Vector2(float(facing) * (1.0 + float(phase - 1) * 0.2), 1.0)
+	warning.position = warning_offset_for_facing(facing)
+	warning.scale = warning_scale_for_facing(facing, phase)
 	visual.modulate = Color(1.0, 0.55, 0.25, 1.0)
 func _activate_attack() -> void:
 	hit_targets.clear()
