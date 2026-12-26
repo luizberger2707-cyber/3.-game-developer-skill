@@ -101,9 +101,10 @@ The 16 agent profiles are role instructions, not autonomous agents running in th
 - [x] Added 25 individual NPC scene resources and a reusable story NPC component.
 - [x] Added six dialogue states per NPC, display names, persistent quest identifiers and choice storage.
 - [x] Added 25 objective definitions with persistent start/progress/completion tracking and one-time completion flags.
+- [x] Added reusable collectible quest-objective pickups and a regional objective spawner; the Ashen prototype wires Orun, Nima and Sera quests.
 - [x] Added region-based NPC spawning; the Ashen prototype scene now spawns its regional cast.
 - [x] Expanded the headless smoke test to instantiate every boss and NPC scene and exercise quest progression.
-- [ ] Await a successful CI run for the latest commit before treating automated validation as passed.
+- [x] Godot CI run 137 passed on commit `05b1c42f43b3514bedfa0b5b89f9fdf73968c978`; see `docs/BOSS_NPC_RUNTIME_TEST_REPORT.md`.
 - [ ] Boss scenes currently share a controller and placeholder polygon art. Their roster stats and pattern families differ, but each boss still needs bespoke animation, arena hazards, full attack sequences, VFX/audio and individual playtesting.
 - [ ] NPCs have individual scenes, six dialogue lines, persistent quest state and objective APIs; their authored objectives still need to be connected to actual world collectibles, switches, boss outcomes and cinematic branches in each region.
 - [ ] No human playtest or balance certification has been performed for the 40 encounters.
