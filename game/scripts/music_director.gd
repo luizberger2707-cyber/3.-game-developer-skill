@@ -34,7 +34,7 @@ func _process(_delta: float) -> void:
   var within := float(sample_clock%beat_samples)/beat_samples
   var chord_step := int(beat/4)%4
   var chord := [0,3,5,7]
-  var chord_root := root+chord[chord_step]
+  var chord_root: int = root + int(chord[chord_step])
   var pad := 0.0
   for interval in [0,7,12]:
    var hz := _midi_hz(chord_root+interval)
