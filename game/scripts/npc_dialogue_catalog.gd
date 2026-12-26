@@ -57,3 +57,14 @@ static func ids_for_region(region_id: String) -> Array[String]:
 			"empty_regent": region = "ancient_throne"
 		if region == region_id: result.append(str(key))
 	return result
+
+const DISPLAY_NAMES := {
+"maera":"Maera","orun":"Ancião Orun","nima":"Nima","talo":"Talo","sera":"Sera","iven":"Iven","aru":"Aru","vell":"Vell","mira":"Mira","dagan":"Dagan","kesh":"Kesh","oruun_vidreiro":"Oruun, o Vidreiro","elyra":"Elyra","cael":"Irmão Cael","bram":"Bram","vaska":"Vaska","lume":"Lume","pip":"Pip","mycella":"Rainha Mycella","iria":"Iria","noam":"Noam","asha":"Asha","d7":"D-7","thessa":"Capitã Thessa","empty_regent":"Regente Vazio"
+}
+const QUEST_FLAGS := {
+"maera":"maera_testimony_complete","orun":"orun_memory_delivered","nima":"nima_map_service_unlocked","talo":"talo_weapon_tuning_unlocked","sera":"sera_shortcut_open","iven":"iven_route_hint","aru":"aru_root_nodes_3","vell":"vell_grove_revealed","mira":"mira_archive_plates_3","dagan":"dagan_surface_shortcut","kesh":"kesh_landmarks_3","oruun_vidreiro":"oruun_lens_crafted","elyra":"elyra_city_energy_truth","cael":"cael_hour_choice","bram":"bram_safe_route","vaska":"vaska_first_fire_complete","lume":"lume_swamp_pool_safe","pip":"pip_shop_restored","mycella":"mycella_memory_accord","iria":"iria_council_history_revealed","noam":"noam_melody_complete","asha":"asha_garden_route_open","d7":"d7_identity_restored","thessa":"thessa_safe_port_hub","empty_regent":"ending_choice"
+}
+static func display_name(npc_id: String) -> String:
+	return str(DISPLAY_NAMES.get(npc_id, npc_id))
+static func quest_flag(npc_id: String) -> String:
+	return str(QUEST_FLAGS.get(npc_id, ""))
