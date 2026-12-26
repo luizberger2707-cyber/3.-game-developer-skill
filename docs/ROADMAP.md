@@ -65,3 +65,15 @@ A file committed to GitHub is not automatically verified. Automated validation c
 - [x] Art, animation, VFX, audio and asset-pipeline bible.
 
 **Implementation remains on hold.** Do not add new gameplay code, scenes, levels, sprites or mechanics until the user explicitly authorizes development. Documents are plans, not finished assets or tested gameplay.
+
+
+## Final review and specialist roster
+- [x] Perform static consistency review of design documents and current prototype scripts.
+- [x] Publish canonical world route and ability acquisition/gate matrix.
+- [x] Record prototype risks and pre-production acceptance gates.
+- [x] Create 16 reusable specialist agent profiles and collaboration protocol.
+- [ ] User approves the canonical route and ability-gate matrix.
+- [ ] Complete remaining detailed boss/NPC sheets and numeric economy balance.
+- [ ] User authorizes vertical-slice implementation.
+
+The 16 agent profiles are role instructions, not autonomous agents running in the background. The game remains in design/review status; no new gameplay code, scenes, levels or final art were created in this review.
