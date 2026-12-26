@@ -252,8 +252,8 @@ func _spawn_projectiles() -> void:
 			continue
 		var spread_index := float(index) - float(projectile_count - 1) * 0.5
 		projectile.direction = base_direction.rotated(spread_index * 0.2)
-		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0)
 		parent.add_child(projectile)
+		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0)
 
 func _damage_overlapping_targets() -> void:
 	for body in attack_area.get_overlapping_bodies():
