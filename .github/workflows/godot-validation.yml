@@ -29,3 +29,7 @@ jobs:
       - name: Launch main scene headlessly
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --quit-after 5
+
+      - name: Run boss and dialogue smoke tests
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_dialogue_smoke_test.gd
