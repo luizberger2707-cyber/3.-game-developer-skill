@@ -7,6 +7,7 @@ signal defeated(boss_id: String, reward: String)
 @export var gravity: float = 1500.0
 var definition: Dictionary
 var health: int
+var max_health: int = 14
 var phase: int = 1
 var state: String = "idle"
 var timer: float = 1.0
@@ -24,6 +25,7 @@ func _ready() -> void:
 		queue_free()
 		return
 	health = int(definition.hp)
+	max_health = health
 	visual.modulate = Color.from_hsv(float(BossRoster.all_ids().find(boss_id)) / 40.0, 0.48, 0.9)
 	warning.visible = false
 	attack_area.monitoring = false
