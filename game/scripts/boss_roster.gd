@@ -43,10 +43,53 @@ const ROWS := [
 ["prime_anchor","Âncora Primordial","fifteen_anchors_vault",32,165,"trial",3,"Selo da Âncora Primordial"],
 ["origin_regent","Regente Vazio, Forma da Origem","origin_vault",38,180,"regent",3,"Final Secreto"]
 ]
+const MOVESETS := {
+"ashen_warden":["two_part_sweep","wall_charge","ember_lane"],
+"thornmother_vire":["root_sweep","seed_fan","lane_eruption"],
+"drowned_bell":["sound_ring","paired_rings","current_drift"],
+"ossuary_colossus":["arm_slam","bone_sweep","falling_debris"],
+"seraph_broken_lift":["gust_cone","marked_dive","crosswind"],
+"frozen_hour":["frost_chime","ice_sweep","shard_line"],
+"cinder_sovereign":["vent_burst","marked_stomp","heated_armor"],
+"mire_matron":["spore_arc","slow_sweep","cloud_gap"],
+"mycella_shared_crown":["crown_sweep","spore_orb","delayed_repeat"],
+"unwritten_bishop":["resonance_wave","staff_arc","glass_beam"],
+"ashas_regret":["echo_dash","petal_arc","double_projection"],
+"engine_regent":["conveyor_push","gear_sweep","piston_strike"],
+"leviathan_lost_port":["current_surge","tail_sweep","wreck_shift"],
+"fracture_twin":["delayed_mirror","mirror_strike","orientation_swap"],
+"empty_regent":["measured_melee","retreat_pulse","regional_motif"],
+"bell_eater":["low_pulse","high_pulse","short_hop"],
+"verdant_stag":["barricade_charge","shockwave","root_cleansing"],
+"salt_archivist":["memory_orb","shelf_sweep","orb_return"],
+"dune_cartographer":["sand_spiral","line_projectile","marked_burrow"],
+"glasswing_matriarch":["dive_arc","wing_gust","glass_columns"],
+"white_ram":["long_charge","short_feint","snow_puff"],
+"forgeheart_twin":["hammer_arc","vent_pulse","active_swap"],
+"mask_collector":["wide_sweep","spore_arc","short_dash"],
+"capless_king":["bounce_slam","cap_projectile","ground_roll"],
+"choir_hundred":["sound_lane","rhythm_repeat","silence_window"],
+"namekeeper":["decoy_echo","floor_wave","true_echo"],
+"d0_first_automaton":["slow_piston","polarity_pull","gear_roll"],
+"drowned_captain":["deck_tilt","anchor_toss","cutlass_arc"],
+"unmade_veyr":["skill_copy","basic_melee","cooldown_feint"],
+"maeras_last_test":["traversal_trial","combat_trial","memory_choice"],
+"anchorless":["fragment_fan","ground_pulse","unstable_shift"],
+"first_architect":["projectile_grid","staff_sweep","open_lane"],
+"root_beneath_roots":["root_sweep","delayed_tendril","spore_reveal"],
+"tide_without_shore":["current_reverse","water_blade","bubble_column"],
+"furnace_remembers":["vent_stomp","cooled_core","ember_ring"],
+"silent_choir":["sound_lanes","silence_pillar","echo_burst"],
+"fourfold_sentinel":["dash_trial","gravity_pulse","mirror_step"],
+"hollowed_maera":["memory_echo","defensive_pulse","listening_pause"],
+"prime_anchor":["ability_test","pattern_pair","anchor_pulse"],
+"origin_regent":["origin_melee","regional_sequence","safe_corridor"]
+}
+
 static func get_boss(boss_id: String) -> Dictionary:
 	for row in ROWS:
 		if row[0] == boss_id:
-			return {"id":row[0],"name":row[1],"region":row[2],"hp":row[3],"speed":row[4],"pattern":row[5],"phases":row[6],"reward":row[7]}
+			return {"id":row[0],"name":row[1],"region":row[2],"hp":row[3],"speed":row[4],"pattern":row[5],"phases":row[6],"reward":row[7],"moves":MOVESETS.get(boss_id, [])}
 	return {}
 static func all_ids() -> Array[String]:
 	var result: Array[String] = []
