@@ -18,6 +18,7 @@ var attack_cooldown: float = 0.0
 @onready var visual: Polygon2D = $Visual
 @onready var warning: Polygon2D = $Warning
 @onready var attack_area: Area2D = $AttackArea
+@onready var attack_shape: CollisionShape2D = $AttackArea/CollisionShape2D
 func _ready() -> void:
 	definition = BossRoster.get_boss(boss_id)
 	if definition.is_empty():
@@ -29,6 +30,7 @@ func _ready() -> void:
 	visual.modulate = Color.from_hsv(float(BossRoster.all_ids().find(boss_id)) / 40.0, 0.48, 0.9)
 	warning.visible = false
 	attack_area.monitoring = false
+	attack_shape.shape = attack_shape.shape.duplicate()
 	health_changed.emit(health, health)
 func _physics_process(delta: float) -> void:
 	if defeated_once or definition.is_empty(): return
@@ -84,7 +86,26 @@ func _activate_attack() -> void:
 	visual.modulate = Color(1.0, 0.82, 0.52, 1.0)
 	var pattern := str(definition.pattern)
 	timer = 0.38 if pattern in ["charge","dive","burrow","mirror"] else 0.52
-	attack_area.position = Vector2(float(facing) * (105.0 if pattern in ["charge","dive"] else 35.0), -4.0)
+	var attack_size := Vector2(190, 90)
+	var offset := 35.0
+	match pattern:
+		"charge": attack_size = Vector2(240, 92); offset = 120.0
+		"dive": attack_size = Vector2(150, 140); offset = 70.0
+		"burrow": attack_size = Vector2(260, 70); offset = 0.0
+		"roots": attack_size = Vector2(300, 58); offset = 0.0
+		"pulse","resonance": attack_size = Vector2(280, 180); offset = 0.0
+		"tide","shards": attack_size = Vector2(320, 86); offset = 0.0
+		"slam","vent","bounce": attack_size = Vector2(150, 150); offset = 65.0
+		"projectile": attack_size = Vector2(100, 64); offset = 150.0
+		"gears": attack_size = Vector2(210, 120); offset = 65.0
+		"mirror","echo": attack_size = Vector2(170, 105); offset = 90.0
+		"linked","stance": attack_size = Vector2(175, 110); offset = 55.0
+		"trial","regent": attack_size = Vector2(250, 130); offset = 25.0
+	if phase >= 2:
+		attack_size *= 1.12
+	var rectangle := attack_shape.shape as RectangleShape2D
+	if rectangle != null: rectangle.size = attack_size
+	attack_area.position = Vector2(float(facing) * offset, -4.0)
 	attack_area.set_deferred("monitoring", true)
 func _damage_overlapping_targets() -> void:
 	for body in attack_area.get_overlapping_bodies():
