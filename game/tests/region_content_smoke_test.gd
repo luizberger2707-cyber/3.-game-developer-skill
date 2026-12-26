@@ -17,6 +17,7 @@ func _run() -> void:
 	assert(spawner.boss != null, "Thornmother must spawn")
 	assert(spawner.boss.boss_id == "thornmother_vire")
 	assert(get_nodes_in_group("story_npcs").size() == 3, "Forest must contain Iven, Aru and Vell")
-	assert(RegionProgression.can_travel("emerald_forest", "ashen"), "Return route must be traversable")
+	var progression: Node = root.get_node("RegionProgression")
+	assert(progression.can_travel("emerald_forest", "ashen"), "Return route must be traversable")
 	print("PASS: Emerald Forest scene, player, return gate, three NPCs, quest spawner and Thornmother encounter.")
 	quit(0)
