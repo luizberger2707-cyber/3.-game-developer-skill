@@ -199,3 +199,7 @@ Connections: 1→2→5→6→7→8; 2→3 secret; 2→4 secret. Return to previo
 - No required jump depends on pixel-perfect execution; provide alternate routes or recovery ledges.
 - Every secret has at least two clues (visual, audio, NPC, map or environmental).
 - Room graphs are checked for unreachable nodes, one-way traps and ability-gate cycles before implementation.
+
+
+## Final review authority
+Use the canonical world route and 22-ability acquisition/gate matrix in [Final Design & Prototype Review](FINAL_DESIGN_AND_PROTOTYPE_REVIEW.md) as the source of truth when converting these room concepts into greybox levels. The room descriptions in this file are node/encounter briefs, not measured tilemaps or finished level geometry.
