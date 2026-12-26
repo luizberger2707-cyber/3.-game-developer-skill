@@ -58,6 +58,6 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/region_content_smoke_test.gd --quit-after 8
 
-      - name: Run three-region expansion smoke test
+      - name: Run expanded region progression smoke test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/three_region_expansion_test.gd --quit-after 12
