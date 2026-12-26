@@ -50,7 +50,7 @@ func _on_health_changed(current: int, maximum: int) -> void:
 	health_label.text = LocaleManager.tr_key("health") + "  " + "◆ ".repeat(current) + "◇ ".repeat(maximum - current)
 
 func _on_charges_changed(current: int, maximum: int) -> void:
-	charges_label.text = LocaleManager.tr_key("essence") + "  " "✦ ".repeat(current) + "· ".repeat(maximum - current)
+	charges_label.text = LocaleManager.tr_key("essence") + "  " + "✦ ".repeat(current) + "· ".repeat(maximum - current)
 
 func _on_boss_health_changed(current: int, maximum: int) -> void:
 	boss_label.text = boss_display_name + "  " + "■ ".repeat(current) + "□ ".repeat(maximum - current)
