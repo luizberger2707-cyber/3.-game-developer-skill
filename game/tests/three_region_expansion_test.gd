@@ -9,7 +9,10 @@ const CASES := [
 	{"path":"res://scenes/regions/cursed_swamp.tscn","region":"cursed_swamp","boss":"mire_matron","npcs":1,"previous":"eternal_volcano","next":"mushroom_kingdom"},
 	{"path":"res://scenes/regions/mushroom_kingdom.tscn","region":"mushroom_kingdom","boss":"mycella_shared_crown","npcs":2,"previous":"cursed_swamp","next":"forgotten_cathedral"},
 	{"path":"res://scenes/regions/forgotten_cathedral.tscn","region":"forgotten_cathedral","boss":"unwritten_bishop","npcs":2,"previous":"mushroom_kingdom","next":"soul_garden"},
-	{"path":"res://scenes/regions/soul_garden.tscn","region":"soul_garden","boss":"ashas_regret","npcs":1,"previous":"forgotten_cathedral","next":"mechanical_empire"}
+	{"path":"res://scenes/regions/soul_garden.tscn","region":"soul_garden","boss":"ashas_regret","npcs":1,"previous":"forgotten_cathedral","next":"mechanical_empire"},
+	{"path":"res://scenes/regions/mechanical_empire.tscn","region":"mechanical_empire","boss":"engine_regent","npcs":1,"previous":"soul_garden","next":"lost_ocean"},
+	{"path":"res://scenes/regions/lost_ocean.tscn","region":"lost_ocean","boss":"leviathan_lost_port","npcs":1,"previous":"mechanical_empire","next":"fractured_dimension"},
+	{"path":"res://scenes/regions/fractured_dimension.tscn","region":"fractured_dimension","boss":"fracture_twin","npcs":1,"previous":"lost_ocean","next":"ancient_throne"}
 ]
 
 func _initialize() -> void:
@@ -20,7 +23,7 @@ func _run() -> void:
 	var abilities := [
 		"Gancho de Esporos", "Pulso de Maré", "Véu de Areia", "Asa de Retorno",
 		"Âncora Gravitacional", "Núcleo Térmico", "Sopro Purificador",
-		"Passo Micelial", "Ressonância", "Passagem Etérea"
+		"Passo Micelial", "Ressonância", "Passagem Etérea", "Chave de Fase", "Maré Reversa", "Síntese"
 	]
 	for ability in abilities:
 		progression.unlock_ability(ability)
@@ -29,7 +32,9 @@ func _run() -> void:
 		["bone_desert", "sky_city"], ["sky_city", "frozen_mountains"],
 		["frozen_mountains", "eternal_volcano"], ["eternal_volcano", "cursed_swamp"],
 		["cursed_swamp", "mushroom_kingdom"], ["mushroom_kingdom", "forgotten_cathedral"],
-		["forgotten_cathedral", "soul_garden"], ["soul_garden", "mechanical_empire"]
+		["forgotten_cathedral", "soul_garden"], ["soul_garden", "mechanical_empire"],
+		["mechanical_empire", "lost_ocean"], ["lost_ocean", "fractured_dimension"],
+		["fractured_dimension", "ancient_throne"]
 	]
 	for route in routes:
 		assert(progression.can_travel(str(route[0]), str(route[1])), "Route gate failed: %s -> %s" % [route[0], route[1]])
@@ -52,5 +57,5 @@ func _run() -> void:
 		region.queue_free()
 		await process_frame
 
-	print("PASS: nine expanded regions, gates, checkpoints, NPCs, objectives and bosses.")
+	print("PASS: twelve expanded regions, gates, checkpoints, NPCs, objectives and bosses.")
 	quit(0)
