@@ -1,39 +1,45 @@
-# Game Developer — Specialist Skill Suite
+# Metroidvania Studio — Specialist Skill Suite
 
-Um conjunto modular de Agent Skills para planejar e desenvolver jogos com uma equipe virtual de especialistas. Foco inicial: **100 DAYS UNDERGROUND**, jogo 2D de sobrevivência subterrânea em pixel art, single-player, offline e voltado a PCs modestos.
+Conjunto modular de Agent Skills para planejar, construir, testar e polir um **Metroidvania 2D original** com uma equipe virtual de especialistas.
 
-## Estrutura
+## Orquestrador
 
-- `SKILL.md` — orquestrador principal, que escolhe os especialistas adequados.
-- `.agents/skills/art-direction/SKILL.md` — direção de arte e pixel art.
-- `.agents/skills/gameplay-design/SKILL.md` — mecânicas, loop, progressão e balanceamento.
-- `.agents/skills/level-world-design/SKILL.md` — mapas, biomas, rotas e exploração.
-- `.agents/skills/game-feel-audio/SKILL.md` — movimento, animação, feedback e áudio.
-- `.agents/skills/ui-ux-accessibility/SKILL.md` — interface, experiência e acessibilidade.
-- `.agents/skills/narrative-environmental/SKILL.md` — história e narrativa ambiental.
-- `.agents/skills/godot-engineering/SKILL.md` — arquitetura e implementação em Godot 4.
-- `.agents/skills/qa-playtesting/SKILL.md` — testes, bugs, playtesting e qualidade.
-- `.agents/skills/performance-release/SKILL.md` — desempenho, profiling e builds.
-- `.agents/skills/production-management/SKILL.md` — escopo, prioridades e produção.
+- `SKILL.md` — coordena a equipe, escolhe especialistas, define o processo e protege o escopo.
 
-## Como a equipe virtual trabalha
+## Skills especialistas
 
-1. O orquestrador identifica a tarefa.
-2. Ativa apenas os especialistas necessários.
-3. Faz diagnóstico antes de propor mudanças.
-4. Implementa uma fatia pequena e verificável.
-5. Testa o resultado e registra limitações.
+| Skill | Responsabilidade |
+|---|---|
+| `.agents/skills/metroidvania-design/SKILL.md` | Visão criativa, pilares e identidade do jogo |
+| `.agents/skills/metroidvania-gameplay/SKILL.md` | Loop central, habilidades, exploração e progressão |
+| `.agents/skills/player-movement/SKILL.md` | Controles, física, plataforma e movimento |
+| `.agents/skills/combat-enemy-design/SKILL.md` | Combate, inimigos, padrões e balanceamento |
+| `.agents/skills/boss-design/SKILL.md` | Chefes, fases, arenas e desafios |
+| `.agents/skills/world-map-progression/SKILL.md` | Mundo interconectado, gates, atalhos e backtracking |
+| `.agents/skills/level-design-platforming/SKILL.md` | Salas, puzzles, rotas, plataformas e segredos |
+| `.agents/skills/art-animation/SKILL.md` | Direção de arte, pixel art, sprites e animação |
+| `.agents/skills/ui-map-accessibility/SKILL.md` | HUD, mapa, menus, controles e acessibilidade |
+| `.agents/skills/audio-atmosphere/SKILL.md` | Música, efeitos sonoros e atmosfera |
+| `.agents/skills/narrative-lore/SKILL.md` | História, lore e narrativa ambiental |
+| `.agents/skills/godot-implementation/SKILL.md` | Engenharia e implementação em Godot 4 |
+| `.agents/skills/qa-performance-release/SKILL.md` | Testes, qualidade, desempenho e builds |
+| `.agents/skills/production-scope/SKILL.md` | Escopo, prioridades, milestones e produção |
 
-O conjunto evita ativar todas as especialidades para tarefas simples. Uma revisão visual pode chamar direção de arte e UX; uma mecânica nova pode chamar gameplay design e engenharia Godot; uma nova região pode combinar level design, arte e narrativa.
+## Método de trabalho
 
-## Formato
+1. Definir a fantasia do jogador e os pilares do jogo.
+2. Prototipar movimento e combate antes de produzir conteúdo em escala.
+3. Planejar o mapa como regiões conectadas, com habilidades, atalhos e segredos.
+4. Criar uma vertical slice pequena e polida.
+5. Fazer playtests, corrigir problemas e só então expandir.
+6. Validar progressão, salvamento, desempenho e exportação.
 
-Cada especialista é uma pasta independente com um arquivo `SKILL.md`, seguindo o formato aberto Agent Skills: metadados YAML com `name` e `description`, seguidos de instruções de trabalho. A documentação do formato está em https://agentskills.io/specification.
+## Formato e compatibilidade
 
-## Importante
+Cada especialista é uma pasta independente com um arquivo `SKILL.md`, seguindo a especificação aberta Agent Skills: https://agentskills.io/specification.
 
-Estes arquivos organizam e versionam as instruções no GitHub. Eles **não são instalados automaticamente no ChatGPT**: cada aplicativo/agente precisa oferecer suporte a Agent Skills e carregar o diretório correspondente.
+Estes arquivos ficam versionados no GitHub. Eles **não são instalados automaticamente no ChatGPT**: o aplicativo ou agente utilizado precisa oferecer suporte a Agent Skills e carregar o diretório.
 
-## Projeto
+## Estado atual
 
-Veja `docs/GAME_DESIGN.md` para o conceito do jogo e `docs/ROADMAP.md` para a sequência de produção.
+A direção foi alterada para um Metroidvania 2D. O título, protagonista, universo, estilo visual definitivo e mecânicas específicas ainda serão decididos. O primeiro marco recomendado é uma vertical slice com movimento gostoso, exploração interconectada, um inimigo, uma habilidade desbloqueável, um atalho e um ponto de salvamento.
