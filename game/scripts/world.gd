@@ -7,8 +7,8 @@ extends Node2D
 @onready var quest_label: Label = $HUD/Quest
 @onready var message_label: Label = $HUD/Message
 @onready var elder: ElderNPC = $Elder
-@onready var shrine: Area2D = $CheckpointShrine
-@onready var shard: Area2D = $MemoryShard
+@onready var shrine: CheckpointShrine = $CheckpointShrine
+@onready var shard: MemoryShard = $MemoryShard
 @onready var boss: AshenWarden = $AshenWarden
 
 var has_memory: bool = false
