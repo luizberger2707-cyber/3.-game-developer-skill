@@ -3,6 +3,7 @@ var menu_background := "classic"
 var master_volume := 0.85
 var music_volume := 0.7
 var effects_volume := 0.8
+var fullscreen := false
 var waiting_action := ""
 var pause_layer: CanvasLayer
 const ACTIONS := ["move_left","move_right","jump","attack","interact","dash","heal","pause"]
@@ -93,6 +94,7 @@ func _load_settings() -> void:
 func save_settings() -> void:
  var c := ConfigFile.new()
  c.set_value("visual","background",menu_background)
+ c.set_value("visual","fullscreen",fullscreen)
  c.set_value("audio","master",master_volume); c.set_value("audio","music",music_volume); c.set_value("audio","effects",effects_volume)
  c.set_value("accessibility","language",LocaleManager.language)
  var binds := {}
@@ -103,6 +105,12 @@ func save_settings() -> void:
  c.set_value("controls","bindings",binds)
  c.save("user://settings.cfg")
  _apply_volumes()
+func _apply_display_mode() -> void:
+ DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+func set_fullscreen(enabled: bool) -> void:
+ fullscreen = enabled
+ _apply_display_mode()
+ save_settings()
 func _apply_volumes() -> void:
  AudioServer.set_bus_volume_db(0,linear_to_db(maxf(master_volume,0.001)))
  var idx := AudioServer.get_bus_index("Music")
