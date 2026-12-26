@@ -10,6 +10,8 @@ on:
   pull_request:
     paths:
       - "game/**"
+      - "tools/**"
+      - "docs/EXACT_REWARD_LEDGER_AND_ECONOMY_SCENARIOS.md"
       - ".github/workflows/godot-validation.yml"
   workflow_dispatch:
 
@@ -31,6 +33,9 @@ jobs:
 
       - name: Audit every 10-quest and 10-secret reward selection
         run: python tools/economy_exhaustive.py
+
+      - name: Validate canonical 15-region world graph
+        run: python tools/validate_world_manifest.py
 
       - name: Import project and validate scripts
         run: |
