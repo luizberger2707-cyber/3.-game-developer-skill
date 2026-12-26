@@ -89,18 +89,42 @@ func _activate_attack() -> void:
 	var attack_size := Vector2(190, 90)
 	var offset := 35.0
 	match pattern:
-		"charge": attack_size = Vector2(240, 92); offset = 120.0
-		"dive": attack_size = Vector2(150, 140); offset = 70.0
-		"burrow": attack_size = Vector2(260, 70); offset = 0.0
-		"roots": attack_size = Vector2(300, 58); offset = 0.0
-		"pulse","resonance": attack_size = Vector2(280, 180); offset = 0.0
-		"tide","shards": attack_size = Vector2(320, 86); offset = 0.0
-		"slam","vent","bounce": attack_size = Vector2(150, 150); offset = 65.0
-		"projectile": attack_size = Vector2(100, 64); offset = 150.0
-		"gears": attack_size = Vector2(210, 120); offset = 65.0
-		"mirror","echo": attack_size = Vector2(170, 105); offset = 90.0
-		"linked","stance": attack_size = Vector2(175, 110); offset = 55.0
-		"trial","regent": attack_size = Vector2(250, 130); offset = 25.0
+		"charge":
+			attack_size = Vector2(240, 92)
+			offset = 120.0
+		"dive":
+			attack_size = Vector2(150, 140)
+			offset = 70.0
+		"burrow":
+			attack_size = Vector2(260, 70)
+			offset = 0.0
+		"roots":
+			attack_size = Vector2(300, 58)
+			offset = 0.0
+		"pulse", "resonance":
+			attack_size = Vector2(280, 180)
+			offset = 0.0
+		"tide", "shards":
+			attack_size = Vector2(320, 86)
+			offset = 0.0
+		"slam", "vent", "bounce":
+			attack_size = Vector2(150, 150)
+			offset = 65.0
+		"projectile":
+			attack_size = Vector2(100, 64)
+			offset = 150.0
+		"gears":
+			attack_size = Vector2(210, 120)
+			offset = 65.0
+		"mirror", "echo":
+			attack_size = Vector2(170, 105)
+			offset = 90.0
+		"linked", "stance":
+			attack_size = Vector2(175, 110)
+			offset = 55.0
+		"trial", "regent":
+			attack_size = Vector2(250, 130)
+			offset = 25.0
 	if phase >= 2:
 		attack_size *= 1.12
 	var rectangle := attack_shape.shape as RectangleShape2D
