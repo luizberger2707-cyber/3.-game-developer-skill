@@ -4,7 +4,14 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var progression: Node = root.get_node("RegionProgression")
+	var progression_script := load("res://scripts/region_progression.gd")
+	if progression_script == null:
+		push_error("Could not load region progression service.")
+		quit(1)
+		return
+	var progression: Node = progression_script.new()
+	root.add_child(progression)
+	await process_frame
 	assert(progression.region_exists("ashen"))
 	assert(progression.region_exists("emerald_forest"))
 	assert(not progression.region_exists("not_a_region"))
