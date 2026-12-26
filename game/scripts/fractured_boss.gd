@@ -170,10 +170,8 @@ func _damage_overlapping_targets() -> void:
 	for body in attack_area.get_overlapping_bodies():
 		if not body.is_in_group("player") or not body.has_method("take_damage"):
 			continue
-		var target_id := body.get_instance_id()
-		if hit_targets.has(target_id):
+		if not _register_target_hit(body.get_instance_id()):
 			continue
-		hit_targets[target_id] = true
 		var damage := 2 if phase >= 2 and current_move.contains("slam") else 1
 		body.take_damage(damage, global_position)
 func take_damage(amount: int, attack_direction: int) -> void:
@@ -199,3 +197,10 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		visual.modulate = Color(1.0, 0.72, 0.32, 1.0)
 		var tween := create_tween()
 		tween.tween_property(visual, "modulate", Color.WHITE, 0.55)
+
+# Returns true only the first time a target is hit during the current attack.
+func _register_target_hit(target_id: int) -> bool:
+	if hit_targets.has(target_id):
+		return false
+	hit_targets[target_id] = true
+	return true
