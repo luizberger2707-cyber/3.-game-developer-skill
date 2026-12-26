@@ -148,7 +148,7 @@ The progression service is a technical foundation only; it does not yet create r
 - [x] Connect the Forest Shrine to checkpoint restoration and persistent save state.
 - [x] Defeating Thornmother Vire unlocks Gancho de Esporos in the progression service.
 - [x] Add automated smoke coverage for the forest scene, return gate, NPC population, quest spawner and boss instance.
-- [x] GitHub Actions run 162 passed, including economy, world graph, Godot import, main-scene startup, boss/NPC tests, progression tests and Emerald Forest content test.
+- [x] GitHub Actions run 164 passed, including economy, world graph, Godot import, main-scene startup, boss/NPC tests, progression tests and Emerald Forest content test.
 - [ ] Conduct human playtests for the gate prompt, scene transition feel, forest platforming, enemy placement, NPC interaction and boss balance.
 - [ ] Build the Abismo Submerso as the third playable region; its route unlock is already represented in the manifest and the forest boss grants the required Gancho de Esporos.
 - [ ] Replace current polygon placeholder art with final original art, animation, VFX and audio.
