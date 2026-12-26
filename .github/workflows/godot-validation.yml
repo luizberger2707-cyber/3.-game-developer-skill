@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "game/**"
+      - "tools/**"
+      - "docs/EXACT_REWARD_LEDGER_AND_ECONOMY_SCENARIOS.md"
       - ".github/workflows/godot-validation.yml"
   pull_request:
     paths:
@@ -21,6 +23,14 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Python for exhaustive economy audit
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Audit every 10-quest and 10-secret reward selection
+        run: python tools/economy_exhaustive.py
 
       - name: Import project and validate scripts
         run: |
