@@ -9,7 +9,7 @@ extends Node2D
 @onready var elder: ElderNPC = $Elder
 @onready var shrine: CheckpointShrine = $CheckpointShrine
 @onready var shard: MemoryShard = $MemoryShard
-@onready var boss: AshenWarden = $AshenWarden
+@onready var boss: FracturedBoss = $AshenWarden
 
 var has_memory: bool = false
 var boss_defeated: bool = false
@@ -39,6 +39,8 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("interact"):
 		if elder.overlaps_body(player):
 			_show_message(elder.interact(), 6.0)
+		elif _interact_with_story_npc():
+			pass
 		elif has_memory and not memory_delivered and shrine.overlaps_body(player):
 			memory_delivered = true
 			quest_label.text = "MISSÃO: memória entregue ao Santuário"
@@ -70,9 +72,9 @@ func _on_memory_collected() -> void:
 	_show_message("Memória Cristalina obtida! Você recebeu uma carga de cura.", 4.0)
 	_save_progress()
 
-func _on_boss_defeated() -> void:
+func _on_boss_defeated(boss_id: String, reward: String) -> void:
 	boss_defeated = true
-	boss_label.text = "GUARDIÃO DAS CINZAS — DERROTADO"
+	boss_label.text = "CHEFE DERROTADO — " + reward
 	quest_label.text = "MISSÃO CONCLUÍDA: o caminho adiante está aberto"
 	_show_message("O Guardião caiu. A primeira passagem de Elyndra foi libertada!", 6.0)
 	_save_progress()
@@ -126,3 +128,10 @@ func _load_progress() -> void:
 		boss = null
 		boss_label.text = "GUARDIÃO DAS CINZAS — DERROTADO"
 		quest_label.text = "MISSÃO CONCLUÍDA: o caminho adiante está aberto"
+
+func _interact_with_story_npc() -> bool:
+	for npc in get_tree().get_nodes_in_group("story_npcs"):
+		if npc is StoryNPC and npc.overlaps_body(player):
+			_show_message(npc.display_name() + ": " + npc.interact(), 6.0)
+			return true
+	return false
