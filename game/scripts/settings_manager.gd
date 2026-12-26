@@ -11,17 +11,23 @@ const DEFAULTS := {
  "interact":[KEY_E],"dash":[KEY_SHIFT],"heal":[KEY_Q],"pause":[KEY_ESCAPE]
 }
 func _ready() -> void:
+ if AudioServer.get_bus_index("Music") < 0:
+  AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count-1,"Music")
+ if AudioServer.get_bus_index("SFX") < 0:
+  AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count-1,"SFX")
  _ensure_controller_defaults()
  _load_settings()
  _apply_volumes()
 func _ensure_controller_defaults() -> void:
  var joy := {
+  "pause":InputEventJoypadButton.new(),
   "move_left":InputEventJoypadMotion.new(),"move_right":InputEventJoypadMotion.new(),
   "jump":InputEventJoypadButton.new(),"attack":InputEventJoypadButton.new(),
   "interact":InputEventJoypadButton.new(),"dash":InputEventJoypadButton.new(),"heal":InputEventJoypadButton.new()
  }
  joy.move_left.axis = JOY_AXIS_LEFT_X; joy.move_left.axis_value = -1.0
  joy.move_right.axis = JOY_AXIS_LEFT_X; joy.move_right.axis_value = 1.0
+ joy.pause.button_index = JOY_BUTTON_START
  joy.jump.button_index = JOY_BUTTON_A; joy.attack.button_index = JOY_BUTTON_X
  joy.interact.button_index = JOY_BUTTON_Y; joy.dash.button_index = JOY_BUTTON_B
  joy.heal.button_index = JOY_BUTTON_RIGHT_SHOULDER
