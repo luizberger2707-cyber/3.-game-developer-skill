@@ -1,0 +1,165 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="2_gate"]
+[ext_resource type="PackedScene" path="res://scenes/checkpoint_shrine.tscn" id="3_shrine"]
+[ext_resource type="Script" path="res://scripts/adventure_region.gd" id="4_world"]
+[ext_resource type="Script" path="res://scripts/boss_encounter_spawner.gd" id="5_boss"]
+[ext_resource type="Script" path="res://scripts/npc_region_spawner.gd" id="6_npcs"]
+[ext_resource type="Script" path="res://scripts/quest_objective_spawner.gd" id="7_quests"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/capling.tscn" id="8_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/capling.tscn" id="9_enemy"]
+
+[sub_resource type="RectangleShape2D" id="FloorShape"]
+size = Vector2(2400, 100)
+[sub_resource type="RectangleShape2D" id="PlatformShape"]
+size = Vector2(290, 26)
+
+[node name="MushroomKingdom" type="Node2D"]
+script = ExtResource("4_world")
+region_id = "mushroom_kingdom"
+region_title = "Reino dos Cogumelos"
+boss_display_name = "MYCELLA, COROA COMPARTILHADA"
+unlock_ability = "Passo Micelial"
+
+[node name="Background" type="Polygon2D" parent="."]
+z_index = -10
+polygon = PackedVector2Array(-1500, -1300, 1500, -1300, 1500, 1300, -1500, 1300)
+color = Color(0.10, 0.035, 0.12, 1)
+[node name="FarShape" type="Polygon2D" parent="."]
+z_index = -9
+position = Vector2(0, -110)
+polygon = PackedVector2Array(-1100, 120, -850, -260, -570, 40, -250, -320, 70, 50, 400, -280, 720, 40, 1100, -220, 1100, 390, -1100, 390)
+color = Color(0.36, 0.14, 0.40, 0.84)
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(0, 390)
+[node name="Visual" type="Polygon2D" parent="Floor"]
+polygon = PackedVector2Array(-1200, -50, 1200, -50, 1200, 50, -1200, 50)
+color = Color(0.30, 0.16, 0.28, 1)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("FloorShape")
+[node name="Platform1" type="StaticBody2D" parent="."]
+position = Vector2(-520, 250)
+[node name="Visual" type="Polygon2D" parent="Platform1"]
+polygon = PackedVector2Array(-145, -13, 145, -13, 145, 13, -145, 13)
+color = Color(0.66, 0.36, 0.63, 1)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1"]
+shape = SubResource("PlatformShape")
+[node name="Platform2" type="StaticBody2D" parent="."]
+position = Vector2(-150, 170)
+[node name="Visual" type="Polygon2D" parent="Platform2"]
+polygon = PackedVector2Array(-145, -13, 145, -13, 145, 13, -145, 13)
+color = Color(0.66, 0.36, 0.63, 1)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform2"]
+shape = SubResource("PlatformShape")
+[node name="Platform3" type="StaticBody2D" parent="."]
+position = Vector2(230, 250)
+[node name="Visual" type="Polygon2D" parent="Platform3"]
+polygon = PackedVector2Array(-145, -13, 145, -13, 145, 13, -145, 13)
+color = Color(0.66, 0.36, 0.63, 1)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform3"]
+shape = SubResource("PlatformShape")
+[node name="Platform4" type="StaticBody2D" parent="."]
+position = Vector2(620, 155)
+[node name="Visual" type="Polygon2D" parent="Platform4"]
+polygon = PackedVector2Array(-145, -13, 145, -13, 145, 13, -145, 13)
+color = Color(0.66, 0.36, 0.63, 1)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform4"]
+shape = SubResource("PlatformShape")
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(-900, 250)
+[node name="ReturnGate" parent="." instance=ExtResource("2_gate")]
+position = Vector2(-1080, 340)
+destination_region = "cursed_swamp"
+destination_scene = "res://scenes/regions/cursed_swamp.tscn"
+destination_spawn = Vector2(930, 250)
+locked_hint = "SOPRO PURIFICADOR"
+[node name="RegionalShrine" parent="." instance=ExtResource("3_shrine")]
+position = Vector2(-690, 340)
+[node name="Enemy1" parent="." instance=ExtResource("8_enemy")]
+position = Vector2(-220, 340)
+[node name="Enemy2" parent="." instance=ExtResource("9_enemy")]
+position = Vector2(460, 340)
+[node name="NPCSpawner" type="Node2D" parent="."]
+position = Vector2(-610, 340)
+script = ExtResource("6_npcs")
+region_id = "mushroom_kingdom"
+spacing = 180.0
+[node name="QuestObjectives" type="Node2D" parent="."]
+position = Vector2(-360, 300)
+script = ExtResource("7_quests")
+region_id = "mushroom_kingdom"
+spacing = 115.0
+start_position = Vector2(0, -90)
+[node name="BossSpawner" type="Node2D" parent="."]
+position = Vector2(820, 294)
+script = ExtResource("5_boss")
+boss_id = "mycella_shared_crown"
+spawn_offset = Vector2.ZERO
+[node name="ExitGate" parent="." instance=ExtResource("2_gate")]
+position = Vector2(1080, 340)
+destination_region = "forgotten_cathedral"
+destination_scene = "res://scenes/regions/forgotten_cathedral.tscn"
+destination_spawn = Vector2(-900, 250)
+locked_hint = "Passo Micelial"
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 18.0
+offset_right = 850.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.95, 0.67, 0.91, 1)
+theme_override_font_sizes/font_size = 21
+text = "ELYNDRA  /  REINO DOS COGUMELOS"
+[node name="Health" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 430.0
+offset_bottom = 78.0
+text = "VIDA"
+[node name="Charges" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 80.0
+offset_right = 430.0
+offset_bottom = 106.0
+text = "ESSÊNCIA"
+[node name="Quest" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 112.0
+offset_right = 900.0
+offset_bottom = 140.0
+theme_override_colors/font_color = Color(0.95, 0.67, 0.91, 1)
+text = "EXPLORE A REGIÃO"
+[node name="BossHealth" type="Label" parent="HUD"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 22.0
+offset_right = 280.0
+offset_bottom = 52.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.95, 0.67, 0.91, 1)
+text = "MYCELLA, COROA COMPARTILHADA"
+[node name="Message" type="Label" parent="HUD"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 70.0
+offset_top = -92.0
+offset_right = 1210.0
+offset_bottom = -52.0
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.9, 0.96, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "Sob os chapéus gigantes, uma cidade inteira debate o significado de pertencer."
+[node name="Help" type="Label" parent="HUD"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -470.0
+offset_top = 18.0
+offset_right = -22.0
+offset_bottom = 100.0
+horizontal_alignment = 2
+autowrap_mode = 3
+text = "A/D: mover   ESPAÇO: pular\nJ: atacar   SHIFT: impulso\nQ: curar   E: interagir"
