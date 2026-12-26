@@ -112,7 +112,7 @@ The 16 agent profiles are role instructions, not autonomous agents running in th
 
 ## Production pass — route, economy and world graph — 2026-12-26
 - [x] User authorized proceeding with the canonical route and progression as the implementation baseline; changes remain possible after playtesting.
-- [x] Add structured 15-region manifest with all 130 room briefs, 15 regional boss IDs, 14 main-route edges and 9 shortcut/late links: `game/data/region_manifest.json`.
+- [x] Add structured 15-region manifest with all 140 room briefs, 15 regional boss IDs, 14 main-route edges and 9 shortcut/late links: `game/data/region_manifest.json`.
 - [x] Add exact DP reward audit covering every possible selection of 10 quests and every possible selection of 10 secrets; equal reward totals are merged without losing exact reachable totals.
 - [x] Verify 50 quest rows, 30 secret rows, 25 optional boss rows and exact currency totals.
 - [x] Calculate 10-quest / 10-secret source-set counts and exact independent reward bounds.
