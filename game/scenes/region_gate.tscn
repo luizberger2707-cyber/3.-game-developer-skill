@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/region_gate.gd" id="1_gate"]
+
+[sub_resource type="RectangleShape2D" id="GateShape"]
+size = Vector2(54, 100)
+
+[node name="RegionGate" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_gate")
+
+[node name="Frame" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-28, 48, -28, -34, -18, -52, 18, -52, 28, -34, 28, 48, 16, 48, 16, -27, 9, -39, -9, -39, -16, -27, -16, 48)
+color = Color(0.25, 0.63, 0.52, 1)
+
+[node name="Core" type="Polygon2D" parent="."]
+position = Vector2(0, -4)
+polygon = PackedVector2Array(-12, 32, -12, -22, 0, -34, 12, -22, 12, 32)
+color = Color(0.55, 0.95, 0.72, 0.48)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("GateShape")
+
+[node name="Prompt" type="Label" parent="."]
+offset_left = -145.0
+offset_top = -92.0
+offset_right = 145.0
+offset_bottom = -62.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.84, 1, 0.88, 1)
+theme_override_font_sizes/font_size = 15
+text = "E — viajar"
