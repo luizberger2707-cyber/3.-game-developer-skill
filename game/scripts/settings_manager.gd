@@ -44,6 +44,20 @@ func _has_mouse_binding(action: String) -> bool:
  for ev in InputMap.action_get_events(action):
   if ev is InputEventMouseButton: return true
  return false
+
+func _has_equivalent_binding(action: String, candidate: InputEvent) -> bool:
+ var candidate_data := _event_to_data(candidate)
+ for existing in InputMap.action_get_events(action):
+  if _event_to_data(existing) == candidate_data:
+   return true
+ return false
+
+func _binding_device_type(event: InputEvent) -> String:
+ if event is InputEventKey: return "key"
+ if event is InputEventMouseButton: return "mouse"
+ if event is InputEventJoypadButton: return "joy_button"
+ if event is InputEventJoypadMotion: return "joy_axis"
+ return "unknown"
 func _load_settings() -> void:
  var c := ConfigFile.new()
  if c.load("user://settings.cfg") != OK: return
@@ -54,10 +68,13 @@ func _load_settings() -> void:
  var binds: Dictionary = c.get_value("controls","bindings",{})
  for action in binds:
   if not InputMap.has_action(str(action)): continue
-  InputMap.action_erase_events(str(action))
+  # Merge saved bindings with platform defaults. Older config files may contain
+  # only one device because an earlier rebind implementation erased other devices.
   for item in binds[action]:
+   if not item is Dictionary: continue
    var ev := _event_from_data(item)
-   if ev != null: InputMap.action_add_event(str(action),ev)
+   if ev != null and not _has_equivalent_binding(str(action), ev):
+    InputMap.action_add_event(str(action), ev)
 func save_settings() -> void:
  var c := ConfigFile.new()
  c.set_value("visual","background",menu_background)
@@ -103,8 +120,19 @@ func _input(event: InputEvent) -> void:
    if event is InputEventMouseButton and not event.pressed: return
    if event is InputEventJoypadButton and not event.pressed: return
    if event is InputEventJoypadMotion and absf(event.axis_value) < 0.55: return
-   InputMap.action_erase_events(waiting_action)
-   InputMap.action_add_event(waiting_action,event)
+   var action := waiting_action
+   var device_type := _binding_device_type(event)
+   # Replace only one binding from the same device class. Keep the other
+   # keyboard, mouse and gamepad mappings intact.
+   var existing_events := InputMap.action_get_events(action)
+   var replaced := false
+   for existing in existing_events:
+    if _binding_device_type(existing) == device_type:
+     InputMap.action_erase_event(action, existing)
+     replaced = true
+     break
+   if not _has_equivalent_binding(action, event):
+    InputMap.action_add_event(action, event.duplicate(true))
    waiting_action = ""
    save_settings()
    get_viewport().set_input_as_handled()
