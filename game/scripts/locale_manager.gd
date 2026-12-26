@@ -9,7 +9,7 @@ const EXTRA := {
 "es":{"health":"VIDA","essence":"ESENCIA","explore":"EXPLORA LA REGIÓN","boss_defeated":"GUARDIÁN DERROTADO","seal_obtained":"SELLO REGIONAL OBTENIDO","checkpoint_saved":"Santuario activado. Punto de retorno guardado."},
 "fr":{"health":"VIE","essence":"ESSENCE","explore":"EXPLOREZ LA RÉGION","boss_defeated":"GARDIEN VAINCU","seal_obtained":"SCEAU RÉGIONAL OBTENU","checkpoint_saved":"Sanctuaire activé. Point de retour sauvegardé."},
 "ar":{"health":"الصحة","essence":"الجوهر","explore":"استكشف المنطقة","boss_defeated":"هُزم الحارس","seal_obtained":"تم الحصول على ختم المنطقة","checkpoint_saved":"تم تفعيل المزار وحفظ نقطة العودة."},
-"bn":{"health":"স্বাস্থ্য","essence":"সারাংশ","explore":"অঞ্চলটি অন্বেষণ করুন","boss_defeated":"প্রহরী পরাজিত","seal_obtained":"আঞ্চলিক সিল পাওয়া গেছে","checkpoint_saved":"মন্দির সক্রিয়। ফেরার স্থান সংরক্ষিত।"},
+"bn":{"health":"স্বাস্থ্য","essence":"নির্যাস","explore":"অঞ্চলটি অন্বেষণ করুন","boss_defeated":"প্রহরী পরাজিত","seal_obtained":"আঞ্চলিক সিল পাওয়া গেছে","checkpoint_saved":"মন্দির সক্রিয়। ফেরার স্থান সংরক্ষিত।"},
 "ru":{"health":"ЗДОРОВЬЕ","essence":"ЭССЕНЦИЯ","explore":"ИССЛЕДУЙТЕ РЕГИОН","boss_defeated":"СТРАЖ ПОБЕЖДЁН","seal_obtained":"РЕГИОНАЛЬНАЯ ПЕЧАТЬ ПОЛУЧЕНА","checkpoint_saved":"Святилище активировано. Точка возврата сохранена."},
 "ur":{"health":"صحت","essence":"جوہر","explore":"علاقے کو دریافت کریں","boss_defeated":"محافظ شکست کھا گیا","seal_obtained":"علاقائی مہر حاصل","checkpoint_saved":"مزار فعال۔ واپسی کا مقام محفوظ ہو گیا۔"}
 }
