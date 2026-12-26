@@ -99,6 +99,10 @@ func _input(event: InputEvent) -> void:
  if waiting_action != "":
   if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventJoypadMotion:
    if event is InputEventKey and event.keycode == KEY_ESCAPE: waiting_action = ""; return
+   if event is InputEventKey and not event.pressed: return
+   if event is InputEventMouseButton and not event.pressed: return
+   if event is InputEventJoypadButton and not event.pressed: return
+   if event is InputEventJoypadMotion and absf(event.axis_value) < 0.55: return
    InputMap.action_erase_events(waiting_action)
    InputMap.action_add_event(waiting_action,event)
    waiting_action = ""
