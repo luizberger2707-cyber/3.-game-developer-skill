@@ -41,7 +41,6 @@ func _process(delta: float) -> void:
 			_show_message(elder.interact(), 6.0)
 		elif has_memory and not memory_delivered and shrine.overlaps_body(player):
 			memory_delivered = true
-			player.add_heal_charge()
 			quest_label.text = "MISSÃO: memória entregue ao Santuário"
 			_show_message("A memória despertou o Santuário. Uma carga de cura foi restaurada.", 5.0)
 			_save_progress()
