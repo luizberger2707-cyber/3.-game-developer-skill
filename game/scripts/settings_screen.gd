@@ -20,8 +20,8 @@ func _ready() -> void:
  themes.item_selected.connect(func(i): SettingsManager.menu_background=["classic","emerald","abyss","ember","void"][i]; SettingsManager.save_settings())
  themes.selected=["classic","emerald","abyss","ember","void"].find(SettingsManager.menu_background)
  body.add_child(themes)
- var fs:=CheckButton.new(); fs.text=LocaleManager.tr_key("fullscreen"); fs.button_pressed=DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN
- fs.toggled.connect(func(v): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if v else DisplayServer.WINDOW_MODE_WINDOWED)); body.add_child(fs)
+ var fs:=CheckButton.new(); fs.text=LocaleManager.tr_key("fullscreen"); fs.button_pressed=SettingsManager.fullscreen
+ fs.toggled.connect(func(v): SettingsManager.set_fullscreen(v)); body.add_child(fs)
  _heading("controls")
  for action in SettingsManager.ACTIONS:
   var row:=HBoxContainer.new(); body.add_child(row)
