@@ -85,7 +85,7 @@ The current visual prototype uses simple polygon placeholders. Final art is not 
 All art, animation, music and SFX must be original or properly licensed, have source files retained, be named consistently and pass Godot import checks. No final asset should be approved from a still image alone; check it in motion at native game scale.
 
 ## 5. Fifteen-region implementation gates
-The manifest contains the 15 region identities, 130 room briefs, 15 regional boss IDs, 14 main-route links and 9 optional/late links. The graph validator checks all regions, room counts, boss IDs, critical-path edges and graph connectivity.
+The manifest contains the 15 region identities, 140 room briefs, 15 regional boss IDs, 14 main-route links and 9 optional/late links. The graph validator checks all regions, room counts, boss IDs, critical-path edges and graph connectivity.
 
 A region is only "implemented" when it has:
 1. Actual room scenes with collision and measured platform geometry.
