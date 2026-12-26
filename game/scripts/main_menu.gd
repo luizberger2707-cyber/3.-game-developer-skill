@@ -3,6 +3,7 @@ extends Control
 @onready var stack: VBoxContainer = $Center/Stack
 @onready var backdrop: ColorRect = $Backdrop
 func _ready() -> void:
+ LocaleManager.apply_layout(self)
  _apply_background()
  MusicDirector.play_region("ashen")
  title.text=LocaleManager.tr_key("game_title")
