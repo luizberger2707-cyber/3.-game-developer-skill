@@ -39,19 +39,19 @@ All 22 abilities remain in the design. The first 14 form the primary progression
 
 | Ability | Acquisition room / source | Safe first test | First mandatory gate |
 |---|---|---|---|
-| Impulso | Pátio dos Sinos, Reino das Cinzas | Rua das Cinzas / Ponte dos Sinos | Ponte dos Sinos exit |
+| Impulso | Pátio dos Sinos, Reino das Cinzas | Pátio dos Sinos practice nook | Ponte dos Sinos exit |
 | Gancho de Esporos | Lago das Lanternas, Floresta | Raízes Suspensas | Upper route through Bosque dos Espinhos |
 | Pulso de Maré | Doca Afogada, Abismo | Elevador Afogado | Túnel de Pressão |
-| Véu de Areia | Poço de Vidro, Deserto | Dunas Brancas | Cânion das Vértebras |
+| Véu de Areia | Poço de Vidro, Deserto | Poço de Vidro practice membrane | Cânion das Vértebras |
 | Asa de Retorno | Arquivo dos Ventos, Cidade | Distrito Suspenso | Ponte do Zênite |
-| Âncora Gravitacional | Observatório Boreal, Montanhas | Ponte de Gelo Azul | Galeria do Glaciar |
-| Núcleo Térmico | Câmara do Primeiro Fogo, Vulcão | Galeria Basáltica | Trono de Escória approach |
-| Sopro Purificador | Piscinas de Purificação, Pântano | Brejo das Lanternas | Anel Micelial route |
+| Âncora Gravitacional | Observatório Boreal, Montanhas | Observatório Boreal practice surface | Galeria do Glaciar |
+| Núcleo Térmico | Câmara do Primeiro Fogo, Vulcão | Câmara do Primeiro Fogo | Trono de Escória approach |
+| Sopro Purificador | Piscinas de Purificação, Pântano | Piscinas de Purificação | Anel Micelial route |
 | Passo Micelial | Mercado Micelial, Cogumelos | Campos de Chapéus | Torre dos Chapéus upper route |
 | Ressonância | Nave Sem Nome, Catedral | Galeria dos Ecos | Campanário Partido |
 | Passagem Etérea | Lago dos Nomes, Jardim | Estufa das Lembranças | Caminho das Flores Fásicas |
-| Chave de Fase | Oficina de Polaridade, Império | Pátio das Engrenagens | Torre do Motor |
-| Maré Reversa | Doca das Correntes, Oceano | Jardim de Kelp | Espelho Oceânico |
+| Chave de Fase | Oficina de Polaridade, Império | Oficina de Polaridade | Torre do Motor |
+| Maré Reversa | Doca das Correntes, Oceano | Doca das Correntes | Espelho Oceânico |
 | Síntese | Espelho da Origem, Dimensão | Ponte dos Dois Mundos | Pontos de Costura |
 | Escalada de Fenda | Secret in Dimensão Fragmentada | Marked fracture wall | Optional only |
 | Mergulho de Pressão | Fenda do Eco, Abismo | Safe pressure pocket | Optional only |
