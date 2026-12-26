@@ -37,7 +37,9 @@ func _ready() -> void:
 	attack_shape.shape = attack_shape.shape.duplicate()
 	health_changed.emit(health, health)
 static func warning_offset_for_facing(direction: int) -> Vector2:
-	return Vector2(-1.0 if direction < 0 else 1.0, -4.0)
+	var sign_x := -1.0 if direction < 0 else 1.0
+	# The warning polygon spans roughly 205 px, so position it beyond the boss body.
+	return Vector2(sign_x * 100.0, -4.0)
 
 static func warning_scale_for_facing(direction: int, phase_number: int) -> Vector2:
 	var sign_x := -1.0 if direction < 0 else 1.0
