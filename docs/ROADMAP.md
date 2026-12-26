@@ -28,6 +28,10 @@ Legend: [x] implemented in repository; [ ] not implemented or still requires in-
 - [x] Design 80 regular enemy variants and 40 boss encounters.
 - [x] Define 22 traversal abilities, 10 weapon styles, 50 side quests, 30 secrets and four endings.
 - [x] Document accessibility, save-state and progression safety requirements.
+- [x] Create room graphs and level-design briefs for all 15 regions.
+- [x] Specify boss phases, enemy AI archetypes and initial balance targets.
+- [x] Draft key NPC dialogue states and five cinematic beat sheets.
+- [x] Define visual direction, animation requirements, regional audio and asset pipeline.
 - [ ] Review and approve the full design package with the user before implementation.
 
 ## Metroidvania expansion
@@ -52,3 +56,12 @@ A file committed to GitHub is not automatically verified. Automated validation c
 
 ## User's current production instruction
 **Do not continue implementing the game yet.** The requested task is to finish the remaining design/content specification first. The existing first-chapter prototype remains as-is. No additional gameplay code, scenes, levels, sprites or mechanics should be created until the user explicitly authorizes game implementation.
+
+
+## Design-only work completed in this pass
+- [x] Region room graphs and level-design blueprint.
+- [x] Encounter AI archetypes, balance targets and boss mechanic briefs.
+- [x] Key NPC dialogue trees and cinematic beat sheets.
+- [x] Art, animation, VFX, audio and asset-pipeline bible.
+
+**Implementation remains on hold.** Do not add new gameplay code, scenes, levels, sprites or mechanics until the user explicitly authorizes development. Documents are plans, not finished assets or tested gameplay.
