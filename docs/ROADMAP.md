@@ -118,7 +118,7 @@ The 16 agent profiles are role instructions, not autonomous agents running in th
 - [x] Calculate 10-quest / 10-secret source-set counts and exact independent reward bounds.
 - [x] Add structural world graph validator: `tools/validate_world_manifest.py`.
 - [x] Add both validators to GitHub Actions.
-- [x] CI run 142: reward DP audit PASS; 15-region graph audit PASS. Godot import/startup/smoke checks were still running at the time this roadmap entry was written; see the Actions run before treating the whole workflow as green.
+- [x] CI run 142: reward DP audit PASS; 15-region graph audit PASS; Godot import, main-scene startup and boss/NPC/quest smoke tests PASS. See Actions run `52019742235`.
 - [ ] Create and integrate actual playable room scenes, measured collision geometry, gates, NPC/objective placements, enemies, secrets, boss arenas and save coverage for all 15 regions.
 - [ ] Complete human playtests and balance sign-off using `docs/PRODUCTION_ACCEPTANCE_REPORT.md`.
 - [ ] Produce and integrate final original art, animation, music, VFX and SFX; current art remains placeholder geometry.
