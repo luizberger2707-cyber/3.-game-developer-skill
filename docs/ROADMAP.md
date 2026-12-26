@@ -32,12 +32,12 @@ Legend: [x] implemented in repository; [ ] not implemented or still requires in-
 - [x] Specify boss phases, enemy AI archetypes and initial balance targets.
 - [x] Draft key NPC dialogue states and five cinematic beat sheets.
 - [x] Define visual direction, animation requirements, regional audio and asset pipeline.
-- [ ] Review and approve the full design package with the user before implementation.
+- [x] Establish the full design package as the implementation baseline; the user authorized development on 2026-12-26.
 
 ## Metroidvania expansion
-- [ ] Build the remaining 14 major regions and their connected room graphs.
+- [ ] Build the remaining 13 major regions and their connected room graphs; Ashen and Emerald Forest now have playable scenes.
 - [ ] Implement a persistent world map and room discovery.
-- [ ] Add the full ability-gated progression network and prevent softlocks.
+- [ ] Complete the full ability-gated progression network and prevent softlocks; bidirectional travel and the first two region gates are implemented.
 - [ ] Add the planned weapon set and expanded combat moves.
 - [ ] Create the remaining boss roster and distinct enemy families.
 - [ ] Build NPC arcs, side quests, secret areas, collectibles and endings.
@@ -72,11 +72,11 @@ A file committed to GitHub is not automatically verified. Automated validation c
 - [x] Publish canonical world route and ability acquisition/gate matrix.
 - [x] Record prototype risks and pre-production acceptance gates.
 - [x] Create 16 reusable specialist agent profiles and collaboration protocol.
-- [ ] User approves the canonical route and ability-gate matrix.
+- [x] User approved proceeding with the canonical route as the implementation baseline.
 - [x] Complete written boss sheets for all 40 encounters, state-based dialogue for all 25 NPCs, and first-pass numeric economy specification.\n- [x] Run critical-path economy arithmetic simulation; critical-path affordability passes. See docs/ECONOMY_AND_PROTOTYPE_TEST_REPORT.md.\n- [x] Publish exact one-time reward IDs and fixed reward values for all 50 quests, 30 secrets, 25 optional bosses and 15 regional anchors; document critical-path and completionist totals in `docs/EXACT_REWARD_LEDGER_AND_ECONOMY_SCENARIOS.md`.\n- [ ] Validate boss/economy values through in-engine playtests.
-- [ ] User approves the canonical route, ability-gate matrix and completed design bible.\n- [ ] User authorizes vertical-slice implementation.
+- [ ] User approves the canonical route, ability-gate matrix and completed design bible.\n- [x] User authorized vertical-slice implementation.
 
-The 16 agent profiles are role instructions, not autonomous agents running in the background. The completed written design bible is docs/COMPLETE_BOSS_NPC_BALANCE_BIBLE.md. All 40 boss sheets, 25 NPC state/dialogue entries and a first-pass economy model are now documented. Numerical simulation, in-engine playtests and implementation remain pending. No gameplay code, scenes, levels or final art were created in this pass.
+The 16 agent profiles are role instructions, not autonomous agents running in the background. The completed written design bible is docs/COMPLETE_BOSS_NPC_BALANCE_BIBLE.md. All 40 boss sheets, 25 NPC state/dialogue entries and a first-pass economy model are now documented. The reward ledger has passed the exhaustive dynamic-programming audit and the first implementation slices are underway; human playtests and final balance validation remain pending. Subsequent implementation passes have added region progression, gates, transitions and the playable Emerald Forest; final art and the remaining regions are still pending.
 \n\n## Test report\n- [Economy & Prototype Test Report](ECONOMY_AND_PROTOTYPE_TEST_REPORT.md): critical-path economy arithmetic passes; the exact reward ledger is now documented; exhaustive combination enumeration, in-engine economy validation and boss playtesting remain pending.\n
 
 ## Implementation pass — 2026-12-26
@@ -87,8 +87,8 @@ The 16 agent profiles are role instructions, not autonomous agents running in th
 - [x] Added a runtime dialogue catalog with four states for all 25 named NPCs.
 - [x] Added a reusable StoryNPC component and connected Elder Orun to the shared catalog.
 - [x] Added a headless smoke test for all 100 dialogue entries and the implemented Ashen Warden's phase transition/defeat.
-- [ ] Attach StoryNPC to each of the other 24 NPC scenes and connect their quest flags/choices; those NPC scenes do not yet exist.
-- [ ] Implement and playtest the other 39 boss encounters. Only Ashen Warden currently exists as a playable boss.
+- [ ] Connect the remaining NPC quest flags, authored objective logic, branching choices and cinematic outcomes to world events.
+- [ ] Implement and playtest the other 39 boss encounters. Ashen Warden and Thornmother Vire are connected to playable region scenes; the remaining boss scenes still need individual arena integration and playtesting.
 - [ ] Run human playtests for hitboxes, timing, damage, difficulty at 6/8/10 health, and controls. CI smoke tests are not a substitute.
 
 
@@ -130,8 +130,27 @@ The 16 agent profiles are role instructions, not autonomous agents running in th
 - [x] Validate travel against explicit directed links and ability gates; reject unknown regions and non-adjacent travel.
 - [x] Persist world progression in a dedicated ConfigFile at user://region_progress.cfg.
 - [x] Add a headless smoke test and CI step for region lookup, ability gates, adjacency and visit tracking.
-- [ ] Connect the progression service to in-world gates/doors and actual scene transitions.
-- [ ] Build the Floresta Esmeralda as the next playable region and connect it to the Ashen chapter.
-- [ ] Validate save migration and sequence-break/softlock cases through automated route tests and human playtests.
+- [x] Connect the progression service to in-world gates and actual scene transitions between the first two regions.
+- [x] Build the Floresta Esmeralda as a playable region and connect it bidirectionally to the Ashen chapter.
+- [ ] Expand save migration and sequence-break/softlock tests; human playtests are still required.
 
 The progression service is a technical foundation only; it does not yet create region scenes, draw the world map, or make the 15-region route playable.
+
+
+## Playable vertical slice 2 — Ashen Kingdom ↔ Emerald Forest — 2026-12-26
+- [x] Add a reusable in-world region gate with proximity prompt, manifest-based route checks and safe scene existence validation.
+- [x] Add bidirectional traversal for connected region links; ability requirements are enforced in both directions.
+- [x] Preserve player health and healing charges when changing regions.
+- [x] Persist the current region, visited regions, unlocked abilities and pending spawn/checkpoint position.
+- [x] Resume the last saved region when launching the main scene (Ashen or Emerald Forest).
+- [x] Create the Emerald Forest as a playable Godot scene with distinct forest palette, canopy layers, platforms and collision geometry.
+- [x] Connect three forest NPCs (Iven, Aru and Vell), their regional quest-objective spawners, two Thornling enemies and the Thornmother Vire boss encounter.
+- [x] Connect the Forest Shrine to checkpoint restoration and persistent save state.
+- [x] Defeating Thornmother Vire unlocks Gancho de Esporos in the progression service.
+- [x] Add automated smoke coverage for the forest scene, return gate, NPC population, quest spawner and boss instance.
+- [x] GitHub Actions run 162 passed, including economy, world graph, Godot import, main-scene startup, boss/NPC tests, progression tests and Emerald Forest content test.
+- [ ] Conduct human playtests for the gate prompt, scene transition feel, forest platforming, enemy placement, NPC interaction and boss balance.
+- [ ] Build the Abismo Submerso as the third playable region; its route unlock is already represented in the manifest and the forest boss grants the required Gancho de Esporos.
+- [ ] Replace current polygon placeholder art with final original art, animation, VFX and audio.
+
+The Emerald Forest is a playable vertical slice, not a finished 10-room region. Its current scene is a connected combat/exploration slice with a return gate, regional NPCs, objective pickups, checkpoint and boss. The other 13 regions still require implementation.
