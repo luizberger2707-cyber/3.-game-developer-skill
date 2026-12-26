@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/elder_npc.gd" id="1_npc"]
+
+[sub_resource type="CircleShape2D" id="TalkRange"]
+radius = 74.0
+
+[node name="Elder" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_npc")
+
+[node name="Visual" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-18, -28, 18, -28, 24, 20, 12, 30, -12, 30, -24, 20)
+color = Color(0.58, 0.68, 0.82, 1)
+
+[node name="Hood" type="Polygon2D" parent="."]
+position = Vector2(0, -24)
+polygon = PackedVector2Array(-21, 5, 0, -22, 21, 5, 12, 12, -12, 12)
+color = Color(0.2, 0.3, 0.44, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("TalkRange")
