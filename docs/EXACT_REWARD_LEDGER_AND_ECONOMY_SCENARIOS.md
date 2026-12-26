@@ -151,7 +151,7 @@ Reference profile: complete the main route, 10 side quests (selected from the 50
 - Main-route income: 30 MA + 30 FM.
 - Side-quest income is determined by the exact IDs in the journal; across the whole quest set, average per quest is 0.52 FM, 0.74 MA and 4.56 E.
 - Ten secrets provide between 10 and 14 FM if the player chooses the FM-bearing entries, or a lower amount if they choose Ecos-bearing secrets. The journal/map preview communicates reward type before entry.
-- This profile can afford all health upgrades and one weapon tune path if it completes all 15 anchors; additional optional resources support cosmetic/hint choices. The exact total varies by the ten selected quest and secret IDs, so the UI should show a live ledger rather than promise one fixed total.
+- Exact independent bounds for any 10 quests plus any 10 secrets, including the 15 anchors: **30–63 MA, 30–58 FM and 0–273 E**. Each currency's maximum is calculated independently; the three maxima are not guaranteed to occur in the same selection. The minimum for each optional currency is zero because the player can choose sources that award other resource types. This profile can afford all health upgrades and one weapon tune path from the main-route income alone; optional rewards support further specialization/cosmetics. The UI should show a live ledger rather than promise one fixed total.
 
 ### Completionist profile
 Assuming all 50 quests, all 30 secrets, all 25 optional bosses and all 15 regional anchors are completed:
@@ -171,5 +171,5 @@ Assuming all 50 quests, all 30 secrets, all 25 optional bosses and all 15 region
 8. Re-run critical, explorer and completionist simulations whenever a reward, price, boss or quest changes.
 
 ## 7. Scope and verification
-This ledger completes the **written reward specification** for quests, secrets and optional bosses. The explorer profile is a range because different valid sets of ten quests/secrets have different reward mixes; a production spreadsheet/test harness should enumerate all combinations and verify that none of the intended profiles is forced to grind.
+This ledger completes the **written reward specification** for quests, secrets and optional bosses. The explorer profile is documented with exact independent resource bounds because different valid sets of ten quests/secrets have different reward mixes. A production spreadsheet/test harness should still enumerate all combinations and verify that none of the intended profiles is forced to grind.
 No reward code, placement, shop, save migration, level, art or playable content is implemented by this document. Values remain design targets until automated economy tests and human playtests pass.
