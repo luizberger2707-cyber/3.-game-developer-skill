@@ -123,7 +123,7 @@ func _toggle_pause() -> void:
  var title := Label.new(); title.text = "ELYNDRA  /  PAUSE"; title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; box.add_child(title)
  _add_pause_button(box,LocaleManager.tr_key("resume"),func(): _toggle_pause())
  _add_pause_button(box,LocaleManager.tr_key("settings"),func(): get_tree().paused=false; pause_layer.queue_free(); pause_layer=null; get_tree().change_scene_to_file("res://scenes/settings.tscn"))
- _add_pause_button(box,LocaleManager.tr_key("return_menu"),func(): get_tree().paused=false; get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
+ _add_pause_button(box,LocaleManager.tr_key("return_menu"),func(): _return_to_title())
 func _add_pause_button(parent: VBoxContainer,label_text: String,cb: Callable) -> void:
  var b := Button.new(); b.text=label_text; b.pressed.connect(cb); parent.add_child(b)
 func reset_controls() -> void:
@@ -132,3 +132,8 @@ func reset_controls() -> void:
   for code in DEFAULTS[action]:
    var e := InputEventKey.new(); e.physical_keycode = int(code); InputMap.action_add_event(action,e)
  _ensure_controller_defaults(); save_settings()
+
+func _return_to_title() -> void:
+ get_tree().paused = false
+ if pause_layer != null: pause_layer.queue_free(); pause_layer = null
+ get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
