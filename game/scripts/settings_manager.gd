@@ -106,6 +106,8 @@ func save_settings() -> void:
  c.save("user://settings.cfg")
  _apply_volumes()
 func _apply_display_mode() -> void:
+ if DisplayServer.get_name() == "headless":
+  return
  DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 func set_fullscreen(enabled: bool) -> void:
  fullscreen = enabled
