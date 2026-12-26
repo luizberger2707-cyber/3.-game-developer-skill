@@ -1,6 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/ashen_crawler.tscn" id="2_enemy"]
+[ext_resource type="Script" path="res://scripts/world.gd" id="3_world"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape_floor"]
 size = Vector2(2200, 100)
@@ -8,10 +10,8 @@ size = Vector2(2200, 100)
 [sub_resource type="RectangleShape2D" id="RectangleShape_platform"]
 size = Vector2(260, 28)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_unused"]
-bg_color = Color(0.1, 0.12, 0.18, 1)
-
 [node name="World" type="Node2D"]
+script = ExtResource("3_world")
 
 [node name="Background" type="Polygon2D" parent="."]
 z_index = -10
@@ -57,6 +57,12 @@ shape = SubResource("RectangleShape_platform")
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(-420, 250)
 
+[node name="EnemyOne" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(-40, 335)
+
+[node name="EnemyTwo" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(500, 115)
+
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="Title" type="Label" parent="HUD"]
@@ -68,10 +74,18 @@ theme_override_colors/font_color = Color(0.72, 0.9, 0.88, 1)
 theme_override_font_sizes/font_size = 22
 text = "ELYNDRA  /  REINO DAS CINZAS"
 
+[node name="Health" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 58.0
+offset_right = 430.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.92, 0.7, 0.62, 1)
+text = "VIDA"
+
 [node name="Help" type="Label" parent="HUD"]
 offset_left = 28.0
-offset_top = 60.0
-offset_right = 800.0
-offset_bottom = 90.0
+offset_top = 92.0
+offset_right = 1000.0
+offset_bottom = 122.0
 theme_override_colors/font_color = Color(0.72, 0.76, 0.82, 1)
-text = "A / D ou setas: mover     ESPAÇO: pular"
+text = "A / D ou setas: mover     ESPAÇO: pular     J: atacar"
