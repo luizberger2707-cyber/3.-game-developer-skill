@@ -74,14 +74,18 @@ def main() -> None:
 
     quest_10 = reachable_totals(quests, 10)
     secret_10 = reachable_totals(secrets, 10)
-    combined = {
-        (qa + sa, qf + sf, qe + se)
-        for qa, qf, qe in quest_10
-        for sa, sf, se in secret_10
+    # Exact extrema of the Cartesian product are sums of independent extrema;
+    # this avoids materializing a potentially huge product set while remaining exact.
+    quest_bounds = extrema(quest_10)
+    secret_bounds = extrema(secret_10)
+    bounds = {
+        "MA": (quest_bounds["MA"][0] + secret_bounds["MA"][0] + 30,
+               quest_bounds["MA"][1] + secret_bounds["MA"][1] + 30),
+        "FM": (quest_bounds["FM"][0] + secret_bounds["FM"][0] + 30,
+               quest_bounds["FM"][1] + secret_bounds["FM"][1] + 30),
+        "E": (quest_bounds["E"][0] + secret_bounds["E"][0],
+              quest_bounds["E"][1] + secret_bounds["E"][1]),
     }
-    # The 15 mandatory bosses always contribute 30 MA and 30 FM.
-    with_main_path = {(ma + 30, fm + 30, ecos) for ma, fm, ecos in combined}
-    bounds = extrema(with_main_path)
 
     # Every combination of 10 quests and 10 secrets is represented by the DP
     # (the source-set counts are reported separately from distinct total vectors).
@@ -99,7 +103,6 @@ def main() -> None:
     print(f"Combined source selections checked exactly by DP: {total_source_sets:,}")
     print(f"Distinct reachable quest totals for 10 picks: {len(quest_10):,}")
     print(f"Distinct reachable secret totals for 10 picks: {len(secret_10):,}")
-    print(f"Distinct combined totals including 15 mandatory bosses: {len(with_main_path):,}")
     print("Independent exact bounds (MA, FM, E):")
     for resource, (low, high) in bounds.items():
         print(f"  {resource}: {low}..{high}")
