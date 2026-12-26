@@ -213,3 +213,25 @@ The three new regions are connected vertical slices, not finished full-size regi
 - [ ] Replace all remaining placeholder geometry with final original art, animation, VFX and audio.
 
 All 15 canonical regions now have a scene file in the repository (Ashen Kingdom and Emerald Forest plus thirteen expansion scenes). This is scene coverage, not a claim that all 15 are complete, polished or human-playtested full regions. The expansion scenes remain compact vertical slices.
+
+
+## Localization, platform controls, menu themes, credits and music — 2026-12-26
+- [x] Add a language selector for ten major languages: Portuguese, English, Mandarin Chinese, Hindi, Spanish, French, Arabic, Bengali, Russian and Urdu.
+- [x] Localize the main menu, settings, credits, core HUD labels and core action names; apply right-to-left layout to Arabic and Urdu screens.
+- [x] Add a settings screen with saved language, master/music/effects volume, fullscreen, and five menu background palettes inspired by the idea of selectable title-screen looks (all art remains original).
+- [x] Add keyboard and mouse defaults plus common gamepad defaults; allow players to rebind keyboard keys, mouse buttons, controller buttons and controller axes. Persist custom bindings in user settings.
+- [x] Add pause menu access to settings and return-to-title actions.
+- [x] Add a scrolling credits scene and connect the final region's boss defeat to the credits sequence.
+- [x] Add a procedural original ambient music prototype with per-region root notes, modes and tempo profiles; music volume is independently adjustable.
+- [x] Add a headless smoke test for language keys, input actions and menu/settings/credits scene resources.
+- [ ] Complete professional translation of all NPC dialogue, quest text, item descriptions, boss names, story/cinematics, tutorials and every remaining in-world string in all ten languages. Current localization is a first-pass interface/HUD foundation, not a complete game translation.
+- [ ] Add native QA for Chinese, Hindi, Bengali, Arabic and Urdu fonts, line wrapping, glyph coverage and RTL interaction order.
+- [ ] Replace the procedural music prototype with fully composed, recorded/mixed original regional themes, boss themes, transitions, ambience and sound effects. The current synth is a functional placeholder and not a final soundtrack.
+- [ ] Test real keyboards, mouse configurations, Xbox/PlayStation/generic controllers, hot-plugging, analog deadzones and rebinding conflicts on supported platforms.
+- [ ] Finalize end-credit contributor names, localization and the chosen ending text; verify all four ending paths before release.
+
+### Implementation notes
+- Settings are saved in `user://settings.cfg`; the existing game save remains separate.
+- The title-screen background selector changes palette presets, not a copyrighted Hollow Knight background or copied artwork.
+- Default gamepad layout uses left stick for movement, A/Cross for jump, X/Square for attack, Y/Triangle for interact, B/Circle for dash, right shoulder for heal and Start for pause. All can be rebound.
+- MusicDirector currently synthesizes an original layered ambient motif at runtime. It establishes region-specific musical identity and a replaceable playback system, but does not substitute for final studio-quality compositions.
