@@ -1,0 +1,38 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ashen_warden.gd" id="1_boss"]
+
+[sub_resource type="RectangleShape2D" id="BossShape"]
+size = Vector2(78, 92)
+
+[sub_resource type="RectangleShape2D" id="ContactShape"]
+size = Vector2(100, 108)
+
+[node name="AshenWarden" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_boss")
+
+[node name="Visual" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-34, -45, -22, -57, 22, -57, 34, -45, 42, 18, 24, 44, -24, 44, -42, 18)
+color = Color(0.62, 0.24, 0.19, 1)
+
+[node name="Crown" type="Polygon2D" parent="."]
+position = Vector2(0, -52)
+polygon = PackedVector2Array(-26, 0, -18, -22, -6, -8, 0, -28, 8, -8, 20, -22, 27, 0)
+color = Color(0.94, 0.58, 0.29, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("BossShape")
+
+[node name="ContactArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea"]
+shape = SubResource("ContactShape")
+
+[node name="Warning" type="Polygon2D" parent="."]
+position = Vector2(110, 8)
+polygon = PackedVector2Array(-4, -12, 210, -12, 210, 12, -4, 12)
+color = Color(1, 0.24, 0.12, 0.32)
