@@ -1,6 +1,18 @@
 extends Node
 ## First-pass localization for the core interface. Narrative localization is tracked separately.
 var language := "pt"
+const EXTRA := {
+"pt":{"health":"VIDA","essence":"ESSÊNCIA","explore":"EXPLORE A REGIÃO","boss_defeated":"GUARDIÃO DERROTADO","seal_obtained":"SELO REGIONAL OBTIDO","checkpoint_saved":"Santuário ativado. Ponto de retorno salvo."},
+"en":{"health":"HEALTH","essence":"ESSENCE","explore":"EXPLORE THE REGION","boss_defeated":"GUARDIAN DEFEATED","seal_obtained":"REGIONAL SEAL OBTAINED","checkpoint_saved":"Shrine activated. Return point saved."},
+"zh":{"health":"生命","essence":"精华","explore":"探索该区域","boss_defeated":"守护者已击败","seal_obtained":"获得区域印记","checkpoint_saved":"神龛已激活，返回点已保存。"},
+"hi":{"health":"स्वास्थ्य","essence":"ऊर्जा","explore":"क्षेत्र का अन्वेषण करें","boss_defeated":"रक्षक पराजित","seal_obtained":"क्षेत्रीय मुहर प्राप्त","checkpoint_saved":"मंदिर सक्रिय। वापसी स्थान सहेजा गया।"},
+"es":{"health":"VIDA","essence":"ESENCIA","explore":"EXPLORA LA REGIÓN","boss_defeated":"GUARDIÁN DERROTADO","seal_obtained":"SELLO REGIONAL OBTENIDO","checkpoint_saved":"Santuario activado. Punto de retorno guardado."},
+"fr":{"health":"VIE","essence":"ESSENCE","explore":"EXPLOREZ LA RÉGION","boss_defeated":"GARDIEN VAINCU","seal_obtained":"SCEAU RÉGIONAL OBTENU","checkpoint_saved":"Sanctuaire activé. Point de retour sauvegardé."},
+"ar":{"health":"الصحة","essence":"الجوهر","explore":"استكشف المنطقة","boss_defeated":"هُزم الحارس","seal_obtained":"تم الحصول على ختم المنطقة","checkpoint_saved":"تم تفعيل المزار وحفظ نقطة العودة."},
+"bn":{"health":"স্বাস্থ্য","essence":"সারাংশ","explore":"অঞ্চলটি অন্বেষণ করুন","boss_defeated":"প্রহরী পরাজিত","seal_obtained":"আঞ্চলিক সিল পাওয়া গেছে","checkpoint_saved":"মন্দির সক্রিয়। ফেরার স্থান সংরক্ষিত।"},
+"ru":{"health":"ЗДОРОВЬЕ","essence":"ЭССЕНЦИЯ","explore":"ИССЛЕДУЙТЕ РЕГИОН","boss_defeated":"СТРАЖ ПОБЕЖДЁН","seal_obtained":"РЕГИОНАЛЬНАЯ ПЕЧАТЬ ПОЛУЧЕНА","checkpoint_saved":"Святилище активировано. Точка возврата сохранена."},
+"ur":{"health":"صحت","essence":"جوہر","explore":"علاقے کو دریافت کریں","boss_defeated":"محافظ شکست کھا گیا","seal_obtained":"علاقائی مہر حاصل","checkpoint_saved":"مزار فعال۔ واپسی کا مقام محفوظ ہو گیا۔"}
+}
 const LANGUAGES := {
  "pt":"Português","en":"English","zh":"中文","hi":"हिन्दी","es":"Español",
  "fr":"Français","ar":"العربية","bn":"বাংলা","ru":"Русский","ur":"اردو"
@@ -24,6 +36,8 @@ func _ready() -> void:
  if not LANGUAGES.has(language): language = "pt"
  TranslationServer.set_locale(language)
 func tr_key(key: String) -> String:
+ if EXTRA.get(language, {}).has(key): return str(EXTRA[language][key])
+ if EXTRA["pt"].has(key): return str(EXTRA["pt"][key])
  return str(TEXT.get(language, TEXT["pt"]).get(key, TEXT["pt"].get(key,key)))
 func set_language(code: String) -> void:
  if not LANGUAGES.has(code): return
