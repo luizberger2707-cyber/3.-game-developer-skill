@@ -1,27 +1,28 @@
 # LEGENDS OF THE FRACTURED WORLD — projeto Godot
 
 ## Requisitos
-- Godot **4.3 ou superior** (projeto configurado para recursos compatíveis com Godot 4.3).
-- Nenhum asset externo é necessário nesta primeira fatia.
+- Godot 4.3 ou superior.
+- Nenhum asset externo é necessário nesta etapa.
 
 ## Como abrir
 1. Baixe ou clone este repositório.
 2. Abra o Godot Project Manager.
 3. Clique em **Importar** e selecione a pasta `game`.
-4. Abra o projeto e pressione **F6** (cena atual) ou **F5** (projeto).
+4. Abra o projeto e pressione **F5**.
 
 ## Controles
 - A / D ou setas: mover.
-- Espaço ou seta para cima: pular.
-- Segurar o salto aumenta a altura; soltar cedo faz um salto menor.
+- Espaço: pular (soltar cedo faz um salto menor).
+- J: atacar.
 
-## Conteúdo desta primeira fatia
-- Cena de mundo com chão e plataformas.
-- Veyr como personagem controlável.
-- Aceleração no chão e no ar, desaceleração, gravidade com limite de queda.
-- Coyote time e jump buffer para controles mais responsivos.
-- Câmera com suavização.
-- HUD provisório.
+## Conteúdo implementado no repositório
+- Veyr: movimentação horizontal, aceleração, gravidade, salto variável, coyote time e jump buffer.
+- Câmera suavizada.
+- Ataque corpo a corpo com área de acerto, dano e tempo de recarga.
+- Vida do jogador, invulnerabilidade temporária, empurrão ao receber dano e reinício após perder toda a vida.
+- Inimigo inicial Ashen Crawler: patrulha simples, vida, reação ao golpe e dano por contato.
+- Dois inimigos colocados no cenário de teste.
+- HUD provisório para exibir vida.
 
-## Estado
-Fundação inicial criada no repositório. Ainda precisa ser aberta e executada no Godot para validar importação, colisões e sensação dos controles. Arte, animações, combate, inimigos e progressão ainda não foram implementados.
+## Validação
+Os arquivos estão no GitHub, mas ainda não foram executados no Godot neste ambiente. Abra o projeto no Godot 4.3+ e confira a aba **Erros** antes de considerar esta fatia validada. Ajustes de sensação de combate e colisões dependem de playtest.
