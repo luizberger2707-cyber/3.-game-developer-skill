@@ -131,19 +131,12 @@ script = ExtResource("3_boss_spawner")
 boss_id = "thornmother_vire"
 spawn_offset = Vector2.ZERO
 
-[node name="SealedPassage" type="Polygon2D" parent="."]
-position = Vector2(1110, 320)
-polygon = PackedVector2Array(-34, 70, -34, -38, -20, -60, 20, -60, 34, -38, 34, 70)
-color = Color(0.16, 0.31, 0.22, 1)
-
-[node name="PassageLabel" type="Label" parent="."]
-offset_left = 930.0
-offset_top = 225.0
-offset_right = 1270.0
-offset_bottom = 255.0
-horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.62, 0.82, 0.67, 1)
-text = "PASSAGEM DO BREJO — SELADA"
+[node name="AbyssGate" parent="." instance=ExtResource("7_gate")]
+position = Vector2(1110, 340)
+destination_region = "sunken_abyss"
+destination_scene = "res://scenes/regions/sunken_abyss.tscn"
+destination_spawn = Vector2(-900, 250)
+locked_hint = "GANCHO DE ESPOROS"
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
