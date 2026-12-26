@@ -15,6 +15,8 @@ var facing: int = -1
 var target: Node2D
 var defeated_once: bool = false
 var attack_cooldown: float = 0.0
+var attack_index: int = 0
+var current_move: String = ""
 @onready var visual: Polygon2D = $Visual
 @onready var warning: Polygon2D = $Warning
 @onready var attack_area: Area2D = $AttackArea
@@ -50,14 +52,16 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 1200.0 * delta)
 			if target and is_instance_valid(target):
 				facing = 1 if target.global_position.x > global_position.x else -1
-				visual.scale.x = facing
+				visual.scale.x = float(facing)
 			if timer <= 0.0: _activate_attack()
 		"attack":
 			var speed := float(definition.speed) * (1.0 + 0.12 * float(phase - 1))
-			match str(definition.pattern):
-				"charge","dive","burrow","mirror": velocity.x = facing * speed * 1.65
-				"slam","vent","roots","gears","bounce": velocity.x = facing * speed * 0.35
-				_: velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
+			if current_move.contains("charge") or current_move.contains("dive") or current_move.contains("dash") or current_move.contains("burrow") or current_move.contains("roll"):
+				velocity.x = facing * speed * 1.65
+			elif current_move.contains("sweep") or current_move.contains("slam") or current_move.contains("stomp") or current_move.contains("strike") or current_move.contains("arc"):
+				velocity.x = facing * speed * 0.35
+			else:
+				velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
 			_damage_overlapping_targets()
 			if timer <= 0.0:
 				attack_area.set_deferred("monitoring", false)
@@ -69,14 +73,20 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 1500.0 * delta)
 			if timer <= 0.0:
 				state = "idle"
+				attack_index += 1
 				attack_cooldown = maxf(0.35, 1.05 - 0.12 * float(phase - 1))
 				attack_area.set_deferred("monitoring", false)
 	move_and_slide()
 func _begin_telegraph() -> void:
 	state = "tell"
+	var moves: Array = definition.get("moves", [])
 	var pattern := str(definition.pattern)
+	current_move = str(moves[attack_index % moves.size()]) if not moves.is_empty() else pattern
 	timer = 0.72 if phase == 1 else 0.58
-	if pattern in ["pulse","resonance","tide","shards"]: timer = 0.9
+	if current_move.contains("pulse") or current_move.contains("ring") or current_move.contains("lane") or current_move.contains("column"):
+		timer = 0.9
+	if current_move.contains("delayed") or current_move.contains("feint"):
+		timer = 1.0
 	warning.visible = true
 	warning.scale = Vector2(1.0 + float(phase - 1) * 0.2, 1.0)
 	visual.modulate = Color(1.0, 0.55, 0.25, 1.0)
@@ -84,49 +94,52 @@ func _activate_attack() -> void:
 	state = "attack"
 	warning.visible = false
 	visual.modulate = Color(1.0, 0.82, 0.52, 1.0)
-	var pattern := str(definition.pattern)
-	timer = 0.38 if pattern in ["charge","dive","burrow","mirror"] else 0.52
+	timer = 0.38 if current_move.contains("charge") or current_move.contains("dive") or current_move.contains("dash") else 0.52
 	var attack_size := Vector2(190, 90)
 	var offset := 35.0
-	match pattern:
-		"charge":
-			attack_size = Vector2(240, 92)
-			offset = 120.0
-		"dive":
-			attack_size = Vector2(150, 140)
+	match current_move:
+		"two_part_sweep", "bone_sweep", "tail_sweep", "wide_sweep", "staff_sweep", "cutlass_arc":
+			attack_size = Vector2(230, 100)
+			offset = 65.0
+		"wall_charge", "barricade_charge", "long_charge":
+			attack_size = Vector2(270, 90)
+			offset = 130.0
+		"ember_lane", "lane_eruption", "sound_lane", "sound_lanes", "water_blade", "fragment_fan":
+			attack_size = Vector2(330, 65)
+			offset = 0.0
+		"sound_ring", "paired_rings", "low_pulse", "high_pulse", "resonance_wave", "ground_pulse", "retreat_pulse":
+			attack_size = Vector2(300, 170)
+			offset = 0.0
+		"arm_slam", "marked_stomp", "bounce_slam", "hammer_arc", "anchor_toss", "piston_strike":
+			attack_size = Vector2(150, 155)
+			offset = 75.0
+		"seed_fan", "spore_arc", "petal_arc", "memory_orb", "line_projectile", "cap_projectile", "projectile_grid":
+			attack_size = Vector2(145, 70)
+			offset = 140.0
+		"marked_dive", "dive_arc", "gust_cone":
+			attack_size = Vector2(175, 145)
 			offset = 70.0
-		"burrow":
-			attack_size = Vector2(260, 70)
+		"falling_debris", "glass_columns", "shard_line", "bubble_column":
+			attack_size = Vector2(210, 170)
+			offset = 35.0
+		"gear_sweep", "gear_roll", "conveyor_push":
+			attack_size = Vector2(260, 100)
 			offset = 0.0
-		"roots":
-			attack_size = Vector2(300, 58)
+		"echo_dash", "delayed_mirror", "mirror_step", "short_dash":
+			attack_size = Vector2(185, 100)
+			offset = 95.0
+		"spore_orb", "true_echo", "decoy_echo", "memory_echo":
+			attack_size = Vector2(120, 120)
+			offset = 110.0
+		"polarity_pull", "current_surge", "current_reverse", "cloud_gap":
+			attack_size = Vector2(320, 125)
 			offset = 0.0
-		"pulse", "resonance":
-			attack_size = Vector2(280, 180)
-			offset = 0.0
-		"tide", "shards":
-			attack_size = Vector2(320, 86)
-			offset = 0.0
-		"slam", "vent", "bounce":
-			attack_size = Vector2(150, 150)
+		"trial_strike", "origin_melee", "measured_melee", "basic_melee":
+			attack_size = Vector2(175, 100)
 			offset = 65.0
-		"projectile":
-			attack_size = Vector2(100, 64)
-			offset = 150.0
-		"gears":
-			attack_size = Vector2(210, 120)
-			offset = 65.0
-		"mirror", "echo":
-			attack_size = Vector2(170, 105)
-			offset = 90.0
-		"linked", "stance":
-			attack_size = Vector2(175, 110)
-			offset = 55.0
-		"trial", "regent":
-			attack_size = Vector2(250, 130)
-			offset = 25.0
-	if phase >= 2:
-		attack_size *= 1.12
+	if str(definition.pattern) in ["roots", "pulse", "resonance", "tide", "shards", "spores"]:
+		timer = maxf(timer, 0.5)
+	if phase >= 2: attack_size *= 1.12
 	var rectangle := attack_shape.shape as RectangleShape2D
 	if rectangle != null: rectangle.size = attack_size
 	attack_area.position = Vector2(float(facing) * offset, -4.0)
@@ -134,11 +147,12 @@ func _activate_attack() -> void:
 func _damage_overlapping_targets() -> void:
 	for body in attack_area.get_overlapping_bodies():
 		if body.is_in_group("player") and body.has_method("take_damage"):
-			body.take_damage(2 if phase >= 2 and str(definition.pattern) in ["slam","regent"] else 1, global_position)
+			var damage := 2 if phase >= 2 and current_move.contains("slam") else 1
+			body.take_damage(damage, global_position)
 func take_damage(amount: int, attack_direction: int) -> void:
 	if defeated_once or amount <= 0: return
 	health = maxi(0, health - amount)
-	health_changed.emit(health, int(definition.hp))
+	health_changed.emit(health, max_health)
 	if health <= 0:
 		defeated_once = true
 		attack_area.set_deferred("monitoring", false)
@@ -147,7 +161,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		queue_free()
 		return
 	var phase_count := int(definition.phases)
-	var next_phase := mini(phase_count, 1 + int((1.0 - float(health) / float(definition.hp)) * float(phase_count)))
+	var next_phase := mini(phase_count, 1 + int((1.0 - float(health) / float(max_health)) * float(phase_count)))
 	if next_phase > phase:
 		phase = next_phase
 		phase_changed.emit(phase)
