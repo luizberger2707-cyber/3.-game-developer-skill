@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/ashen_crawler.tscn" id="2_enemy"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/checkpoint_shrine.tscn" id="7_shrine"]
 [ext_resource type="PackedScene" path="res://scenes/cinder_wisp.tscn" id="8_wisp"]
 [ext_resource type="Script" path="res://scripts/npc_region_spawner.gd" id="9_npc_spawner"]
+[ext_resource type="Script" path="res://scripts/quest_objective_spawner.gd" id="10_quest_spawner"]
 
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2200, 100)
@@ -88,6 +89,11 @@ boss_id = "ashen_warden"
 [node name="AshenNPCSpawner" type="Node2D" parent="."]
 position = Vector2(270, 340)
 script = ExtResource("9_npc_spawner")
+region_id = "ashen"
+
+[node name="AshenQuestObjectives" type="Node2D" parent="."]
+position = Vector2(300, 330)
+script = ExtResource("10_quest_spawner")
 region_id = "ashen"
 
 [node name="HUD" type="CanvasLayer" parent="."]
