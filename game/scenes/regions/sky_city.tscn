@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://scripts/npc_region_spawner.gd" id="6_npcs"]
 [ext_resource type="Script" path="res://scripts/quest_objective_spawner.gd" id="7_quests"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sky_sentinel.tscn" id="8_sky"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/sky_sentinel.tscn" id="8_sky"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sky_sentinel.tscn" id="9_sky"]
 
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2400, 100)
@@ -100,7 +100,7 @@ position = Vector2(-690, 340)
 [node name="Enemy1" parent="." instance=ExtResource("8_sky")]
 position = Vector2(-220, 340)
 
-[node name="Enemy2" parent="." instance=ExtResource("8_sky")]
+[node name="Enemy2" parent="." instance=ExtResource("9_sky")]
 position = Vector2(460, 340)
 
 [node name="NPCSpawner" type="Node2D" parent="."]
