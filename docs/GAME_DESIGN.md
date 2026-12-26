@@ -45,3 +45,12 @@ The complete pre-production content package is documented in:
 - [Progression, Quests & Systems](PROGRESSION_QUESTS_SYSTEMS.md): Veyr's character specification, 22 abilities, 10 weapons, 50 side quests, 30 secrets, four endings, UI and accessibility requirements.
 
 These are design specifications, not implemented game content. The user explicitly requested that the remaining design work be prepared without creating/expanding the game itself. No gameplay code, scenes, sprites or levels were added in this design pass.
+
+
+## Detailed pre-production package
+- [Region Maps & Level Design](REGION_MAPS_LEVEL_DESIGN.md): room graphs and landmarks for all 15 regions.
+- [Encounter AI & Balance](ENCOUNTER_AI_BALANCE.md): enemy AI archetypes, initial tuning targets and mechanical briefs for all 40 bosses.
+- [NPC Dialogue & Cinematics](NPC_DIALOGUE_CINEMATICS.md): key dialogue trees, narrative state rules and five cinematic beat sheets.
+- [Art, Audio & Production Bible](ART_AUDIO_PRODUCTION_BIBLE.md): visual identity, animation requirements, VFX, regional music direction and asset pipeline.
+
+These are specifications only. They do not represent implemented content or final assets.
