@@ -2,6 +2,7 @@ extends CharacterBody2D
 class_name VeyrController
 
 signal health_changed(current: int, maximum: int)
+signal charges_changed(current: int, maximum: int)
 
 @export_category("Movement")
 @export var move_speed: float = 310.0
@@ -14,36 +15,54 @@ signal health_changed(current: int, maximum: int)
 @export var coyote_time: float = 0.12
 @export var jump_buffer_time: float = 0.14
 
+@export_category("Abilities")
+@export var dash_speed: float = 760.0
+@export var dash_duration: float = 0.17
+@export var dash_cooldown: float = 0.75
+@export var max_heal_charges: int = 2
+@export var heal_amount: int = 2
+
 @export_category("Combat")
-@export var max_health: int = 5
-@export var attack_cooldown: float = 0.34
+@export var max_health: int = 6
+@export var attack_cooldown: float = 0.32
 @export var attack_duration: float = 0.16
 @export var attack_damage: int = 1
-@export var damage_invulnerability: float = 0.8
-@export var knockback_force: float = 260.0
+@export var damage_invulnerability: float = 0.85
+@export var knockback_force: float = 280.0
 
-var health: int = 5
+var health: int = 6
+var heal_charges: int = 1
 var coyote_timer: float = 0.0
 var jump_buffer_timer: float = 0.0
 var facing: int = 1
 var attack_timer: float = 0.0
 var attack_cooldown_timer: float = 0.0
 var invulnerability_timer: float = 0.0
+var dash_timer: float = 0.0
+var dash_cooldown_timer: float = 0.0
 var hit_targets: Array[Node] = []
+var checkpoint_position: Vector2 = Vector2(-420, 250)
 
 @onready var attack_area: Area2D = $AttackArea
 @onready var body_visual: Polygon2D = $Body
 @onready var slash_visual: Polygon2D = $AttackArea/SlashVisual
 
 func _ready() -> void:
+	add_to_group("player")
 	health = max_health
 	attack_area.monitoring = false
 	slash_visual.visible = false
 	health_changed.emit(health, max_health)
+	charges_changed.emit(heal_charges, max_heal_charges)
 
 func _physics_process(delta: float) -> void:
 	_update_timers(delta)
-	_handle_movement(delta)
+	if dash_timer > 0.0:
+		velocity.y = 0.0
+		velocity.x = facing * dash_speed
+	else:
+		_handle_movement(delta)
+		_handle_abilities()
 	_handle_combat()
 	move_and_slide()
 	_check_attack_hits()
@@ -53,6 +72,9 @@ func _update_timers(delta: float) -> void:
 	jump_buffer_timer = maxf(jump_buffer_timer - delta, 0.0)
 	attack_cooldown_timer = maxf(attack_cooldown_timer - delta, 0.0)
 	invulnerability_timer = maxf(invulnerability_timer - delta, 0.0)
+	dash_cooldown_timer = maxf(dash_cooldown_timer - delta, 0.0)
+	if dash_timer > 0.0:
+		dash_timer = maxf(dash_timer - delta, 0.0)
 	if attack_timer > 0.0:
 		attack_timer = maxf(attack_timer - delta, 0.0)
 		if attack_timer == 0.0:
@@ -67,10 +89,8 @@ func _handle_movement(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, input_axis * move_speed, (ground_acceleration if is_on_floor() else air_acceleration) * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, (ground_friction if is_on_floor() else air_acceleration * 0.35) * delta)
-
 	if not is_on_floor():
 		velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
-
 	if Input.is_action_just_pressed("jump"):
 		jump_buffer_timer = jump_buffer_time
 	if jump_buffer_timer > 0.0 and coyote_timer > 0.0:
@@ -80,8 +100,38 @@ func _handle_movement(delta: float) -> void:
 	if Input.is_action_just_released("jump") and velocity.y < -180.0:
 		velocity.y *= 0.48
 
+func _handle_abilities() -> void:
+	if Input.is_action_just_pressed("dash") and dash_cooldown_timer <= 0.0:
+		dash_timer = dash_duration
+		dash_cooldown_timer = dash_cooldown
+		invulnerability_timer = maxf(invulnerability_timer, dash_duration)
+	if Input.is_action_just_pressed("heal"):
+		_heal()
+
+func _heal() -> void:
+	if heal_charges <= 0 or health >= max_health:
+		return
+	heal_charges -= 1
+	health = mini(health + heal_amount, max_health)
+	health_changed.emit(health, max_health)
+	charges_changed.emit(heal_charges, max_heal_charges)
+	body_visual.modulate = Color(0.45, 1.0, 0.75, 1.0)
+	var tween := create_tween()
+	tween.tween_property(body_visual, "modulate", Color.WHITE, 0.3)
+
+func add_heal_charge() -> void:
+	heal_charges = mini(heal_charges + 1, max_heal_charges)
+	charges_changed.emit(heal_charges, max_heal_charges)
+
+func restore_at_checkpoint(spawn_position: Vector2) -> void:
+	checkpoint_position = spawn_position
+	health = max_health
+	velocity = Vector2.ZERO
+	global_position = checkpoint_position
+	health_changed.emit(health, max_health)
+
 func _handle_combat() -> void:
-	if Input.is_action_just_pressed("attack") and attack_cooldown_timer <= 0.0:
+	if Input.is_action_just_pressed("attack") and attack_cooldown_timer <= 0.0 and dash_timer <= 0.0:
 		_start_attack()
 
 func _start_attack() -> void:
@@ -89,12 +139,10 @@ func _start_attack() -> void:
 	attack_timer = attack_duration
 	hit_targets.clear()
 	attack_area.position.x = 38.0 * facing
+	slash_visual.scale.x = float(facing)
 	attack_area.set_deferred("monitoring", true)
 	slash_visual.visible = true
 	slash_visual.modulate.a = 1.0
-	_fade_slash()
-
-func _fade_slash() -> void:
 	var tween := create_tween()
 	tween.tween_property(slash_visual, "modulate:a", 0.0, attack_duration)
 	tween.finished.connect(func() -> void:
@@ -120,17 +168,15 @@ func take_damage(amount: int, source_position: Vector2) -> void:
 	var direction := signf(global_position.x - source_position.x)
 	if direction == 0.0:
 		direction = -float(facing)
-	velocity = Vector2(direction * knockback_force, -150.0)
+	velocity = Vector2(direction * knockback_force, -170.0)
 	health_changed.emit(health, max_health)
 	body_visual.modulate = Color(1.0, 0.45, 0.45, 1.0)
-	_restore_visual_after_hit()
+	var tween := create_tween()
+	tween.tween_property(body_visual, "modulate", Color.WHITE, 0.2)
 	if health <= 0:
 		health = max_health
-		global_position = Vector2(-420, 250)
+		heal_charges = max_heal_charges
+		global_position = checkpoint_position
 		velocity = Vector2.ZERO
 		health_changed.emit(health, max_health)
-
-func _restore_visual_after_hit() -> void:
-	await get_tree().create_timer(0.12).timeout
-	if is_instance_valid(body_visual):
-		body_visual.modulate = Color.WHITE
+		charges_changed.emit(heal_charges, max_heal_charges)
