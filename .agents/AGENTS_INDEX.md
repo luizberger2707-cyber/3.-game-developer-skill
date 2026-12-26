@@ -31,3 +31,7 @@ These 16 files define reusable specialist roles and working instructions. They a
 
 ## Activation rule
 The roster is prepared for future development. It does not authorize implementation by itself. Follow the user's latest explicit instruction before creating or modifying game code, scenes, levels or final assets.
+
+
+## Expanded 100-role production roster
+The full coordinated catalog of 100 specialist roles, work allocation, dependencies and acceptance rules is in [AGENT_100_ROSTER.md](AGENT_100_ROSTER.md). The original 16 specialist instruction files remain individually available; agent 17 (Gameplay Producer) and agent 18 (Technical Producer) were also added as individual profiles. The remaining roles are defined in the consolidated 100-role roster rather than 100 separate autonomous workers.
