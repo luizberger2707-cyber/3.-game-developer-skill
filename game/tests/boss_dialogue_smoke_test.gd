@@ -1,12 +1,25 @@
 extends SceneTree
 const BossRosterData = preload("res://scripts/boss_roster.gd")
 const DialogueCatalog = preload("res://scripts/npc_dialogue_catalog.gd")
+const DamageDummy = preload("res://tests/boss_damage_test_dummy.gd")
+const BossProjectileScene = preload("res://scenes/boss_projectile.tscn")
 func _initialize() -> void:
 	call_deferred("_run_tests")
 func _run_tests() -> void:
 	assert(BossRosterData.ROWS.size() == 40, "Expected 40 boss definitions")
 	assert(ResourceLoader.exists("res://scenes/boss_projectile.tscn"), "Missing boss projectile scene")
 	assert(ResourceLoader.exists("res://scenes/boss_hazard.tscn"), "Missing boss hazard scene")
+	var projectile := BossProjectileScene.instantiate() as BossProjectile
+	var damage_dummy := DamageDummy.new()
+	root.add_child(damage_dummy)
+	root.add_child(projectile)
+	projectile._on_body_entered(damage_dummy)
+	projectile._on_body_entered(damage_dummy)
+	assert(damage_dummy.damage_received == projectile.damage, "A projectile must damage a target only once")
+	assert(projectile.impacted, "Projectile must mark itself impacted before cleanup")
+	projectile.queue_free()
+	damage_dummy.queue_free()
+	await process_frame
 	assert(FracturedBoss.hazard_count_for_move("sound_lanes") == 3, "Lane attacks should cover multiple positions")
 	assert(FracturedBoss.hazard_count_for_move("glass_columns") == 3, "Column attacks should cover multiple positions")
 	assert(FracturedBoss.hazard_count_for_move("sound_ring") == 1, "Ring attacks should create one centered hazard")
