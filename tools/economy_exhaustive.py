@@ -26,7 +26,7 @@ def parse_table(text: str, heading: str, next_heading: str) -> list[tuple[int, i
         if not line.startswith("|"):
             continue
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) < 3 or cells[0] in {"#", "Boss ID"} or set(cells[0]) <= {"-", ":"}:
+        if len(cells) < 2 or cells[0] in {"#", "Boss ID"} or set(cells[0]) <= {"-", ":"}:
             continue
         reward = cells[-1]
         amounts = {"MA": 0, "FM": 0, "E": 0}
