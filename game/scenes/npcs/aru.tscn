@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="PackedScene" path="res://scenes/story_npc.tscn" id="1"]
+[node name="Aru" instance=ExtResource("1")]
+npc_id = "aru"
