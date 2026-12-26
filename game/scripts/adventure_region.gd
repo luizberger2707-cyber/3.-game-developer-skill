@@ -31,7 +31,7 @@ func _ready() -> void:
 	_on_health_changed(player.health, player.max_health)
 	_on_charges_changed(player.heal_charges, player.max_heal_charges)
 	boss_label.text = boss_display_name
-	quest_label.text = "EXPLORE: encontre habitantes, pistas e o guardião"
+	quest_label.text = LocaleManager.tr_key("explore")
 	message_label.text = region_title + " — descubra seus caminhos e segredos."
 	if RegionProgression.has_visited(region_id):
 		message_label.text = "Você retornou a " + region_title + "."
@@ -47,10 +47,10 @@ func _process(delta: float) -> void:
 		_show_message("Explore a região e converse com seus habitantes.", 2.5)
 
 func _on_health_changed(current: int, maximum: int) -> void:
-	health_label.text = "VIDA  " + "◆ ".repeat(current) + "◇ ".repeat(maximum - current)
+	health_label.text = LocaleManager.tr_key("health") + "  " + "◆ ".repeat(current) + "◇ ".repeat(maximum - current)
 
 func _on_charges_changed(current: int, maximum: int) -> void:
-	charges_label.text = "ESSÊNCIA  " + "✦ ".repeat(current) + "· ".repeat(maximum - current)
+	charges_label.text = LocaleManager.tr_key("essence") + "  " "✦ ".repeat(current) + "· ".repeat(maximum - current)
 
 func _on_boss_health_changed(current: int, maximum: int) -> void:
 	boss_label.text = boss_display_name + "  " + "■ ".repeat(current) + "□ ".repeat(maximum - current)
@@ -59,12 +59,12 @@ func _on_boss_defeated(defeated_id: String, reward: String) -> void:
 	boss_defeated = true
 	if not unlock_ability.is_empty():
 		RegionProgression.unlock_ability(unlock_ability)
-		boss_label.text = "GUARDIÃO DERROTADO"
+		boss_label.text = LocaleManager.tr_key("boss_defeated")
 		quest_label.text = "HABILIDADE DESBLOQUEADA: " + unlock_ability.to_upper()
 		_show_message(boss_display_name + " foi derrotado. Nova habilidade: " + unlock_ability + ".", 7.0)
 	else:
 		boss_label.text = "GUARDIÃO DERROTADO"
-		quest_label.text = "SELO REGIONAL OBTIDO"
+		quest_label.text = LocaleManager.tr_key("seal_obtained")
 		_show_message("O guardião foi derrotado. " + reward, 7.0)
 		if region_id == "ancient_throne":
 			call_deferred("_show_final_credits")
@@ -87,4 +87,4 @@ func _show_message(message: String, duration: float) -> void:
 func _on_checkpoint_activated(spawn_position: Vector2) -> void:
 	player.restore_at_checkpoint(spawn_position)
 	RegionProgression.capture_player_state(player, spawn_position)
-	_show_message("Santuário ativado. Seu ponto de retorno foi salvo.", 4.0)
+	_show_message(LocaleManager.tr_key("checkpoint_saved"), 4.0)
