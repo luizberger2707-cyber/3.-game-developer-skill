@@ -32,10 +32,12 @@ func _run_tests() -> void:
 		root.add_child(npc)
 		await process_frame
 		assert(npc.npc_id == npc_id)
+		assert(not NPCDialogueCatalog.display_name(npc_id).is_empty())
 		npc.interact()
 		npc.set_quest_available()
 		npc.set_quest_active()
 		npc.resolve_quest()
+		assert(npc.has_quest_flag(), "Quest flag not persisted: " + npc_id)
 		npc.set_epilogue()
 		assert(npc.dialogue_state == 5)
 		npc.queue_free()
