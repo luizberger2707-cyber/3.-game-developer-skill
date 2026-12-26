@@ -6,6 +6,7 @@ on:
       - "game/**"
       - "tools/**"
       - "docs/EXACT_REWARD_LEDGER_AND_ECONOMY_SCENARIOS.md"
+      - "docs/ROADMAP.md"
       - ".github/workflows/godot-validation.yml"
   pull_request:
     paths:
