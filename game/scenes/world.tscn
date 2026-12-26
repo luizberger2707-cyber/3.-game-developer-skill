@@ -1,13 +1,17 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/ashen_crawler.tscn" id="2_enemy"]
 [ext_resource type="Script" path="res://scripts/world.gd" id="3_world"]
+[ext_resource type="PackedScene" path="res://scenes/ashen_warden.tscn" id="4_boss"]
+[ext_resource type="PackedScene" path="res://scenes/elder_npc.tscn" id="5_npc"]
+[ext_resource type="PackedScene" path="res://scenes/memory_shard.tscn" id="6_shard"]
+[ext_resource type="PackedScene" path="res://scenes/checkpoint_shrine.tscn" id="7_shrine"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape_floor"]
+[sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2200, 100)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape_platform"]
+[sub_resource type="RectangleShape2D" id="PlatformShape"]
 size = Vector2(260, 28)
 
 [node name="World" type="Node2D"]
@@ -32,7 +36,7 @@ polygon = PackedVector2Array(-1100, -50, 1100, -50, 1100, 50, -1100, 50)
 color = Color(0.12, 0.16, 0.21, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
-shape = SubResource("RectangleShape_floor")
+shape = SubResource("FloorShape")
 
 [node name="PlatformA" type="StaticBody2D" parent="."]
 position = Vector2(300, 170)
@@ -42,7 +46,7 @@ polygon = PackedVector2Array(-130, -14, 130, -14, 130, 14, -130, 14)
 color = Color(0.2, 0.3, 0.34, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformA"]
-shape = SubResource("RectangleShape_platform")
+shape = SubResource("PlatformShape")
 
 [node name="PlatformB" type="StaticBody2D" parent="."]
 position = Vector2(650, 20)
@@ -52,40 +56,97 @@ polygon = PackedVector2Array(-130, -14, 130, -14, 130, 14, -130, 14)
 color = Color(0.2, 0.3, 0.34, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformB"]
-shape = SubResource("RectangleShape_platform")
+shape = SubResource("PlatformShape")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(-420, 250)
+
+[node name="Elder" parent="." instance=ExtResource("5_npc")]
+position = Vector2(-210, 340)
+
+[node name="CheckpointShrine" parent="." instance=ExtResource("7_shrine")]
+position = Vector2(120, 340)
 
 [node name="EnemyOne" parent="." instance=ExtResource("2_enemy")]
 position = Vector2(-40, 323)
 
 [node name="EnemyTwo" parent="." instance=ExtResource("2_enemy")]
-position = Vector2(500, 115)
+position = Vector2(500, 323)
+
+[node name="MemoryShard" parent="." instance=ExtResource("6_shard")]
+position = Vector2(640, -24)
+
+[node name="AshenWarden" parent="." instance=ExtResource("4_boss")]
+position = Vector2(850, 322)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="Title" type="Label" parent="HUD"]
 offset_left = 28.0
-offset_top = 22.0
-offset_right = 700.0
-offset_bottom = 58.0
+offset_top = 18.0
+offset_right = 780.0
+offset_bottom = 48.0
 theme_override_colors/font_color = Color(0.72, 0.9, 0.88, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 21
 text = "ELYNDRA  /  REINO DAS CINZAS"
 
 [node name="Health" type="Label" parent="HUD"]
 offset_left = 28.0
-offset_top = 58.0
+offset_top = 52.0
 offset_right = 430.0
-offset_bottom = 88.0
+offset_bottom = 78.0
 theme_override_colors/font_color = Color(0.92, 0.7, 0.62, 1)
 text = "VIDA"
 
-[node name="Help" type="Label" parent="HUD"]
+[node name="Charges" type="Label" parent="HUD"]
 offset_left = 28.0
-offset_top = 92.0
-offset_right = 1000.0
-offset_bottom = 122.0
+offset_top = 80.0
+offset_right = 430.0
+offset_bottom = 106.0
+theme_override_colors/font_color = Color(0.55, 0.95, 0.85, 1)
+text = "ESSÊNCIA"
+
+[node name="Quest" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 112.0
+offset_right = 820.0
+offset_bottom = 140.0
+theme_override_colors/font_color = Color(0.9, 0.84, 0.65, 1)
+text = "MISSÃO"
+
+[node name="BossHealth" type="Label" parent="HUD"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -230.0
+offset_top = 22.0
+offset_right = 230.0
+offset_bottom = 52.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.58, 0.38, 1)
+text = "GUARDIÃO DAS CINZAS"
+
+[node name="Message" type="Label" parent="HUD"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 70.0
+offset_top = -92.0
+offset_right = 1210.0
+offset_bottom = -52.0
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.9, 0.94, 0.92, 1)
+theme_override_font_sizes/font_size = 18
+text = "Fale com o Ancião usando E."
+
+[node name="Help" type="Label" parent="HUD"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -470.0
+offset_top = 18.0
+offset_right = -22.0
+offset_bottom = 100.0
+horizontal_alignment = 2
+autowrap_mode = 3
 theme_override_colors/font_color = Color(0.72, 0.76, 0.82, 1)
-text = "A / D ou setas: mover     ESPAÇO: pular     J: atacar"
+text = "A/D: mover   ESPAÇO: pular\nJ: atacar   SHIFT: impulso\nQ: curar   E: interagir"
