@@ -164,3 +164,9 @@ Prices are fixed and shown before confirmation. No randomized progression stock.
 
 ## 7. Runtime implementation status — 2026-12-26
 The prototype now includes 40 individual boss scene resources backed by a shared data-driven controller, plus 25 individual NPC scenes, six dialogue states per NPC, persistent quest objective tracking, and region-level spawn helpers. The shared boss controller currently implements pattern families and common combat states; it is not yet 40 bespoke, fully animated encounter implementations. NPC quest objective data and persistence are implemented, but each objective still needs to be wired to its specific in-world collectibles, triggers, choices and endings. All scenes and data require a successful CI run and human playtesting before production approval.
+
+
+## 8. Final prototype test result
+Godot CI run 137 passed on commit `05b1c42f43b3514bedfa0b5b89f9fdf73968c978`. It imported the project, launched the main scene, initialized all 40 individual boss scenes and all 25 individual NPC scenes, validated 150 dialogue lines, exercised persistent quest progression, and checked the Empty Regent phase/defeat flow. See `docs/BOSS_NPC_RUNTIME_TEST_REPORT.md` for details.
+
+This is a successful prototype/runtime validation, not a production-completion claim. Bosses still share a controller and placeholder art; NPC quest pickups and story branches are not yet placed and wired throughout the other 14 region levels. Human playtesting and final animation/audio/visual work remain.
