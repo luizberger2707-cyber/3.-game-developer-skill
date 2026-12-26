@@ -33,10 +33,12 @@ var hit_targets: Array[Node] = []
 
 @onready var attack_area: Area2D = $AttackArea
 @onready var body_visual: Polygon2D = $Body
+@onready var slash_visual: Polygon2D = $AttackArea/SlashVisual
 
 func _ready() -> void:
 	health = max_health
 	attack_area.monitoring = false
+	slash_visual.visible = false
 	health_changed.emit(health, max_health)
 
 func _physics_process(delta: float) -> void:
@@ -88,6 +90,17 @@ func _start_attack() -> void:
 	hit_targets.clear()
 	attack_area.position.x = 38.0 * facing
 	attack_area.set_deferred("monitoring", true)
+	slash_visual.visible = true
+	slash_visual.modulate.a = 1.0
+	_fade_slash()
+
+func _fade_slash() -> void:
+	var tween := create_tween()
+	tween.tween_property(slash_visual, "modulate:a", 0.0, attack_duration)
+	tween.finished.connect(func() -> void:
+		if is_instance_valid(slash_visual):
+			slash_visual.visible = false
+	)
 
 func _check_attack_hits() -> void:
 	if attack_timer <= 0.0:
