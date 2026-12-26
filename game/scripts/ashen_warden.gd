@@ -50,6 +50,8 @@ func _physics_process(delta: float) -> void:
 			if target:
 				direction = 1 if target.global_position.x > global_position.x else -1
 				visual.scale.x = float(direction)
+				warning.position.x = 110.0 * direction
+				warning.scale.x = float(direction)
 			if state_timer <= 0.0:
 				state = State.CHARGE
 				state_timer = 0.48
