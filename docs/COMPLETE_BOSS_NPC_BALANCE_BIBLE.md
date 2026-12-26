@@ -138,7 +138,7 @@ Gameplay-critical map information is always discoverable without spending Ecos. 
 - Optional boss: 3–5 E plus one themed reward; selected bosses may instead grant 1–2 MA.
 - Side quest: 1–2 FM, or 2–4 MA, or 5–12 E depending on purpose; do not award all resources for every quest.
 - Secret room: one primary reward plus one lore reward, avoiding stacked permanent power.
-- Main-route fixed rewards should total at least 30 MA and 18 FM before optional content, enough for one full weapon tune path and several health milestones without grinding.
+- Main-route fixed rewards should total at least 30 MA and 30 FM before optional content, enough for one full weapon tune path and several health milestones without grinding.
 - Ecos remain cosmetic-focused and cannot trivialize combat.
 
 ### Shop and persistence safeguards
