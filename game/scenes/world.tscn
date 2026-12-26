@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/ashen_crawler.tscn" id="2_enemy"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/cinder_wisp.tscn" id="8_wisp"]
 [ext_resource type="Script" path="res://scripts/npc_region_spawner.gd" id="9_npc_spawner"]
 [ext_resource type="Script" path="res://scripts/quest_objective_spawner.gd" id="10_quest_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="11_gate"]
 
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2200, 100)
@@ -95,6 +96,13 @@ region_id = "ashen"
 position = Vector2(300, 330)
 script = ExtResource("10_quest_spawner")
 region_id = "ashen"
+
+[node name="ForestGate" parent="." instance=ExtResource("11_gate")]
+position = Vector2(1030, 340)
+destination_region = "emerald_forest"
+destination_scene = "res://scenes/regions/emerald_forest.tscn"
+destination_spawn = Vector2(-900, 250)
+locked_hint = "IMPULSO"
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
