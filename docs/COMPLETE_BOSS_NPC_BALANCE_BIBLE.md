@@ -160,3 +160,7 @@ Prices are fixed and shown before confirmation. No randomized progression stock.
 - [ ] Dialogue and encounters are implemented and reviewed in context.
 
 **This completes written design only. It does not mean bosses, NPCs, economy, art, levels or balance are implemented or verified in the running game.**
+
+
+## 7. Runtime implementation status — 2026-12-26
+The prototype now includes 40 individual boss scene resources backed by a shared data-driven controller, plus 25 individual NPC scenes, six dialogue states per NPC, persistent quest objective tracking, and region-level spawn helpers. The shared boss controller currently implements pattern families and common combat states; it is not yet 40 bespoke, fully animated encounter implementations. NPC quest objective data and persistence are implemented, but each objective still needs to be wired to its specific in-world collectibles, triggers, choices and endings. All scenes and data require a successful CI run and human playtesting before production approval.
