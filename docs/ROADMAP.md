@@ -203,3 +203,13 @@ The new scenes are vertical slices, not finished full-size regions. Enemy varian
 - [ ] Replace polygon placeholders with final original art, animation, VFX and audio.
 
 The three new regions are connected vertical slices, not finished full-size regions. Their enemy variants still share the existing patrol/contact behavior, and bosses use the shared encounter controller; bespoke implementation and playtesting remain outstanding.
+
+
+## Final region vertical slice — 2026-12-26
+- [x] Add Trono dos Antigos as the final connected region, gated by Síntese from the Dimensão Fragmentada.
+- [x] Add the final throne arena layout, checkpoint, return gate, regional NPC/objective spawners, two Anchor Guard enemies and the Regente Vazio boss encounter.
+- [x] Extend the headless region smoke test to include all thirteen expansion regions and the final boss region.
+- [ ] Complete the throne's multi-room endgame route, ending choices, final cinematics, bespoke boss mechanics and human playtesting.
+- [ ] Replace all remaining placeholder geometry with final original art, animation, VFX and audio.
+
+All 15 canonical regions now have a scene file in the repository (Ashen Kingdom and Emerald Forest plus thirteen expansion scenes). This is scene coverage, not a claim that all 15 are complete, polished or human-playtested full regions. The expansion scenes remain compact vertical slices.
