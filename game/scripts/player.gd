@@ -17,7 +17,7 @@ signal health_changed(current: int, maximum: int)
 @export_category("Combat")
 @export var max_health: int = 5
 @export var attack_cooldown: float = 0.34
-@export var attack_duration: float = 0.13
+@export var attack_duration: float = 0.16
 @export var attack_damage: int = 1
 @export var damage_invulnerability: float = 0.8
 @export var knockback_force: float = 260.0
@@ -36,8 +36,8 @@ var hit_targets: Array[Node] = []
 
 func _ready() -> void:
 	health = max_health
-	health_changed.emit(health, max_health)
 	attack_area.monitoring = false
+	health_changed.emit(health, max_health)
 
 func _physics_process(delta: float) -> void:
 	_update_timers(delta)
@@ -52,15 +52,16 @@ func _update_timers(delta: float) -> void:
 	attack_cooldown_timer = maxf(attack_cooldown_timer - delta, 0.0)
 	invulnerability_timer = maxf(invulnerability_timer - delta, 0.0)
 	if attack_timer > 0.0:
-		attack_timer -= delta
-		if attack_timer <= 0.0:
-			attack_area.monitoring = false
+		attack_timer = maxf(attack_timer - delta, 0.0)
+		if attack_timer == 0.0:
+			attack_area.set_deferred("monitoring", false)
 			hit_targets.clear()
 
 func _handle_movement(delta: float) -> void:
 	var input_axis := Input.get_axis("move_left", "move_right")
 	if input_axis != 0.0:
 		facing = 1 if input_axis > 0.0 else -1
+		body_visual.scale.x = float(facing)
 		velocity.x = move_toward(velocity.x, input_axis * move_speed, (ground_acceleration if is_on_floor() else air_acceleration) * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, (ground_friction if is_on_floor() else air_acceleration * 0.35) * delta)
@@ -86,7 +87,7 @@ func _start_attack() -> void:
 	attack_timer = attack_duration
 	hit_targets.clear()
 	attack_area.position.x = 38.0 * facing
-	attack_area.monitoring = true
+	attack_area.set_deferred("monitoring", true)
 
 func _check_attack_hits() -> void:
 	if attack_timer <= 0.0:
@@ -99,21 +100,24 @@ func _check_attack_hits() -> void:
 			target.take_damage(attack_damage, facing)
 
 func take_damage(amount: int, source_position: Vector2) -> void:
-	if invulnerability_timer > 0.0:
+	if invulnerability_timer > 0.0 or health <= 0:
 		return
 	health = maxi(health - amount, 0)
 	invulnerability_timer = damage_invulnerability
 	var direction := signf(global_position.x - source_position.x)
 	if direction == 0.0:
-		direction = -facing
+		direction = -float(facing)
 	velocity = Vector2(direction * knockback_force, -150.0)
 	health_changed.emit(health, max_health)
 	body_visual.modulate = Color(1.0, 0.45, 0.45, 1.0)
-	await get_tree().create_timer(0.12).timeout
-	if is_instance_valid(body_visual):
-		body_visual.modulate = Color.WHITE
+	_restore_visual_after_hit()
 	if health <= 0:
 		health = max_health
 		global_position = Vector2(-420, 250)
 		velocity = Vector2.ZERO
 		health_changed.emit(health, max_health)
+
+func _restore_visual_after_hit() -> void:
+	await get_tree().create_timer(0.12).timeout
+	if is_instance_valid(body_visual):
+		body_visual.modulate = Color.WHITE
