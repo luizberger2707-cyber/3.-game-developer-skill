@@ -2,6 +2,7 @@ extends CharacterBody2D
 class_name FracturedBoss
 
 const BOSS_PROJECTILE_SCENE: PackedScene = preload("res://scenes/boss_projectile.tscn")
+const BOSS_HAZARD_SCENE: PackedScene = preload("res://scenes/boss_hazard.tscn")
 signal health_changed(current: int, maximum: int)
 signal phase_changed(phase: int)
 signal defeated(boss_id: String, reward: String)
@@ -72,6 +73,12 @@ static func _contains_any(value: String, terms: Array) -> bool:
 static func projectile_count_for_move(move_name: String) -> int:
 	var move := move_name.to_lower()
 	if _contains_any(move, ["fan", "grid", "shards", "paired"]):
+		return 3
+	return 1
+
+static func hazard_count_for_move(move_name: String) -> int:
+	var move := move_name.to_lower()
+	if _contains_any(move, ["lanes", "columns", "grid", "roots", "tendril", "eruption"]):
 		return 3
 	return 1
 
@@ -230,11 +237,33 @@ func _activate_attack() -> void:
 	var rectangle := attack_shape.shape as RectangleShape2D
 	if rectangle != null: rectangle.size = attack_size
 	attack_area.position = Vector2(float(facing) * offset, -4.0)
-	if move_family(current_move) == "ranged":
-		_spawn_projectiles()
-		attack_area.set_deferred("monitoring", false)
-	else:
-		attack_area.set_deferred("monitoring", true)
+	match move_family(current_move):
+		"ranged":
+			_spawn_projectiles()
+			attack_area.set_deferred("monitoring", false)
+		"area":
+			_spawn_area_hazards()
+			attack_area.set_deferred("monitoring", false)
+		_:
+			attack_area.set_deferred("monitoring", true)
+
+func _spawn_area_hazards() -> void:
+	var hazard_count := hazard_count_for_move(current_move)
+	var center_x := global_position.x + float(facing) * 100.0
+	var center_y := global_position.y + 42.0
+	if target != null and is_instance_valid(target):
+		center_x = target.global_position.x
+		center_y = target.global_position.y + 42.0
+	var parent := get_tree().current_scene
+	if parent == null:
+		parent = get_tree().root
+	for index in range(hazard_count):
+		var hazard := BOSS_HAZARD_SCENE.instantiate() as BossHazard
+		if hazard == null:
+			continue
+		parent.add_child(hazard)
+		var spread_index := float(index) - float(hazard_count - 1) * 0.5
+		hazard.global_position = Vector2(center_x + spread_index * 125.0, center_y)
 
 func _spawn_projectiles() -> void:
 	var projectile_count := projectile_count_for_move(current_move)
