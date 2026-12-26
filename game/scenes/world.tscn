@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/ashen_crawler.tscn" id="2_enemy"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/elder_npc.tscn" id="5_npc"]
 [ext_resource type="PackedScene" path="res://scenes/memory_shard.tscn" id="6_shard"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint_shrine.tscn" id="7_shrine"]
+[ext_resource type="PackedScene" path="res://scenes/cinder_wisp.tscn" id="8_wisp"]
 
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2200, 100)
@@ -39,7 +40,7 @@ color = Color(0.12, 0.16, 0.21, 1)
 shape = SubResource("FloorShape")
 
 [node name="PlatformA" type="StaticBody2D" parent="."]
-position = Vector2(300, 170)
+position = Vector2(350, 250)
 
 [node name="Visual" type="Polygon2D" parent="PlatformA"]
 polygon = PackedVector2Array(-130, -14, 130, -14, 130, 14, -130, 14)
@@ -49,7 +50,7 @@ color = Color(0.2, 0.3, 0.34, 1)
 shape = SubResource("PlatformShape")
 
 [node name="PlatformB" type="StaticBody2D" parent="."]
-position = Vector2(650, 20)
+position = Vector2(650, 150)
 
 [node name="Visual" type="Polygon2D" parent="PlatformB"]
 polygon = PackedVector2Array(-130, -14, 130, -14, 130, 14, -130, 14)
@@ -74,10 +75,13 @@ position = Vector2(-40, 323)
 position = Vector2(500, 323)
 
 [node name="MemoryShard" parent="." instance=ExtResource("6_shard")]
-position = Vector2(640, -24)
+position = Vector2(650, 108)
+
+[node name="CinderWisp" parent="." instance=ExtResource("8_wisp")]
+position = Vector2(720, 245)
 
 [node name="AshenWarden" parent="." instance=ExtResource("4_boss")]
-position = Vector2(850, 322)
+position = Vector2(850, 294)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
