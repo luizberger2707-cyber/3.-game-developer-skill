@@ -49,7 +49,10 @@ static func add_progress(npc_id: String, amount: int = 1) -> int:
 	var current := int(config.get_value("quests", npc_id + ".progress", 0))
 	var updated := mini(int(data.target), current + amount)
 	config.set_value("quests", npc_id + ".progress", updated)
-	config.save(SAVE_PATH)
+	var error := config.save(SAVE_PATH)
+	if error != OK:
+		push_warning("Quest progress save failed for %s: %s" % [npc_id, error])
+		return -1
 	return updated
 static func complete(npc_id: String) -> bool:
 	var data := definition(npc_id)
