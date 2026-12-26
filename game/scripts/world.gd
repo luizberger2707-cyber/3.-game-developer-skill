@@ -13,6 +13,7 @@ extends Node2D
 
 var has_memory: bool = false
 var boss_defeated: bool = false
+var memory_delivered: bool = false
 var message_timer: float = 0.0
 var save_path: String = "user://elyndra_save.cfg"
 
@@ -38,6 +39,12 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("interact"):
 		if elder.overlaps_body(player):
 			_show_message(elder.interact(), 6.0)
+		elif has_memory and not memory_delivered and shrine.overlaps_body(player):
+			memory_delivered = true
+			player.add_heal_charge()
+			quest_label.text = "MISSÃO: memória entregue ao Santuário"
+			_show_message("A memória despertou o Santuário. Uma carga de cura foi restaurada.", 5.0)
+			_save_progress()
 		elif boss_defeated:
 			_show_message("A passagem além das cinzas está livre. Elyndra ainda guarda muitos segredos...", 5.0)
 		else:
@@ -79,6 +86,7 @@ func _save_progress() -> void:
 	var config := ConfigFile.new()
 	config.set_value("progress", "has_memory", has_memory)
 	config.set_value("progress", "boss_defeated", boss_defeated)
+	config.set_value("progress", "memory_delivered", memory_delivered)
 	config.set_value("progress", "checkpoint_x", player.checkpoint_position.x)
 	config.set_value("progress", "checkpoint_y", player.checkpoint_position.y)
 	config.set_value("progress", "player_x", player.global_position.x)
@@ -93,6 +101,7 @@ func _load_progress() -> void:
 		return
 	has_memory = config.get_value("progress", "has_memory", false)
 	boss_defeated = config.get_value("progress", "boss_defeated", false)
+	memory_delivered = config.get_value("progress", "memory_delivered", false)
 	var checkpoint := Vector2(
 		config.get_value("progress", "checkpoint_x", -420.0),
 		config.get_value("progress", "checkpoint_y", 250.0)
@@ -105,6 +114,8 @@ func _load_progress() -> void:
 	if has_memory:
 		shard.queue_free()
 		quest_label.text = "MISSÃO: Memória Cristalina recuperada"
+	if memory_delivered:
+		quest_label.text = "MISSÃO: memória entregue ao Santuário"
 	if boss_defeated:
 		boss.queue_free()
 		boss = null
