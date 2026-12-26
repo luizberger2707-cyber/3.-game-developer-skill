@@ -55,7 +55,7 @@ A file committed to GitHub is not automatically verified. Automated validation c
 
 
 ## User's current production instruction
-**Do not continue implementing the game yet.** The requested task is to finish the remaining design/content specification first. The existing first-chapter prototype remains as-is. No additional gameplay code, scenes, levels, sprites or mechanics should be created until the user explicitly authorizes game implementation.
+**Implementation hold lifted:** on 2026-12-26 the user explicitly authorized continuing implementation. Continue in small, tested vertical slices; do not mistake planned content for finished gameplay.
 
 
 ## Design-only work completed in this pass
@@ -64,7 +64,7 @@ A file committed to GitHub is not automatically verified. Automated validation c
 - [x] Key NPC dialogue trees and cinematic beat sheets.
 - [x] Art, animation, VFX, audio and asset-pipeline bible.
 
-**Implementation remains on hold.** Do not add new gameplay code, scenes, levels, sprites or mechanics until the user explicitly authorizes development. Documents are plans, not finished assets or tested gameplay.
+**Implementation is authorized.** Continue from the first playable chapter, prioritizing connected traversal and progression. Documents remain plans, not finished assets or tested gameplay.
 
 
 ## Final review and specialist roster
@@ -122,3 +122,16 @@ The 16 agent profiles are role instructions, not autonomous agents running in th
 - [ ] Create and integrate actual playable room scenes, measured collision geometry, gates, NPC/objective placements, enemies, secrets, boss arenas and save coverage for all 15 regions.
 - [ ] Complete human playtests and balance sign-off using `docs/PRODUCTION_ACCEPTANCE_REPORT.md`.
 - [ ] Produce and integrate final original art, animation, music, VFX and SFX; current art remains placeholder geometry.
+
+
+## World progression foundation — 2026-12-26
+- [x] Add a Godot autoload service that reads the canonical region manifest at runtime.
+- [x] Track current region, visited regions and unlocked traversal abilities.
+- [x] Validate travel against explicit directed links and ability gates; reject unknown regions and non-adjacent travel.
+- [x] Persist world progression in a dedicated ConfigFile at user://region_progress.cfg.
+- [x] Add a headless smoke test and CI step for region lookup, ability gates, adjacency and visit tracking.
+- [ ] Connect the progression service to in-world gates/doors and actual scene transitions.
+- [ ] Build the Floresta Esmeralda as the next playable region and connect it to the Ashen chapter.
+- [ ] Validate save migration and sequence-break/softlock cases through automated route tests and human playtests.
+
+The progression service is a technical foundation only; it does not yet create region scenes, draw the world map, or make the 15-region route playable.
