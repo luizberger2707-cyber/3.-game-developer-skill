@@ -2,10 +2,111 @@ extends Node2D
 
 @onready var player: VeyrController = $Player
 @onready var health_label: Label = $HUD/Health
+@onready var charges_label: Label = $HUD/Charges
+@onready var boss_label: Label = $HUD/BossHealth
+@onready var quest_label: Label = $HUD/Quest
+@onready var message_label: Label = $HUD/Message
+@onready var elder: ElderNPC = $Elder
+@onready var shrine: Area2D = $CheckpointShrine
+@onready var shard: Area2D = $MemoryShard
+@onready var boss: AshenWarden = $AshenWarden
+
+var has_memory: bool = false
+var boss_defeated: bool = false
+var message_timer: float = 0.0
+var save_path: String = "user://elyndra_save.cfg"
 
 func _ready() -> void:
-	player.health_changed.connect(_on_player_health_changed)
-	_on_player_health_changed(player.health, player.max_health)
+	player.health_changed.connect(_on_health_changed)
+	player.charges_changed.connect(_on_charges_changed)
+	shrine.activated.connect(_on_checkpoint_activated)
+	shard.collected.connect(_on_memory_collected)
+	boss.health_changed.connect(_on_boss_health_changed)
+	boss.defeated.connect(_on_boss_defeated)
+	_on_health_changed(player.health, player.max_health)
+	_on_charges_changed(player.heal_charges, player.max_heal_charges)
+	_on_boss_health_changed(boss.health, boss.max_health)
+	quest_label.text = "MISSÃO: encontre a Memória Cristalina"
+	message_label.text = "Fale com o Ancião usando E."
+	_load_progress()
 
-func _on_player_health_changed(current: int, maximum: int) -> void:
+func _process(delta: float) -> void:
+	if message_timer > 0.0:
+		message_timer -= delta
+		if message_timer <= 0.0:
+			message_label.text = "E: conversar     Q: curar     SHIFT: impulso"
+	if Input.is_action_just_pressed("interact"):
+		if elder.overlaps_body(player):
+			_show_message(elder.interact(), 6.0)
+		elif boss_defeated:
+			_show_message("A passagem além das cinzas está livre. Elyndra ainda guarda muitos segredos...", 5.0)
+		else:
+			_show_message("Não há ninguém por perto para conversar.", 2.0)
+
+func _on_health_changed(current: int, maximum: int) -> void:
 	health_label.text = "VIDA  " + "◆ ".repeat(current) + "◇ ".repeat(maximum - current)
+
+func _on_charges_changed(current: int, maximum: int) -> void:
+	charges_label.text = "ESSÊNCIA  " + "✦ ".repeat(current) + "· ".repeat(maximum - current)
+
+func _on_boss_health_changed(current: int, maximum: int) -> void:
+	boss_label.text = "GUARDIÃO DAS CINZAS  " + "■ ".repeat(current) + "□ ".repeat(maximum - current)
+
+func _on_checkpoint_activated(spawn_position: Vector2) -> void:
+	player.restore_at_checkpoint(spawn_position)
+	_show_message("Santuário despertado. Seu progresso foi salvo.", 3.5)
+	_save_progress()
+
+func _on_memory_collected() -> void:
+	has_memory = true
+	player.add_heal_charge()
+	quest_label.text = "MISSÃO: Memória encontrada — leve-a ao Santuário"
+	_show_message("Memória Cristalina obtida! Você recebeu uma carga de cura.", 4.0)
+	_save_progress()
+
+func _on_boss_defeated() -> void:
+	boss_defeated = true
+	boss_label.text = "GUARDIÃO DAS CINZAS — DERROTADO"
+	quest_label.text = "MISSÃO CONCLUÍDA: o caminho adiante está aberto"
+	_show_message("O Guardião caiu. A primeira passagem de Elyndra foi libertada!", 6.0)
+	_save_progress()
+
+func _show_message(message: String, duration: float) -> void:
+	message_label.text = message
+	message_timer = duration
+
+func _save_progress() -> void:
+	var config := ConfigFile.new()
+	config.set_value("progress", "has_memory", has_memory)
+	config.set_value("progress", "boss_defeated", boss_defeated)
+	config.set_value("progress", "checkpoint_x", player.checkpoint_position.x)
+	config.set_value("progress", "checkpoint_y", player.checkpoint_position.y)
+	config.set_value("progress", "player_x", player.global_position.x)
+	config.set_value("progress", "player_y", player.global_position.y)
+	var error := config.save(save_path)
+	if error != OK:
+		push_warning("Não foi possível salvar o progresso: %s" % error)
+
+func _load_progress() -> void:
+	var config := ConfigFile.new()
+	if config.load(save_path) != OK:
+		return
+	has_memory = config.get_value("progress", "has_memory", false)
+	boss_defeated = config.get_value("progress", "boss_defeated", false)
+	var checkpoint := Vector2(
+		config.get_value("progress", "checkpoint_x", -420.0),
+		config.get_value("progress", "checkpoint_y", 250.0)
+	)
+	player.checkpoint_position = checkpoint
+	player.global_position = Vector2(
+		config.get_value("progress", "player_x", checkpoint.x),
+		config.get_value("progress", "player_y", checkpoint.y)
+	)
+	if has_memory:
+		shard.queue_free()
+		quest_label.text = "MISSÃO: Memória Cristalina recuperada"
+	if boss_defeated:
+		boss.queue_free()
+		boss = null
+		boss_label.text = "GUARDIÃO DAS CINZAS — DERROTADO"
+		quest_label.text = "MISSÃO CONCLUÍDA: o caminho adiante está aberto"
