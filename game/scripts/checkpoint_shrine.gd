@@ -1,4 +1,5 @@
 extends Area2D
+class_name CheckpointShrine
 signal activated(spawn_position: Vector2)
 
 var active: bool = false
