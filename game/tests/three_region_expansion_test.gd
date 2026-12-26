@@ -12,7 +12,8 @@ const CASES := [
 	{"path":"res://scenes/regions/soul_garden.tscn","region":"soul_garden","boss":"ashas_regret","npcs":1,"previous":"forgotten_cathedral","next":"mechanical_empire"},
 	{"path":"res://scenes/regions/mechanical_empire.tscn","region":"mechanical_empire","boss":"engine_regent","npcs":1,"previous":"soul_garden","next":"lost_ocean"},
 	{"path":"res://scenes/regions/lost_ocean.tscn","region":"lost_ocean","boss":"leviathan_lost_port","npcs":1,"previous":"mechanical_empire","next":"fractured_dimension"},
-	{"path":"res://scenes/regions/fractured_dimension.tscn","region":"fractured_dimension","boss":"fracture_twin","npcs":1,"previous":"lost_ocean","next":"ancient_throne"}
+	{"path":"res://scenes/regions/fractured_dimension.tscn","region":"fractured_dimension","boss":"fracture_twin","npcs":1,"previous":"lost_ocean","next":"ancient_throne"},
+	{"path":"res://scenes/regions/ancient_throne.tscn","region":"ancient_throne","boss":"empty_regent","npcs":1,"previous":"fractured_dimension","next":""}
 ]
 
 func _initialize() -> void:
@@ -47,7 +48,8 @@ func _run() -> void:
 		await process_frame
 		assert(region.get_node_or_null("Player") != null, "Region requires Veyr: " + str(data.region))
 		assert(region.get_node_or_null("ReturnGate") != null, "Region requires a return gate: " + str(data.region))
-		assert(region.get_node_or_null("ExitGate") != null, "Region requires a forward gate: " + str(data.region))
+		if not str(data.next).is_empty():
+			assert(region.get_node_or_null("ExitGate") != null, "Region requires a forward gate: " + str(data.region))
 		assert(region.get_node_or_null("RegionalShrine") != null, "Region requires a checkpoint: " + str(data.region))
 		assert(region.get_node_or_null("QuestObjectives") != null, "Region requires quest objectives: " + str(data.region))
 		var boss_spawner: BossEncounterSpawner = region.get_node("BossSpawner")
@@ -57,5 +59,5 @@ func _run() -> void:
 		region.queue_free()
 		await process_frame
 
-	print("PASS: twelve expanded regions, gates, checkpoints, NPCs, objectives and bosses.")
+	print("PASS: thirteen expanded regions, gates, checkpoints, NPCs, objectives and bosses.")
 	quit(0)
