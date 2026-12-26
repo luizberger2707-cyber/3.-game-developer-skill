@@ -33,7 +33,7 @@ The reward audit uses dynamic programming over resource totals. It merges source
   - **E: 0–273**
 - Main-route income remains 30 MA + 30 FM. After the four health upgrades (20 FM) and one full weapon tune path (16 MA + 6 FM), the route leaves **14 MA + 4 FM**.
 
-The DP method is exact for the reachable resource vectors and extrema. It is not a brute-force listing of each individual source subset; all subsets with identical totals are represented by one state. The audit asserts row counts and source totals so ledger edits fail CI if totals drift.
+The DP method is exact for the reachable resource vectors and extrema. It is not a brute-force listing of each individual source subset; all subsets with identical totals are represented by one state. The audit asserts row counts and source totals so ledger edits fail CI if totals drift. GitHub Actions run 142 passed both Python audits, Godot headless import, main-scene startup and the boss/NPC/quest smoke test.
 
 ## 3. Human playtest protocol — required before balance sign-off
 Automated tests are not substitutes for the following. Record each session, build commit, controller, resolution, player health and observed failures.
@@ -108,7 +108,7 @@ CI should run:
 - Main-scene startup.
 - Boss/NPC/quest smoke tests.
 
-A green CI run means the automated checks passed. It does **not** certify final balance, final art, final audio, all 15 playable regions or release readiness.
+GitHub Actions run 142 (commit `a1c558061584761cb0b02be172a8119b398a046c`) passed the reward audit, world graph audit, Godot import, main-scene startup and boss/NPC/quest smoke test. A green CI run means the automated checks passed. It does **not** certify final balance, final art, final audio, all 15 playable regions or release readiness.
 
 ## Final decision
 The route baseline and automated reward simulation are completed. The world graph manifest and automated structural validator are added. Human playtesting, final asset production and the actual 15-region playable build remain production work; they are not marked complete until the evidence described above exists.
