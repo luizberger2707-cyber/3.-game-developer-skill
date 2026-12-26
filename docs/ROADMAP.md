@@ -78,3 +78,15 @@ A file committed to GitHub is not automatically verified. Automated validation c
 
 The 16 agent profiles are role instructions, not autonomous agents running in the background. The completed written design bible is docs/COMPLETE_BOSS_NPC_BALANCE_BIBLE.md. All 40 boss sheets, 25 NPC state/dialogue entries and a first-pass economy model are now documented. Numerical simulation, in-engine playtests and implementation remain pending. No gameplay code, scenes, levels or final art were created in this pass.
 \n\n## Test report\n- [Economy & Prototype Test Report](ECONOMY_AND_PROTOTYPE_TEST_REPORT.md): critical-path economy arithmetic passes; explorer/completionist totals and all designed boss combat remain untested due to missing exact reward ledger and unimplemented content.\n
+
+## Implementation pass — 2026-12-26
+- [x] Ashen Warden now transitions into a second phase at half health, with a delayed phase-two tell, faster charge, and safe recovery window.
+- [x] Boss visual tint is restored after attacks and phase transition.
+- [x] Player defeat now has a brief defeat state before checkpoint respawn instead of instant teleportation.
+- [x] Memory Shard's one-time heal-charge reward is granted on pickup only; quest turn-in no longer attempts a duplicate reward.
+- [x] Added a runtime dialogue catalog with four states for all 25 named NPCs.
+- [x] Added a reusable StoryNPC component and connected Elder Orun to the shared catalog.
+- [x] Added a headless smoke test for all 100 dialogue entries and the implemented Ashen Warden's phase transition/defeat.
+- [ ] Attach StoryNPC to each of the other 24 NPC scenes and connect their quest flags/choices; those NPC scenes do not yet exist.
+- [ ] Implement and playtest the other 39 boss encounters. Only Ashen Warden currently exists as a playable boss.
+- [ ] Run human playtests for hitboxes, timing, damage, difficulty at 6/8/10 health, and controls. CI smoke tests are not a substitute.
