@@ -6,6 +6,10 @@ func _initialize() -> void:
 func _run_tests() -> void:
 	assert(BossRosterData.ROWS.size() == 40, "Expected 40 boss definitions")
 	assert(ResourceLoader.exists("res://scenes/boss_projectile.tscn"), "Missing boss projectile scene")
+	assert(ResourceLoader.exists("res://scenes/boss_hazard.tscn"), "Missing boss hazard scene")
+	assert(FracturedBoss.hazard_count_for_move("sound_lanes") == 3, "Lane attacks should cover multiple positions")
+	assert(FracturedBoss.hazard_count_for_move("glass_columns") == 3, "Column attacks should cover multiple positions")
+	assert(FracturedBoss.hazard_count_for_move("sound_ring") == 1, "Ring attacks should create one centered hazard")
 	assert(FracturedBoss.projectile_count_for_move("seed_fan") == 3, "Fan attacks should spawn a spread")
 	assert(FracturedBoss.projectile_count_for_move("line_projectile") == 1, "Line attacks should spawn one projectile")
 	assert(FracturedBoss.projectile_count_for_move("projectile_grid") == 3, "Grid attacks should spawn a spread")
