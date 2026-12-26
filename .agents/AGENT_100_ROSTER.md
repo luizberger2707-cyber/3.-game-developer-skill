@@ -135,18 +135,8 @@ This file defines 100 reusable specialist roles and their coordination model. Th
 98. **GDScript Code Reviewer** — Implement, audit or validate the assigned discipline; provide evidence and document limitations.
 99. **Automated Test Engineer** — Implement, audit or validate the assigned discipline; provide evidence and document limitations.
 100. **Gameplay Test Designer** — Design and document the assigned discipline; coordinate interfaces and acceptance criteria.
-101. **Performance Engineer** — Implement, audit or validate the assigned discipline; provide evidence and document limitations.
-102. **Memory Optimization Engineer** — Implement, audit or validate the assigned discipline; provide evidence and document limitations.
-103. **Platform Compatibility Engineer** — Implement, audit or validate the assigned discipline; provide evidence and document limitations.
-104. **Controller QA** — Implement, audit or validate the assigned discipline; provide evidence and document limitations.
-105. **Keyboard & Mouse QA** — Implement, audit or validate the assigned discipline; provide evidence and document limitations.
-106. **Release & Packaging Engineer** — Implement, audit or validate the assigned discipline; provide evidence and document limitations.
-107. **Documentation Maintainer** — Implement, audit or validate the assigned discipline; provide evidence and document limitations.
-108. **Gameplay Regression Tester** — Implement, audit or validate the assigned discipline; provide evidence and document limitations.
-109. **Integration & Compatibility Reviewer** — Implement, audit or validate the assigned discipline; provide evidence and document limitations.
-110. **Localization QA Lead** — Implement, audit or validate the assigned discipline; provide evidence and document limitations.
 
-**Total roles: 110.**
+**Total roles: 100.**
 
 ## Work allocation and dependency order
 
