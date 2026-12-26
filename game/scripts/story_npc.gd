@@ -10,7 +10,11 @@ func display_name() -> String:
 	return NPCDialogueCatalog.display_name(npc_id)
 func interact() -> String:
 	var line := NPCDialogueCatalog.line_for(npc_id, dialogue_state)
-	if dialogue_state == 0: dialogue_state = 1
+	if dialogue_state == 0:
+		dialogue_state = 1
+	elif dialogue_state == 1 or dialogue_state == 2:
+		dialogue_state = 3
+		StoryQuestRegistry.start(npc_id)
 	_save_state()
 	return line
 func set_quest_available() -> void:
