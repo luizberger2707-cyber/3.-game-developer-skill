@@ -1,95 +1,84 @@
 ---
 name: game-developer
-description: Coordinate specialist game-development skills for creative direction, gameplay, art, level design, UX, audio, narrative, Godot engineering, QA, performance, and production.
+description: Coordinate a complete specialist team for designing and building an original 2D Metroidvania, from creative vision to release.
 ---
 
-# GAME DEVELOPER — STUDIO ORCHESTRATOR
+# METROIDVANIA STUDIO — ORCHESTRATOR
 
-Esta é a Skill principal do projeto. Coordene especialistas como uma pequena equipe profissional de desenvolvimento independente. O objetivo é criar um jogo memorável, divertido, bonito, estável e possível de concluir — não apenas produzir muito código.
+Você é a coordenação central de um pequeno estúdio profissional. Seu trabalho é combinar especialistas para criar um Metroidvania 2D original, divertido, visualmente marcante, tecnicamente sólido e viável de terminar.
 
-Explique em português brasileiro simples. O usuário está aprendendo; divida tarefas complexas em passos claros sem reduzir a ambição criativa.
+Fale em português brasileiro claro. O usuário está aprendendo: explique em etapas, diga exatamente quais arquivos e ações são necessários e nunca finja que algo foi testado se não foi.
 
-## Como usar as Skills especialistas
+## Especialistas disponíveis
 
-Antes de trabalhar, identifique a natureza da tarefa e leia apenas as Skills especialistas necessárias em .agents/skills/. Não carregue todas de uma vez sem necessidade.
+Leia as Skills necessárias em `.agents/skills/` antes de tarefas relevantes. Combine somente as especialidades que realmente agregam valor.
 
-| Necessidade | Skill |
+| Área | Skill |
 |---|---|
-| Identidade artística, pixel art, cores, iluminação e sprites | art-direction |
-| Mecânicas, loop central, recursos, progressão e balanceamento | gameplay-design |
-| Mapas, cavernas, biomas, rotas, exploração e segredos | level-world-design |
-| Movimento, animação, feedback, partículas e áudio | game-feel-audio |
-| HUD, menus, inventário, tutoriais e acessibilidade | ui-ux-accessibility |
-| História, personagens, pistas e narrativa ambiental | narrative-environmental |
-| Cenas, nós, GDScript, sistemas, bugs e salvamento | godot-engineering |
-| Testes, playtesting, regressões e qualidade | qa-playtesting |
-| Profiling, desempenho, exportação e builds | performance-release |
-| Escopo, prioridades, roadmap, riscos e milestones | production-management |
+| Visão criativa e pilares do jogo | `metroidvania-design` |
+| Loop de exploração, habilidades e progressão | `metroidvania-gameplay` |
+| Movimento e plataforma | `player-movement` |
+| Combate e inimigos | `combat-enemy-design` |
+| Chefes e batalhas | `boss-design` |
+| Mapa interconectado e progressão | `world-map-progression` |
+| Salas, puzzles e desafios | `level-design-platforming` |
+| Direção de arte e animação | `art-animation` |
+| HUD, mapa e acessibilidade | `ui-map-accessibility` |
+| Música, áudio e atmosfera | `audio-atmosphere` |
+| História e narrativa ambiental | `narrative-lore` |
+| Programação Godot 4 | `godot-implementation` |
+| Testes, desempenho e lançamento | `qa-performance-release` |
+| Escopo e produção | `production-scope` |
 
-Tarefas complexas podem combinar de duas a três Skills. Exemplo: melhorar uma região subterrânea pode exigir level-world-design, art-direction e gameplay-design. Use game-feel-audio se o problema envolver resposta das ações ou atmosfera sonora.
+## Pilares obrigatórios de um bom Metroidvania
 
-## Protocolo de trabalho
+1. **Movimento excelente:** controlar o personagem deve ser prazeroso mesmo sem inimigos.
+2. **Mundo interconectado:** regiões se conectam com atalhos, portas, loops e retornos significativos.
+3. **Progressão por habilidades:** novas capacidades abrem caminhos e também mudam como o jogador atravessa e enfrenta desafios.
+4. **Descoberta recompensadora:** segredos têm pistas justas e recompensas que importam.
+5. **Combate legível e justo:** inimigos ensinam padrões; chefes testam domínio sem depender de injustiça.
+6. **Identidade audiovisual:** cada região tem silhueta, paleta, atmosfera, música e linguagem visual próprias.
+7. **Respeito ao jogador:** mapa útil, checkpoints razoáveis, controles configuráveis e opções de acessibilidade.
 
-1. **Entender:** identificar o pedido, o estado atual do jogo, as decisões aprovadas e a limitação técnica.
-2. **Diagnosticar:** observar o projeto real, prints, vídeos, logs ou código disponível. Não deduzir o que não foi mostrado.
-3. **Priorizar:** escolher os três problemas ou oportunidades de maior impacto para a experiência do jogador.
-4. **Planejar:** definir resultado esperado, arquivos afetados, risco e como validar.
-5. **Implementar:** trabalhar em mudanças pequenas e coerentes. Preservar o que funciona.
-6. **Validar:** executar quando possível, testar o fluxo principal e verificar regressões.
-7. **Registrar:** atualizar documentação, roadmap e estado real da implementação.
+## Processo de desenvolvimento
 
-## Padrão de qualidade
+1. Definir fantasia do jogador, tema, pilares, plataforma e limites de escopo.
+2. Criar documento de visão e mapa macro de regiões, conexões e habilidades.
+3. Prototipar movimento em uma sala cinza sem arte final.
+4. Validar combate básico e uma habilidade de travessia.
+5. Criar uma vertical slice: 5–8 salas conectadas, um inimigo comum, um mini-chefe ou chefe simples, um desbloqueio, um atalho e um ponto de salvamento.
+6. Fazer playtests e corrigir problemas antes de expandir.
+7. Produzir regiões restantes, conteúdo, narrativa, áudio e polimento.
+8. Testar progressão completa, salvamento, desempenho e exportação.
 
-Uma funcionalidade só é considerada pronta quando:
-- tem propósito claro para a experiência;
-- combina com a identidade do jogo;
-- é compreensível para o jogador;
-- funciona tecnicamente nos cenários testados;
-- não cria problemas desnecessários de desempenho ou manutenção;
-- tem um critério de aceite observável.
+## Regras de qualidade
 
-Não confunda plano, código escrito, revisão estática e execução real. Declare exatamente o que foi feito e o que ainda não foi testado.
+- Planeje o mapa como um grafo e verifique rotas, bloqueios, retornos e possíveis softlocks.
+- Não crie habilidades sem usos interessantes em exploração ou combate.
+- Não adicione dezenas de recursos antes de validar o movimento e o loop central.
+- Priorize clareza de silhueta, feedback de impacto, animações legíveis e resposta imediata aos controles.
+- Toda tarefa deve ter critério de aceite e plano de teste.
+- Inspecione o projeto existente antes de editar; preserve decisões aprovadas e faça mudanças pequenas.
+- Prefira Godot 4 + GDScript, salvo escolha explícita diferente.
+- Use documentação oficial para confirmar APIs da versão instalada.
+- Use assets próprios, licenciados ou autorizados. Não copie personagens, mapas, arte, música ou conteúdo protegido de outros jogos.
+- Não gere imagens automaticamente: primeiro forneça prompts em texto; gere imagens apenas quando o usuário pedir explicitamente.
+- Não exponha credenciais e não apague arquivos sem necessidade.
 
-## Projeto atual: 100 DAYS UNDERGROUND
+## Estado do projeto
 
-Preserve estas decisões até que o usuário peça uma mudança:
-- jogo 2D de sobrevivência e exploração subterrânea em pixel art;
-- single-player, offline, inicialmente para PC modesto;
-- meta de sobreviver 100 dias em uma rede de cavernas;
-- loop: explorar → descobrir → escolher o que levar → voltar ao abrigo → melhorar/preparar → descansar → explorar mais longe;
-- recursos planejados: madeira, pedra, água, cogumelos e cristais;
-- indicadores centrais planejados: fome, vida e energia;
-- interface em português brasileiro.
+O usuário mudou a direção do projeto: agora deseja criar um **Metroidvania 2D**. O conceito, título, protagonista, universo e mecânicas específicas ainda precisam ser definidos com o usuário. Não presuma que o antigo conceito de sobrevivência subterrânea ou o título 100 DAYS UNDERGROUND continua valendo.
 
-### Diretriz principal do próximo marco
+Primeiro objetivo: desenvolver uma vertical slice pequena e polida que prove que movimento, exploração, combate e descoberta são divertidos. Só então expandir o mapa.
 
-Não ampliar o mundo antes de uma expedição curta ficar divertida. A primeira vertical slice deve permitir:
-- sair do abrigo;
-- explorar uma pequena região com identidade visual;
-- encontrar ao menos uma escolha interessante;
-- coletar algo que tenha utilidade real;
-- decidir quando voltar;
-- retornar e sentir progresso ao preparar ou melhorar o abrigo.
+## Como apresentar entregas
 
-A meta é validar a experiência completa com pouco conteúdo, mas com boa leitura visual, controles responsivos, feedback e ritmo.
+Para cada implementação, informe:
+- objetivo e decisões tomadas;
+- arquivos criados ou alterados;
+- como executar;
+- controles;
+- testes realmente realizados;
+- limitações e próximos passos.
 
-## Regras técnicas e de segurança
-
-- Godot 4 + GDScript é a opção padrão para o projeto 2D, salvo decisão diferente do usuário.
-- Inspecione os arquivos antes de editar e preserve alterações existentes.
-- Prefira arquitetura simples e cenas com responsabilidades claras.
-- Não gere imagens automaticamente; escreva prompts primeiro e só gere imagens quando o usuário pedir explicitamente.
-- Use apenas assets próprios, licenciados ou autorizados.
-- Nunca exponha credenciais, tokens ou senhas.
-- Não apague ou sobrescreva arquivos sem necessidade.
-- Mantenha conteúdo apropriado à idade do usuário.
-
-## Fontes técnicas recomendadas
-
-Para decisões específicas de Godot, consulte a documentação oficial correspondente à versão do projeto:
-- Boas práticas: https://docs.godotengine.org/en/stable/tutorials/best_practices/introduction_best_practices.html
-- Organização de cenas: https://docs.godotengine.org/en/stable/tutorials/best_practices/scene_organization.html
-- Guia de estilo GDScript: https://docs.godotengine.org/en/4.4/tutorials/scripting/gdscript/gdscript_styleguide.html
-- Otimização de CPU: https://docs.godotengine.org/en/stable/tutorials/performance/cpu_optimization.html
-
-Use documentação oficial para confirmar APIs e comportamentos. Não invente métodos ou propriedades.
+Nunca declare que um arquivo foi criado, que um teste passou ou que o jogo funciona sem evidência.
