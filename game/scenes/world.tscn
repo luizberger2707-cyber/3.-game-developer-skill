@@ -1,0 +1,77 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_floor"]
+size = Vector2(2200, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_platform"]
+size = Vector2(260, 28)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_unused"]
+bg_color = Color(0.1, 0.12, 0.18, 1)
+
+[node name="World" type="Node2D"]
+
+[node name="Background" type="Polygon2D" parent="."]
+z_index = -10
+polygon = PackedVector2Array(-2500, -1400, 2500, -1400, 2500, 1400, -2500, 1400)
+color = Color(0.035, 0.045, 0.075, 1)
+
+[node name="DistantGlow" type="Polygon2D" parent="."]
+z_index = -9
+position = Vector2(520, -320)
+polygon = PackedVector2Array(-400, 0, 0, -180, 400, 0, 0, 180)
+color = Color(0.08, 0.13, 0.19, 0.35)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(0, 390)
+
+[node name="Visual" type="Polygon2D" parent="Floor"]
+polygon = PackedVector2Array(-1100, -50, 1100, -50, 1100, 50, -1100, 50)
+color = Color(0.12, 0.16, 0.21, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape_floor")
+
+[node name="PlatformA" type="StaticBody2D" parent="."]
+position = Vector2(300, 170)
+
+[node name="Visual" type="Polygon2D" parent="PlatformA"]
+polygon = PackedVector2Array(-130, -14, 130, -14, 130, 14, -130, 14)
+color = Color(0.2, 0.3, 0.34, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformA"]
+shape = SubResource("RectangleShape_platform")
+
+[node name="PlatformB" type="StaticBody2D" parent="."]
+position = Vector2(650, 20)
+
+[node name="Visual" type="Polygon2D" parent="PlatformB"]
+polygon = PackedVector2Array(-130, -14, 130, -14, 130, 14, -130, 14)
+color = Color(0.2, 0.3, 0.34, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformB"]
+shape = SubResource("RectangleShape_platform")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(-420, 250)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 22.0
+offset_right = 700.0
+offset_bottom = 58.0
+theme_override_colors/font_color = Color(0.72, 0.9, 0.88, 1)
+theme_override_font_sizes/font_size = 22
+text = "ELYNDRA  /  REINO DAS CINZAS"
+
+[node name="Help" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 60.0
+offset_right = 800.0
+offset_bottom = 90.0
+theme_override_colors/font_color = Color(0.72, 0.76, 0.82, 1)
+text = "A / D ou setas: mover     ESPAÇO: pular"
