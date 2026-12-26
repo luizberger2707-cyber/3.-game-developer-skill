@@ -20,6 +20,7 @@ var message_timer: float = 0.0
 var boss_defeated: bool = false
 
 func _ready() -> void:
+	MusicDirector.play_region(region_id)
 	if RegionProgression.has_pending_spawn:
 		player.global_position = RegionProgression.consume_pending_spawn()
 	player.health_changed.connect(_on_health_changed)
@@ -65,6 +66,12 @@ func _on_boss_defeated(defeated_id: String, reward: String) -> void:
 		boss_label.text = "GUARDIÃO DERROTADO"
 		quest_label.text = "SELO REGIONAL OBTIDO"
 		_show_message("O guardião foi derrotado. " + reward, 7.0)
+		if region_id == "ancient_throne":
+			call_deferred("_show_final_credits")
+
+func _show_final_credits() -> void:
+	await get_tree().create_timer(5.0).timeout
+	get_tree().change_scene_to_file("res://scenes/credits.tscn")
 
 func _interact_with_story_npc() -> bool:
 	for npc in get_tree().get_nodes_in_group("story_npcs"):
