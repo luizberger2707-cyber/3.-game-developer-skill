@@ -40,7 +40,7 @@ All 22 abilities remain in the design. The first 14 form the primary progression
 | Ability | Acquisition room / source | Safe first test | First mandatory gate |
 |---|---|---|---|
 | Impulso | Pátio dos Sinos, Reino das Cinzas | Pátio dos Sinos practice nook | Ponte dos Sinos exit |
-| Gancho de Esporos | Lago das Lanternas, Floresta | Raízes Suspensas | Upper route through Bosque dos Espinhos |
+| Gancho de Esporos | Clareira dos Saltos, Floresta | Raízes Suspensas | Main-route root gap into Lago das Lanternas |
 | Pulso de Maré | Doca Afogada, Abismo | Elevador Afogado | Túnel de Pressão |
 | Véu de Areia | Poço de Vidro, Deserto | Poço de Vidro practice membrane | Cânion das Vértebras |
 | Asa de Retorno | Arquivo dos Ventos, Cidade | Distrito Suspenso | Ponte do Zênite |
