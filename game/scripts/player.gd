@@ -42,6 +42,8 @@ var dash_timer: float = 0.0
 var dash_cooldown_timer: float = 0.0
 var hit_targets: Array[Node] = []
 var checkpoint_position: Vector2 = Vector2(-420, 250)
+var defeat_timer: float = 0.0
+@export var defeat_respawn_delay: float = 1.0
 
 @onready var attack_area: Area2D = $AttackArea
 @onready var body_visual: Polygon2D = $Body
@@ -56,6 +58,17 @@ func _ready() -> void:
 	charges_changed.emit(heal_charges, max_heal_charges)
 
 func _physics_process(delta: float) -> void:
+	if health <= 0:
+		defeat_timer -= delta
+		if defeat_timer <= 0.0:
+			health = max_health
+			heal_charges = max_heal_charges
+			global_position = checkpoint_position
+			velocity = Vector2.ZERO
+			invulnerability_timer = 1.0
+			health_changed.emit(health, max_health)
+			charges_changed.emit(heal_charges, max_heal_charges)
+		return
 	_update_timers(delta)
 	if dash_timer > 0.0:
 		velocity.y = 0.0
@@ -174,9 +187,7 @@ func take_damage(amount: int, source_position: Vector2) -> void:
 	var tween := create_tween()
 	tween.tween_property(body_visual, "modulate", Color.WHITE, 0.2)
 	if health <= 0:
-		health = max_health
-		heal_charges = max_heal_charges
-		global_position = checkpoint_position
+		defeat_timer = defeat_respawn_delay
+		attack_area.set_deferred("monitoring", false)
+		slash_visual.visible = false
 		velocity = Vector2.ZERO
-		health_changed.emit(health, max_health)
-		charges_changed.emit(heal_charges, max_heal_charges)
