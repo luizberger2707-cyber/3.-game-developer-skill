@@ -43,6 +43,8 @@ func _process(delta: float) -> void:
 			pass
 		elif has_memory and not memory_delivered and shrine.overlaps_body(player):
 			memory_delivered = true
+			StoryQuestRegistry.add_progress("orun", 1)
+			StoryQuestRegistry.complete("orun")
 			quest_label.text = "MISSÃO: memória entregue ao Santuário"
 			_show_message("A memória despertou o Santuário. Uma carga de cura foi restaurada.", 5.0)
 			_save_progress()
