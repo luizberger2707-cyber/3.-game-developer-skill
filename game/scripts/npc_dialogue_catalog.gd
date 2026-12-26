@@ -41,7 +41,7 @@ static func ids_for_region(region_id: String) -> Array[String]:
 	for key in NPCS:
 		var region := "ashen"
 		match str(key):
-			"maera": region = "memory_chamber"
+			"maera": region = "fractured_dimension"
 			"talo", "vaska": region = "eternal_volcano"
 			"iven", "aru", "vell": region = "emerald_forest"
 			"mira", "dagan": region = "sunken_abyss"
