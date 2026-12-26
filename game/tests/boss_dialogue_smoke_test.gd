@@ -5,6 +5,10 @@ func _initialize() -> void:
 	call_deferred("_run_tests")
 func _run_tests() -> void:
 	assert(BossRosterData.ROWS.size() == 40, "Expected 40 boss definitions")
+	assert(FracturedBoss.warning_offset_for_facing(-1).x < 0.0, "Left-facing warning must be placed left")
+	assert(FracturedBoss.warning_offset_for_facing(1).x > 0.0, "Right-facing warning must be placed right")
+	assert(FracturedBoss.warning_scale_for_facing(-1, 1).x < 0.0, "Left-facing warning must mirror")
+	assert(FracturedBoss.warning_scale_for_facing(1, 2).x > 1.0, "Later phases should widen right-facing warning")
 	# The same target may only be registered once during one attack.
 	var hit_guard := FracturedBoss.new()
 	assert(hit_guard._register_target_hit(12345), "First hit should be accepted")
