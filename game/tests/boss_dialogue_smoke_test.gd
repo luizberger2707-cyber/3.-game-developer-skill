@@ -10,6 +10,7 @@ func _run_tests() -> void:
 		assert(not definition.is_empty())
 		assert(int(definition.hp) >= 10)
 		assert(int(definition.phases) >= 2)
+		assert(definition.moves.size() == 3, "Boss needs three named moves: " + boss_id)
 		var boss_path := "res://scenes/bosses/%s.tscn" % boss_id
 		assert(ResourceLoader.exists(boss_path), "Missing boss scene: " + boss_path)
 		var boss_scene := load(boss_path) as PackedScene
