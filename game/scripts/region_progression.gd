@@ -1,0 +1,112 @@
+extends Node
+## Persistent world progression. This service validates region links against the canonical manifest.
+signal region_changed(region_id: String)
+signal ability_unlocked(ability_id: String)
+
+const MANIFEST_PATH := "res://data/region_manifest.json"
+const SAVE_PATH := "user://region_progress.cfg"
+const START_REGION := "ashen"
+const START_ABILITIES := ["Impulso"]
+
+var manifest: Dictionary = {}
+var current_region: String = START_REGION
+var visited_regions: Array[String] = [START_REGION]
+var unlocked_abilities: Array[String] = []
+
+func _ready() -> void:
+	_load_manifest()
+	unlocked_abilities = START_ABILITIES.duplicate()
+	load_progress()
+
+func _load_manifest() -> void:
+	if not FileAccess.file_exists(MANIFEST_PATH):
+		push_error("Region manifest not found: " + MANIFEST_PATH)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST_PATH))
+	if parsed is Dictionary:
+		manifest = parsed
+	else:
+		push_error("Region manifest is not a valid JSON object.")
+
+func region_exists(region_id: String) -> bool:
+	for region: Dictionary in manifest.get("regions", []):
+		if str(region.get("id", "")) == region_id:
+			return true
+	return false
+
+func region_data(region_id: String) -> Dictionary:
+	for region: Dictionary in manifest.get("regions", []):
+		if str(region.get("id", "")) == region_id:
+			return region
+	return {}
+
+func can_travel(from_region: String, to_region: String) -> bool:
+	if not region_exists(from_region) or not region_exists(to_region):
+		return false
+	for link: Dictionary in manifest.get("links", []):
+		if str(link.get("from", "")) != from_region or str(link.get("to", "")) != to_region:
+			continue
+		var gate := str(link.get("gate", ""))
+		if gate.is_empty():
+			return true
+		var requirements := gate.split("/")
+		for requirement in requirements:
+			var ability := str(requirement).strip_edges()
+			if not unlocked_abilities.has(ability):
+				return false
+		return true
+	return false
+
+func unlock_ability(ability_id: String) -> bool:
+	var normalized := ability_id.strip_edges()
+	if normalized.is_empty() or unlocked_abilities.has(normalized):
+		return false
+	unlocked_abilities.append(normalized)
+	ability_unlocked.emit(normalized)
+	save_progress()
+	return true
+
+func travel_to(region_id: String) -> bool:
+	if not can_travel(current_region, region_id):
+		return false
+	current_region = region_id
+	if not visited_regions.has(region_id):
+		visited_regions.append(region_id)
+	region_changed.emit(region_id)
+	save_progress()
+	return true
+
+func has_visited(region_id: String) -> bool:
+	return visited_regions.has(region_id)
+
+func save_progress() -> void:
+	var config := ConfigFile.new()
+	config.set_value("world", "current_region", current_region)
+	config.set_value("world", "visited_regions", visited_regions)
+	config.set_value("world", "unlocked_abilities", unlocked_abilities)
+	var error := config.save(SAVE_PATH)
+	if error != OK:
+		push_warning("Could not save world progression: %s" % error)
+
+func load_progress() -> void:
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK:
+		return
+	var saved_region := str(config.get_value("world", "current_region", START_REGION))
+	if region_exists(saved_region):
+		current_region = saved_region
+	var saved_visited: Variant = config.get_value("world", "visited_regions", [START_REGION])
+	if saved_visited is Array:
+		visited_regions.clear()
+		for region_id in saved_visited:
+			if region_exists(str(region_id)) and not visited_regions.has(str(region_id)):
+				visited_regions.append(str(region_id))
+	if not visited_regions.has(START_REGION):
+		visited_regions.push_front(START_REGION)
+	var saved_abilities: Variant = config.get_value("world", "unlocked_abilities", START_ABILITIES)
+	if saved_abilities is Array:
+		unlocked_abilities = START_ABILITIES.duplicate()
+		for ability_id in saved_abilities:
+			var normalized := str(ability_id).strip_edges()
+			if not normalized.is_empty() and not unlocked_abilities.has(normalized):
+				unlocked_abilities.append(normalized)
