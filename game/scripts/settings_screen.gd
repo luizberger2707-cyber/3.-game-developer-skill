@@ -13,6 +13,7 @@ func _ready() -> void:
  _slider("music",SettingsManager.music_volume,func(v): SettingsManager.music_volume=v; SettingsManager.save_settings())
  _slider("effects",SettingsManager.effects_volume,func(v): SettingsManager.effects_volume=v; SettingsManager.save_settings())
  _heading("visual")
+ _heading("background")
  var themes:=OptionButton.new()
  for key in ["classic","emerald","abyss","ember","void"]: themes.add_item(LocaleManager.tr_key(key))
  themes.item_selected.connect(func(i): SettingsManager.menu_background=["classic","emerald","abyss","ember","void"][i]; SettingsManager.save_settings())
