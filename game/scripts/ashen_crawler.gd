@@ -24,7 +24,7 @@ func _ready() -> void:
 	$ContactArea.body_entered.connect(_on_contact_body_entered)
 
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
+	if knockback_timer > 0.0 or not is_on_floor():
 		velocity.y = minf(velocity.y + gravity * delta, 900.0)
 	else:
 		velocity.y = 0.0
