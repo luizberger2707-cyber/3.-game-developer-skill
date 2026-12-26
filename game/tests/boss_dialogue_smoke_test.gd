@@ -18,6 +18,11 @@ func _run_tests() -> void:
 		assert(int(definition.hp) >= 10)
 		assert(int(definition.phases) >= 2)
 		assert(definition.moves.size() == 3, "Boss needs three named moves: " + boss_id)
+		for move_name in definition.moves:
+			var family := FracturedBoss.move_family(str(move_name))
+			assert(family in ["rush", "ranged", "sweep", "slam", "area", "trick", "precision"], "Unknown move family: " + str(move_name))
+			assert(FracturedBoss.telegraph_duration_for_move(str(move_name), 1) > 0.0, "Invalid telegraph timing: " + str(move_name))
+			assert(FracturedBoss.attack_duration_for_move(str(move_name), 1) > 0.0, "Invalid attack timing: " + str(move_name))
 		var boss_path := "res://scenes/bosses/%s.tscn" % boss_id
 		assert(ResourceLoader.exists(boss_path), "Missing boss scene: " + boss_path)
 		var boss_scene := load(boss_path) as PackedScene
