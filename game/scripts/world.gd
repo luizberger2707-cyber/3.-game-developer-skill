@@ -87,6 +87,8 @@ func _save_progress() -> void:
 	config.set_value("progress", "has_memory", has_memory)
 	config.set_value("progress", "boss_defeated", boss_defeated)
 	config.set_value("progress", "memory_delivered", memory_delivered)
+	config.set_value("progress", "health", player.health)
+	config.set_value("progress", "heal_charges", player.heal_charges)
 	config.set_value("progress", "checkpoint_x", player.checkpoint_position.x)
 	config.set_value("progress", "checkpoint_y", player.checkpoint_position.y)
 	config.set_value("progress", "player_x", player.global_position.x)
@@ -102,6 +104,10 @@ func _load_progress() -> void:
 	has_memory = config.get_value("progress", "has_memory", false)
 	boss_defeated = config.get_value("progress", "boss_defeated", false)
 	memory_delivered = config.get_value("progress", "memory_delivered", false)
+	player.health = int(config.get_value("progress", "health", player.max_health))
+	player.heal_charges = int(config.get_value("progress", "heal_charges", player.heal_charges))
+	player.health_changed.emit(player.health, player.max_health)
+	player.charges_changed.emit(player.heal_charges, player.max_heal_charges)
 	var checkpoint := Vector2(
 		config.get_value("progress", "checkpoint_x", -420.0),
 		config.get_value("progress", "checkpoint_y", 250.0)
