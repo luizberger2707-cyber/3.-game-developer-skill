@@ -99,7 +99,7 @@ Each region is designed around a traversal identity, environmental storytelling,
 ### 09 — Reino dos Cogumelos
 **Role:** Playful visual contrast with complex bounce routes and fungal ecology.
 **Look/sound:** Oversized caps, glowing spores, soft pastel bioluminescence; plucked strings and playful wood percussion.
-**Landmarks:** Mercado Micelial, Torre dos Chapéus, Jardim do Rei Pálido (original title within this project; not a reference to another game).
+**Landmarks:** Mercado Micelial, Torre dos Chapéus, Jardim do Chapéu Antigo (original title within this project; not a reference to another game).
 **Traversal:** Bounce mushrooms, spore clouds, elastic fungal bridges.
 **Conflict:** A hive-mind is absorbing individual memories to stop conflict.
 **Major unlock:** Passo Micelial, chaining bounces and preserving aerial control.
@@ -190,3 +190,9 @@ This is a suggested first-discovery route, not a strict linear lock. The followi
 
 ## 4. Regional identity checklist
 Every region must ship with: one safe hub or recognizable rest point; a distinct traversal gimmick; at least 3 enemy families; one major boss; one optional encounter or secret; 2–4 memorable landmarks; one shortcut loop; one lore revelation; and a clear visual/audio palette.
+
+## 5. Final review — canonical world route
+The intended first-discovery route is:
+Reino das Cinzas → Floresta Esmeralda → Abismo Submerso → Deserto dos Ossos → Cidade Celestial → Montanhas Congeladas → Vulcão Eterno → Pântano dos Condenados → Reino dos Cogumelos → Catedral Esquecida → Jardim das Almas → Império Mecânico → Oceano Perdido → Dimensão Fragmentada → Trono dos Antigos.
+
+This route is the recommended critical path, not a linear lock. Additional optional/late cross-links are Floresta–Pântano, Floresta–Jardim, Abismo–Oceano, Deserto–Montanhas, Cidade–Dimensão, Vulcão–Império, Cogumelos–Oceano, Catedral–Cinzas and Jardim–Dimensão. The room graph and ability-gate table in FINAL_DESIGN_AND_PROTOTYPE_REVIEW.md are authoritative for future implementation.
