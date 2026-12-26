@@ -48,3 +48,7 @@ jobs:
       - name: Run boss and dialogue smoke tests
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_dialogue_smoke_test.gd
+
+      - name: Run world progression tests
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/world_progression_test.gd
