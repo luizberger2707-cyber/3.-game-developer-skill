@@ -36,6 +36,51 @@ func _ready() -> void:
 	attack_area.monitoring = false
 	attack_shape.shape = attack_shape.shape.duplicate()
 	health_changed.emit(health, health)
+static func move_family(move_name: String) -> String:
+	var move := move_name.to_lower()
+	if _contains_any(move, ["charge", "dive", "dash", "burrow", "roll", "hop"]):
+		return "rush"
+	if _contains_any(move, ["projectile", "orb", "fan", "shard", "beam", "bolt", "grid"]):
+		return "ranged"
+	if _contains_any(move, ["sweep", "arc", "strike", "melee", "cutlass", "staff"]):
+		return "sweep"
+	if _contains_any(move, ["slam", "stomp", "piston", "hammer", "toss"]):
+		return "slam"
+	if _contains_any(move, ["pulse", "ring", "wave", "lane", "column", "eruption", "vent", "root", "tendril", "spore", "gust", "shockwave"]):
+		return "area"
+	if _contains_any(move, ["mirror", "echo", "feint", "repeat", "swap", "shift", "current", "polarity", "silence", "sequence", "trial", "choice", "corridor", "window", "cleansing", "armor", "core", "drift", "tilt", "orientation", "projection", "memory", "skill_copy", "regional", "safe"]):
+		return "trick"
+	return "precision"
+
+static func _contains_any(value: String, terms: Array) -> bool:
+	for term in terms:
+		if value.contains(str(term)):
+			return true
+	return false
+
+static func telegraph_duration_for_move(move_name: String, phase_number: int) -> float:
+	var base := 0.72
+	match move_family(move_name):
+		"rush": base = 0.62
+		"ranged": base = 0.92
+		"area": base = 0.84
+		"trick": base = 1.0
+		"sweep", "slam": base = 0.76
+		_: base = 0.72
+	return maxf(0.42, base - 0.08 * float(maxi(0, phase_number - 1)))
+
+static func attack_duration_for_move(move_name: String, phase_number: int) -> float:
+	var base := 0.5
+	match move_family(move_name):
+		"rush": base = 0.38
+		"ranged": base = 0.58
+		"area": base = 0.56
+		"trick": base = 0.46
+		"sweep": base = 0.52
+		"slam": base = 0.48
+		_: base = 0.5
+	return base + 0.04 * float(maxi(0, phase_number - 1))
+
 func _physics_process(delta: float) -> void:
 	if defeated_once or definition.is_empty(): return
 	if not is_on_floor(): velocity.y = minf(velocity.y + gravity * delta, 900.0)
@@ -58,9 +103,10 @@ func _physics_process(delta: float) -> void:
 			if timer <= 0.0: _activate_attack()
 		"attack":
 			var speed := float(definition.speed) * (1.0 + 0.12 * float(phase - 1))
-			if current_move.contains("charge") or current_move.contains("dive") or current_move.contains("dash") or current_move.contains("burrow") or current_move.contains("roll"):
+			var family := move_family(current_move)
+			if family == "rush":
 				velocity.x = facing * speed * 1.65
-			elif current_move.contains("sweep") or current_move.contains("slam") or current_move.contains("stomp") or current_move.contains("strike") or current_move.contains("arc"):
+			elif family == "sweep" or family == "slam":
 				velocity.x = facing * speed * 0.35
 			else:
 				velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
@@ -84,11 +130,7 @@ func _begin_telegraph() -> void:
 	var moves: Array = definition.get("moves", [])
 	var pattern := str(definition.pattern)
 	current_move = str(moves[attack_index % moves.size()]) if not moves.is_empty() else pattern
-	timer = 0.72 if phase == 1 else 0.58
-	if current_move.contains("pulse") or current_move.contains("ring") or current_move.contains("lane") or current_move.contains("column"):
-		timer = 0.9
-	if current_move.contains("delayed") or current_move.contains("feint"):
-		timer = 1.0
+	timer = telegraph_duration_for_move(current_move, phase)
 	warning.visible = true
 	warning.scale = Vector2(1.0 + float(phase - 1) * 0.2, 1.0)
 	visual.modulate = Color(1.0, 0.55, 0.25, 1.0)
@@ -97,7 +139,7 @@ func _activate_attack() -> void:
 	state = "attack"
 	warning.visible = false
 	visual.modulate = Color(1.0, 0.82, 0.52, 1.0)
-	timer = 0.38 if current_move.contains("charge") or current_move.contains("dive") or current_move.contains("dash") else 0.52
+	timer = attack_duration_for_move(current_move, phase)
 	var attack_size := Vector2(190, 90)
 	var offset := 35.0
 	match current_move:
