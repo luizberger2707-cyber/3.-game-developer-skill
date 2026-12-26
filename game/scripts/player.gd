@@ -52,6 +52,7 @@ var defeat_timer: float = 0.0
 func _ready() -> void:
 	add_to_group("player")
 	health = max_health
+	RegionProgression.apply_player_state(self)
 	attack_area.monitoring = false
 	slash_visual.visible = false
 	health_changed.emit(health, max_health)
