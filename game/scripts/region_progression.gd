@@ -12,6 +12,11 @@ var manifest: Dictionary = {}
 var current_region: String = START_REGION
 var visited_regions: Array[String] = [START_REGION]
 var unlocked_abilities: Array[String] = []
+var carried_health: int = 6
+var carried_heal_charges: int = 1
+var has_player_snapshot: bool = false
+var pending_spawn_position: Vector2 = Vector2.ZERO
+var has_pending_spawn: bool = false
 
 func _ready() -> void:
 	_load_manifest()
@@ -44,18 +49,43 @@ func can_travel(from_region: String, to_region: String) -> bool:
 	if not region_exists(from_region) or not region_exists(to_region):
 		return false
 	for link: Dictionary in manifest.get("links", []):
-		if str(link.get("from", "")) != from_region or str(link.get("to", "")) != to_region:
+		var forward := str(link.get("from", "")) == from_region and str(link.get("to", "")) == to_region
+		var backward := str(link.get("to", "")) == from_region and str(link.get("from", "")) == to_region
+		if not forward and not backward:
 			continue
 		var gate := str(link.get("gate", ""))
 		if gate.is_empty():
 			return true
-		var requirements := gate.split("/")
-		for requirement in requirements:
+		for requirement in gate.split("/"):
 			var ability := str(requirement).strip_edges()
 			if not unlocked_abilities.has(ability):
 				return false
 		return true
 	return false
+
+func capture_player_state(player: VeyrController, spawn_position: Vector2) -> void:
+	if player == null:
+		return
+	carried_health = clampi(player.health, 1, player.max_health)
+	carried_heal_charges = clampi(player.heal_charges, 0, player.max_heal_charges)
+	has_player_snapshot = true
+	pending_spawn_position = spawn_position
+	has_pending_spawn = true
+	save_progress()
+
+func apply_player_state(player: VeyrController) -> void:
+	if player == null or not has_player_snapshot:
+		return
+	player.health = clampi(carried_health, 1, player.max_health)
+	player.heal_charges = clampi(carried_heal_charges, 0, player.max_heal_charges)
+	player.health_changed.emit(player.health, player.max_health)
+	player.charges_changed.emit(player.heal_charges, player.max_heal_charges)
+
+func consume_pending_spawn() -> Vector2:
+	var result := pending_spawn_position
+	has_pending_spawn = false
+	pending_spawn_position = Vector2.ZERO
+	return result
 
 func unlock_ability(ability_id: String) -> bool:
 	var normalized := ability_id.strip_edges()
@@ -84,6 +114,9 @@ func save_progress() -> void:
 	config.set_value("world", "current_region", current_region)
 	config.set_value("world", "visited_regions", visited_regions)
 	config.set_value("world", "unlocked_abilities", unlocked_abilities)
+	config.set_value("player", "health", carried_health)
+	config.set_value("player", "heal_charges", carried_heal_charges)
+	config.set_value("player", "has_snapshot", has_player_snapshot)
 	var error := config.save(SAVE_PATH)
 	if error != OK:
 		push_warning("Could not save world progression: %s" % error)
@@ -103,6 +136,9 @@ func load_progress() -> void:
 				visited_regions.append(str(region_id))
 	if not visited_regions.has(START_REGION):
 		visited_regions.push_front(START_REGION)
+	carried_health = int(config.get_value("player", "health", carried_health))
+	carried_heal_charges = int(config.get_value("player", "heal_charges", carried_heal_charges))
+	has_player_snapshot = bool(config.get_value("player", "has_snapshot", false))
 	var saved_abilities: Variant = config.get_value("world", "unlocked_abilities", START_ABILITIES)
 	if saved_abilities is Array:
 		unlocked_abilities = START_ABILITIES.duplicate()
