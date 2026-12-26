@@ -1,51 +1,42 @@
 # Roadmap — LEGENDS OF THE FRACTURED WORLD
 
-Legenda: [x] implementação criada no repositório; [ ] pendente de implementação ou validação no Godot.
+Legend: [x] implemented in repository; [ ] not implemented or still requires in-engine/playtest validation.
 
-## Fase 0 — Fundação técnica
-- [x] Criar projeto Godot 4 em `game/`.
-- [x] Criar cena do mundo e protagonista Veyr.
-- [x] Implementar movimento, gravidade e salto variável.
-- [x] Adicionar coyote time, jump buffer e câmera suavizada.
-- [ ] Executar no Godot 4.3+ e corrigir erros de importação.
-- [ ] Testar controles, colisões, plataformas e câmera em execução real.
+## Technical foundation
+- [x] Godot 4 project, main scene and input map.
+- [x] Player controller with acceleration, air control, variable jump, coyote time and jump buffer.
+- [x] Camera follow and HUD.
+- [x] GitHub Actions headless import and startup validation.
+- [ ] Run a human playtest in the Godot editor and tune movement/collision feel.
 
-## Fase 1 — Primeiro combate
-- [x] Implementar ataque corpo a corpo com hitbox e cooldown.
-- [x] Implementar vida do jogador, dano, invulnerabilidade e knockback.
-- [x] Criar Ashen Crawler com patrulha, vida e dano de contato.
-- [x] Adicionar HUD de vida e inimigos ao cenário.
-- [ ] Validar alcance e temporização da hitbox no Godot.
-- [ ] Ajustar equilíbrio do dano, recarga, knockback e patrulha após playtest.
-- [ ] Adicionar efeitos e animações de ataque e impacto.
+## Kingdom of Ash — first playable chapter
+- [x] Veyr melee combat, hit window, cooldown, health, knockback and invulnerability.
+- [x] Dash ability and healing charges.
+- [x] Ashen Crawler ground enemy.
+- [x] Cinder Wisp flying enemy.
+- [x] Elder NPC dialogue.
+- [x] Memory Shard collectible and quest progression.
+- [x] Shrine checkpoint and health restoration.
+- [x] Ashen Warden boss with telegraphed wind-up and charge attack.
+- [x] Local save of quest flags, boss state, checkpoint and player position.
+- [ ] Tune boss attack timings, hitboxes, enemy damage and ability cooldowns through playtesting.
+- [ ] Replace placeholder geometry with final art, animation and VFX.
 
-## Fase 2 — Vertical slice
-- [ ] Criar cura e checkpoints.
-- [ ] Criar segundo tipo de inimigo com comportamento diferente.
-- [ ] Criar arena e primeiro chefe com padrões telegráficos.
-- [ ] Criar uma habilidade de exploração e uma rota bloqueada por ela.
-- [ ] Criar NPC, diálogo e missão simples.
-- [ ] Implementar salvamento e carregamento.
+## Metroidvania expansion
+- [ ] Build the remaining 14 major regions and their connected room graphs.
+- [ ] Implement a persistent world map and room discovery.
+- [ ] Add the full ability-gated progression network and prevent softlocks.
+- [ ] Add the planned weapon set and expanded combat moves.
+- [ ] Create the remaining boss roster and distinct enemy families.
+- [ ] Build NPC arcs, side quests, secret areas, collectibles and endings.
+- [ ] Add additional save slots, settings and accessibility options.
+- [ ] Create original music, sound design, animation and final visual effects.
 
-## Fase 3 — Estrutura metroidvania
-- [ ] Salas conectadas, transições e portas.
-- [ ] Mapa de mundo e registro de salas descobertas.
-- [ ] Estados persistentes de alavancas, portas, itens e chefes.
-- [ ] Habilidades desbloqueáveis e gates de progressão.
-- [ ] Testes de rotas e prevenção de softlocks.
+## Quality and release
+- [ ] Manual playtesting across keyboard/controller and different resolutions.
+- [ ] Balance, performance, save corruption and progression regression tests.
+- [ ] Add controller remapping, accessibility settings and localization.
+- [ ] Export and test Windows builds.
 
-## Fase 4 — Conteúdo
-- [ ] Construir regiões com identidade e ritmo distintos.
-- [ ] Expandir catálogo de inimigos, chefes, NPCs e missões.
-- [ ] Implementar segredos, itens e finais.
-- [ ] Criar arte, animação, música e efeitos originais.
-
-## Fase 5 — Qualidade e lançamento
-- [ ] Acessibilidade e remapeamento de controles.
-- [ ] Balanceamento e playtests.
-- [ ] Testes de desempenho em PC modesto.
-- [ ] Testes de salvamento, progressão e softlocks.
-- [ ] Exportação para Windows e documentação final.
-
-## Regra de conclusão
-Código enviado ao GitHub não equivale a execução validada. Só marcar comportamento como testado após executá-lo no Godot e verificar os critérios de aceite.
+## Completion standard
+A file committed to GitHub is not automatically verified. Automated validation confirms project import and scene startup only. Gameplay claims require in-engine playtesting.
