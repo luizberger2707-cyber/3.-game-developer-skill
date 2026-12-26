@@ -3,10 +3,13 @@ config_version=5
 
 [application]
 config/name="Legends of the Fractured World"
-run/main_scene="res://scenes/world.tscn"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [autoload]
+LocaleManager="*res://scripts/locale_manager.gd"
+SettingsManager="*res://scripts/settings_manager.gd"
+MusicDirector="*res://scripts/music_director.gd"
 RegionProgression="*res://scripts/region_progression.gd"
 
 [display]
@@ -51,4 +54,9 @@ dash={
 heal={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":81)]
+}
+
+pause={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194305)]
 }
