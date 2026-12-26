@@ -154,3 +154,19 @@ The progression service is a technical foundation only; it does not yet create r
 - [ ] Replace current polygon placeholder art with final original art, animation, VFX and audio.
 
 The Emerald Forest is a playable vertical slice, not a finished 10-room region. Its current scene is a connected combat/exploration slice with a return gate, regional NPCs, objective pickups, checkpoint and boss. The other 13 regions still require implementation.
+
+
+## Playable vertical slice 3 — Abismo, Deserto e Cidade Celestial — 2026-12-26
+- [x] Add a reusable adventure-region controller for regional HUD, NPC interaction, shrine checkpoints, boss events and ability rewards.
+- [x] Build a playable Abismo Submerso scene with distinct underwater palette, platforms, Abyssal Skitter enemy variants, Mira and Dagan, quest-objective spawner, shrine and O Sino Afogado.
+- [x] Connect Floresta Esmeralda ↔ Abismo Submerso using the Gancho de Esporos gate.
+- [x] Connect Abismo Submerso ↔ Deserto dos Ossos using Pulso de Maré; O Sino Afogado unlocks that ability.
+- [x] Build a playable Deserto dos Ossos scene with bone-dune palette, platforms, Bone Scuttler enemy variants, Kesh, quest-objective spawner, shrine and Colosso Ossuário.
+- [x] Connect Deserto dos Ossos ↔ Cidade Celestial using Véu de Areia; Colosso Ossuário unlocks that ability.
+- [x] Build a playable Cidade Celestial scene with suspended-city palette, platforms, Sky Sentinel enemy variants, Oruun the Glassmaker and Elyra, quest-objective spawner, shrine and Serafim do Elevador Partido.
+- [x] Connect Cidade Celestial ↔ Montanhas Congeladas using Asa de Retorno; the Seraph boss unlocks that ability.
+- [x] Add automated smoke coverage for the three scenes, their gates, checkpoints, NPC populations, objectives and regional bosses.
+- [ ] Complete the remaining 11 regions, add the full authored room graphs, and conduct in-engine playtests.
+- [ ] Replace placeholder polygon art and shared enemy behavior with final art, animations, bespoke AI, audio and effects.
+
+These three scenes are playable vertical slices, not complete multi-room regional maps. Their regional NPC and quest content is spawned from the existing catalogs; bespoke quest event integration and human playtesting remain pending.
