@@ -4,6 +4,7 @@ extends Control
 @onready var backdrop: ColorRect = $Backdrop
 func _ready() -> void:
  _apply_background()
+ MusicDirector.play_region("ashen")
  title.text=LocaleManager.tr_key("game_title")
  _button("start",func(): get_tree().change_scene_to_file("res://scenes/world.tscn"))
  _button("settings",func(): get_tree().change_scene_to_file("res://scenes/settings.tscn"))
