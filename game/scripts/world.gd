@@ -31,6 +31,7 @@ func _ready() -> void:
 	message_label.text = "Fale com o Ancião usando E."
 	_load_progress()
 	if RegionProgression.has_pending_spawn:
+		RegionProgression.apply_player_state(player)
 		player.global_position = RegionProgression.consume_pending_spawn()
 	if RegionProgression.current_region == "emerald_forest":
 		call_deferred("_resume_forest")
