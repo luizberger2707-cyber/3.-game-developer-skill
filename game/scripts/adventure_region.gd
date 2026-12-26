@@ -1,0 +1,83 @@
+extends Node2D
+class_name AdventureRegion
+
+@export var region_id: String = ""
+@export var region_title: String = ""
+@export var boss_display_name: String = ""
+@export var unlock_ability: String = ""
+@export var shrine_path: NodePath = NodePath("RegionalShrine")
+
+@onready var player: VeyrController = $Player
+@onready var health_label: Label = $HUD/Health
+@onready var charges_label: Label = $HUD/Charges
+@onready var boss_label: Label = $HUD/BossHealth
+@onready var quest_label: Label = $HUD/Quest
+@onready var message_label: Label = $HUD/Message
+@onready var boss_spawner: BossEncounterSpawner = $BossSpawner
+@onready var shrine: CheckpointShrine = get_node(shrine_path)
+
+var message_timer: float = 0.0
+var boss_defeated: bool = false
+
+func _ready() -> void:
+	if RegionProgression.has_pending_spawn:
+		player.global_position = RegionProgression.consume_pending_spawn()
+	player.health_changed.connect(_on_health_changed)
+	player.charges_changed.connect(_on_charges_changed)
+	shrine.activated.connect(_on_checkpoint_activated)
+	boss_spawner.boss_health_changed.connect(_on_boss_health_changed)
+	boss_spawner.boss_defeated.connect(_on_boss_defeated)
+	_on_health_changed(player.health, player.max_health)
+	_on_charges_changed(player.heal_charges, player.max_heal_charges)
+	boss_label.text = boss_display_name
+	quest_label.text = "EXPLORE: encontre habitantes, pistas e o guardião"
+	message_label.text = region_title + " — descubra seus caminhos e segredos."
+	if RegionProgression.has_visited(region_id):
+		message_label.text = "Você retornou a " + region_title + "."
+
+func _process(delta: float) -> void:
+	if message_timer > 0.0:
+		message_timer -= delta
+		if message_timer <= 0.0:
+			message_label.text = "A/D: mover   ESPAÇO: pular   J: atacar   SHIFT: impulso   Q: curar   E: interagir"
+	if Input.is_action_just_pressed("interact"):
+		if _interact_with_story_npc():
+			return
+		_show_message("Explore a região e converse com seus habitantes.", 2.5)
+
+func _on_health_changed(current: int, maximum: int) -> void:
+	health_label.text = "VIDA  " + "◆ ".repeat(current) + "◇ ".repeat(maximum - current)
+
+func _on_charges_changed(current: int, maximum: int) -> void:
+	charges_label.text = "ESSÊNCIA  " + "✦ ".repeat(current) + "· ".repeat(maximum - current)
+
+func _on_boss_health_changed(current: int, maximum: int) -> void:
+	boss_label.text = boss_display_name + "  " + "■ ".repeat(current) + "□ ".repeat(maximum - current)
+
+func _on_boss_defeated(defeated_id: String, reward: String) -> void:
+	boss_defeated = true
+	if not unlock_ability.is_empty():
+		RegionProgression.unlock_ability(unlock_ability)
+		boss_label.text = "GUARDIÃO DERROTADO"
+		quest_label.text = "HABILIDADE DESBLOQUEADA: " + unlock_ability.to_upper()
+		_show_message(boss_display_name + " foi derrotado. Nova habilidade: " + unlock_ability + ".", 7.0)
+	else:
+		boss_label.text = "GUARDIÃO DERROTADO"
+		quest_label.text = "SELO REGIONAL OBTIDO"
+		_show_message("O guardião foi derrotado. " + reward, 7.0)
+
+func _interact_with_story_npc() -> bool:
+	for npc in get_tree().get_nodes_in_group("story_npcs"):
+		if npc is StoryNPC and npc.overlaps_body(player):
+			_show_message(npc.display_name() + ": " + npc.interact(), 6.0)
+			return true
+	return false
+
+func _show_message(message: String, duration: float) -> void:
+	message_label.text = message
+	message_timer = duration
+
+func _on_checkpoint_activated(spawn_position: Vector2) -> void:
+	player.restore_at_checkpoint(spawn_position)
+	RegionProgression.capture_player_state(player, spawn_position)
+	_show_message("Santuário ativado. Seu ponto de retorno foi salvo.", 4.0)
