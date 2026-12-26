@@ -182,3 +182,13 @@ These three scenes are playable vertical slices, not complete multi-room regiona
 - [ ] Replace polygon placeholders with final original art, animation, VFX and audio.
 
 The six expansion scenes are connected vertical slices, not finished full-size regions. Their enemy variants currently share the existing patrol/contact behavior, and the bosses use the shared boss controller; bespoke implementation and playtesting remain outstanding.
+
+
+## Playable vertical slices 6–8 — 2026-12-26
+- [x] Add connected Reino dos Cogumelos, Catedral Esquecida and Jardim das Almas scenes with distinct regional palettes, traversal platforms, enemy instances, regional NPC/objective spawners, checkpoints, route gates and boss encounters.
+- [x] Add Capling, Vellum Wisp and Petal Echo enemy scene variants.
+- [x] Extend the automated expansion smoke test to cover nine connected region slices and their main-route gates through the Império Mecânico entrance.
+- [ ] Build multi-room layouts, unique enemy AI, bespoke boss arenas/mechanics, secrets and human-tested platforming for these slices.
+- [ ] Replace polygon placeholders with final original art, animation, VFX and audio.
+
+The new scenes are vertical slices, not finished full-size regions. Enemy variants currently share the existing patrol/contact behavior, and bosses use the shared encounter controller; bespoke implementation and playtesting remain outstanding.
