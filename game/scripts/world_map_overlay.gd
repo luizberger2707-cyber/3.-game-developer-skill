@@ -94,7 +94,24 @@ func _refresh() -> void:
 		progress_label.custom_minimum_size.x = 180
 		progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(progress_label)
-	var percent := roundi(float(discovered_total) * 100.0 / float(room_total)) if room_total > 0 else 0
+		if visited:
+			var room_grid := GridContainer.new()
+			room_grid.columns = 2
+			room_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			room_grid.add_theme_constant_override("h_separation", 18)
+			room_grid.add_theme_constant_override("v_separation", 4)
+			list.add_child(room_grid)
+			var discovered_names := RegionProgression.discovered_rooms_for_region(region_id)
+			var room_names: Variant = region.get("rooms", [])
+			if room_names is Array:
+				for room_name in room_names:
+					var room_label := Label.new()
+					room_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					var known := discovered_names.has(str(room_name))
+					room_label.text = ("✓ " + str(room_name)) if known else "◇ ???"
+					room_label.modulate = Color(0.65, 0.95, 0.78) if known else Color(0.48, 0.55, 0.62)
+					room_grid.add_child(room_label)
+	var percent := RegionProgression.world_discovery_percentage()
 	summary.text = "%d de %d salas descobertas  •  %d%% do mapa" % [discovered_total, room_total, percent]
 
 	var routes_heading := Label.new()
