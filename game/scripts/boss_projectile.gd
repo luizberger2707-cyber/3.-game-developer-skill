@@ -40,6 +40,8 @@ func _physics_process(delta: float) -> void:
 			return
 		var to_owner := return_target.global_position - global_position
 		if to_owner.length() <= 24.0:
+			if return_target.has_method("on_signature_projectile_returned"):
+				return_target.on_signature_projectile_returned(self)
 			queue_free()
 			return
 		direction = to_owner.normalized()
