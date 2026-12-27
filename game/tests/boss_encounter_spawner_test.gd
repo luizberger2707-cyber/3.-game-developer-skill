@@ -31,6 +31,11 @@ func _run() -> void:
 		"Defeating a regional boss should always create one Memory Shard reward")
 	assert((victory_shards[0] as Node2D).global_position == spawner.boss.global_position,
 		"Boss victory Memory Shard should appear at the guardian's arena position")
+	var victory_fragments := spawner.get_children().filter(func(node: Node) -> bool: return node is FragmentPickup)
+	assert(victory_fragments.size() == 1 and victory_fragments[0].amount == 12,
+		"Every regional guardian should guarantee a 12-fragment victory reward.")
+	assert((victory_fragments[0] as Node2D).global_position == spawner.boss.global_position,
+		"Boss fragments should appear at the guardian's arena position.")
 	spawner.queue_free()
 	print("PASS: Boss encounter spawner forwards initial health and defeat signals.")
 	quit(0)
