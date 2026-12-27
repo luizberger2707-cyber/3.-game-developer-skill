@@ -114,6 +114,32 @@ func _run() -> void:
 	progression.unlock_ability("Véu de Areia")
 	assert(progression.can_travel("bone_desert", "frozen_mountains"),
 		"The Bone Desert shortcut should accept either listed traversal ability.")
+
+	# Exercise every canonical route, not only a few hand-picked progression links.
+	var original_abilities: Array[String] = progression.unlocked_abilities.duplicate()
+	var checked_routes: Array[String] = []
+	for link: Dictionary in progression.manifest.get("links", []):
+		var from_region := str(link.get("from", ""))
+		var to_region := str(link.get("to", ""))
+		var gate := str(link.get("gate", "")).strip_edges()
+		assert(progression.region_exists(from_region), "Route origin must exist: " + from_region)
+		assert(progression.region_exists(to_region), "Route destination must exist: " + to_region)
+		var route_key := from_region + "->" + to_region
+		assert(not checked_routes.has(route_key), "Canonical route must not be duplicated: " + route_key)
+		checked_routes.append(route_key)
+		progression.unlocked_abilities = original_abilities.duplicate()
+		if not gate.is_empty():
+			var alternatives := gate.split("/")
+			var first_ability := str(alternatives[0]).strip_edges()
+			assert(not first_ability.is_empty(), "Route gate must not contain an empty ability.")
+			progression.unlocked_abilities.append(first_ability)
+		assert(progression.can_travel(from_region, to_region),
+			"Every manifest route must open when one required traversal ability is available: " + route_key)
+		assert(progression.can_travel(to_region, from_region),
+			"Every manifest route must be traversable in reverse: " + route_key)
+	progression.unlocked_abilities = original_abilities
+	assert(checked_routes.size() == progression.manifest.get("links", []).size(),
+		"Every canonical manifest link must be covered by the route test.")
 	assert(not progression.can_travel("ashen", "sunken_abyss"), "Travel must follow an explicit graph edge")
 	assert(progression.travel_to("emerald_forest"))
 	assert(progression.current_region == "emerald_forest")
