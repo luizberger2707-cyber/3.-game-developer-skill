@@ -129,6 +129,32 @@ func restore_after_defeat() -> void:
 	invulnerability_timer = 1.0
 	frost_slow_timer = 0.0
 	frost_slow_multiplier = 1.0
+
+	# Clear transient traversal/combat state so a death during a dash or combo
+	# cannot carry an attack hitbox or forced movement into the respawn.
+	dash_timer = 0.0
+	dash_cooldown_timer = 0.0
+	attack_timer = 0.0
+	attack_cooldown_timer = 0.0
+	dash_strike_active = false
+	active_attack_airborne = false
+	hit_targets.clear()
+	combo_step = 0
+	combo_reset_timer = 0.0
+	jump_buffer_timer = 0.0
+	wall_jump_lock_timer = 0.0
+	wall_coyote_timer = 0.0
+	air_jumps_used = 0
+	attack_area.set_deferred("monitoring", false)
+	slash_visual.visible = false
+	slash_visual.modulate.a = 1.0
+	slash_visual.color = Color(0.48, 0.96, 0.88, 0.78)
+	slash_visual.scale = Vector2(float(facing), 1.0)
+	attack_area.position = Vector2.ZERO
+	var respawn_shape := attack_shape.shape as RectangleShape2D
+	if respawn_shape != null:
+		respawn_shape.size = Vector2(66.0, 34.0)
+
 	health_changed.emit(health, max_health)
 	charges_changed.emit(heal_charges, max_heal_charges)
 	RegionProgression.capture_player_snapshot(self)

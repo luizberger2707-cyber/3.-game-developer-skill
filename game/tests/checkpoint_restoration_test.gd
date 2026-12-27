@@ -67,9 +67,41 @@ func _run() -> void:
 	# Death recovery must persist its restored health and essence immediately.
 	player.health = 1
 	player.heal_charges = 0
+	player.dash_timer = 0.12
+	player.dash_cooldown_timer = 0.5
+	player.attack_timer = 0.1
+	player.attack_cooldown_timer = 0.2
+	player.dash_strike_active = true
+	player.active_attack_airborne = true
+	player.combo_step = 3
+	player.combo_reset_timer = 0.6
+	player.jump_buffer_timer = 0.1
+	player.wall_jump_lock_timer = 0.1
+	player.wall_coyote_timer = 0.1
+	player.air_jumps_used = 1
+	player.attack_area.monitoring = true
+	player.slash_visual.visible = true
+	player.attack_area.position = Vector2(38.0, -10.0)
+	var transient_target := Node2D.new()
+	root.add_child(transient_target)
+	player.hit_targets.append(transient_target)
 	player.restore_after_defeat()
+	await process_frame
 	assert(player.health == player.max_health and player.heal_charges == player.max_heal_charges,
 		"Defeat recovery must refill health and healing charges.")
+	assert(is_zero_approx(player.dash_timer) and is_zero_approx(player.dash_cooldown_timer)
+		and is_zero_approx(player.attack_timer) and is_zero_approx(player.attack_cooldown_timer),
+		"Defeat recovery must clear dash and attack timers.")
+	assert(not player.dash_strike_active and not player.active_attack_airborne
+		and player.combo_step == 0 and player.hit_targets.is_empty(),
+		"Defeat recovery must clear combo and hit-target state.")
+	assert(is_zero_approx(player.jump_buffer_timer) and is_zero_approx(player.wall_jump_lock_timer)
+		and is_zero_approx(player.wall_coyote_timer) and player.air_jumps_used == 0,
+		"Defeat recovery must clear buffered traversal inputs.")
+	assert(not player.attack_area.monitoring and not player.slash_visual.visible
+		and player.attack_area.position == Vector2.ZERO,
+		"Defeat recovery must disable and reset the melee hitbox.")
+	transient_target.queue_free()
 	assert(RegionProgression.carried_health == player.max_health
 		and RegionProgression.carried_heal_charges == player.max_heal_charges,
 		"Defeat recovery must refresh the persistent player snapshot.")
