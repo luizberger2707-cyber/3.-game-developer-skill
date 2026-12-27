@@ -39,6 +39,22 @@ const PERCEPTION_PROFILES := {
 	"VellumWisp": {"detection": 235.0, "leash": 345.0}
 }
 
+const ALERT_PROFILES := {
+	"AbyssalSkitter": {"hearing": 150.0, "broadcast": 0.0, "calls": false},
+	"AnchorGuard": {"hearing": 230.0, "broadcast": 280.0, "calls": true},
+	"BogMaskling": {"hearing": 180.0, "broadcast": 0.0, "calls": false},
+	"BoneScuttler": {"hearing": 125.0, "broadcast": 0.0, "calls": false},
+	"BrineStalker": {"hearing": 220.0, "broadcast": 0.0, "calls": false},
+	"Capling": {"hearing": 145.0, "broadcast": 0.0, "calls": false},
+	"FrostRam": {"hearing": 165.0, "broadcast": 0.0, "calls": false},
+	"PetalEcho": {"hearing": 205.0, "broadcast": 0.0, "calls": false},
+	"PhaseShade": {"hearing": 190.0, "broadcast": 0.0, "calls": false},
+	"PolarityDrone": {"hearing": 260.0, "broadcast": 320.0, "calls": true},
+	"SkySentinel": {"hearing": 300.0, "broadcast": 360.0, "calls": true},
+	"SlagWalker": {"hearing": 140.0, "broadcast": 0.0, "calls": false},
+	"VellumWisp": {"hearing": 240.0, "broadcast": 0.0, "calls": false}
+}
+
 @export var max_health: int = 3
 @export var move_speed: float = 48.0
 @export var patrol_range: float = 105.0
@@ -75,6 +91,8 @@ var has_last_known_target_position: bool = false
 var investigate_timer: float = 0.0
 @export var investigate_duration: float = 2.2
 @export var alert_hearing_range: float = 190.0
+@export var alert_broadcast_range: float = 0.0
+@export var can_call_reinforcements: bool = false
 
 @onready var visual: Polygon2D = $Visual
 
@@ -82,6 +100,7 @@ func _ready() -> void:
 	health = max_health
 	start_x = global_position.x
 	_apply_attack_profile()
+	_apply_alert_profile()
 	add_to_group("common_enemies")
 	$ContactArea.body_entered.connect(_on_contact_body_entered)
 
@@ -150,6 +169,14 @@ func _apply_attack_profile() -> void:
 	attack_cooldown = profile["cooldown"]
 	attack_lunge_speed = profile["speed"]
 	attack_pattern = profile.get("pattern", AttackPattern.SINGLE)
+
+func _apply_alert_profile() -> void:
+	var profile: Dictionary = ALERT_PROFILES.get(String(name), {})
+	if profile.is_empty():
+		return
+	alert_hearing_range = profile["hearing"]
+	alert_broadcast_range = profile["broadcast"]
+	can_call_reinforcements = profile["calls"]
 
 func _start_attack() -> void:
 	attack_state = AttackState.WINDUP
@@ -259,10 +286,12 @@ static func is_within_alert_range(enemy_position: Vector2, alert_position: Vecto
 	return enemy_position.distance_to(alert_position) <= hearing_range
 
 func _alert_nearby_enemies(alert_position: Vector2) -> void:
+	if not can_call_reinforcements or alert_broadcast_range <= 0.0:
+		return
 	for node in get_tree().get_nodes_in_group("common_enemies"):
 		if node == self or not is_instance_valid(node):
 			continue
-		if node is AshenCrawler:
+		if node is AshenCrawler and is_within_alert_range((node as AshenCrawler).global_position, global_position, alert_broadcast_range):
 			(node as AshenCrawler).receive_alert(alert_position)
 
 func receive_alert(alert_position: Vector2) -> bool:
