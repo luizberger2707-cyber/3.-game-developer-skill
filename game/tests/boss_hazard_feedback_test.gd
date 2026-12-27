@@ -1,0 +1,24 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	assert(BossHazard.warning_pulse_scale(0.0) == 1.0, "Hazard warning pulse should begin at neutral scale")
+	assert(BossHazard.warning_pulse_scale(0.0, 0.2) <= 1.16, "Warning pulse strength should be clamped")
+	assert(BossHazard.warning_pulse_scale(0.0, -1.0) == 1.0, "Negative pulse strength should not invert the warning")
+	assert(BossHazard.active_warning_alpha(0.0, 0.5) == 0.9, "Fresh active hazards should be highly visible")
+	assert(is_equal_approx(BossHazard.active_warning_alpha(0.5, 0.5), 0.48), "Hazard warning should fade toward the end of its active window")
+	assert(BossHazard.active_warning_alpha(0.5, 0.0) == 0.45, "Zero-duration hazards should use a safe fallback alpha")
+	assert(BossHazard.active_color_for_move("ice_sweep").a > 0.8, "Active hazard color should be clearly visible")
+	var scene := load("res://scenes/boss_hazard.tscn") as PackedScene
+	assert(scene != null, "Boss hazard scene should load")
+	var hazard := scene.instantiate() as BossHazard
+	root.add_child(hazard)
+	hazard.configure_for_move("ice_sweep")
+	hazard.configure_for_phase(2)
+	assert(hazard.telegraph_duration < hazard.base_telegraph_duration, "Higher phases should shorten the warning window")
+	assert(hazard.scale.x > 1.0, "Higher phases should increase hazard width")
+	hazard.queue_free()
+	print("Boss hazard feedback checks passed")
+	quit()
