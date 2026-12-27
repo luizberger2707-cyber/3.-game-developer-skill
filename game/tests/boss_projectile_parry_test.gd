@@ -35,6 +35,7 @@ func _run() -> void:
 	await process_frame
 	impact_projectile._consume()
 	assert(impact_projectile.consumed, "An impact should enter the one-shot consume state")
+	await process_frame
 	assert(not impact_projectile.monitoring, "Consumed projectiles must stop detecting new collisions")
 	assert(BossProjectile.impact_fade_duration() > 0.0 and BossProjectile.impact_fade_duration() <= 0.25,
 		"Projectile impact feedback should be brief and bounded")
