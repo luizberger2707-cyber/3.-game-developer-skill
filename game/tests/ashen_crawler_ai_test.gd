@@ -151,6 +151,12 @@ func _run() -> void:
 	assert(AshenCrawler.group_attack_is_blocked(Vector2(20, 0), nearby_attackers), "Nearby enemies should wait while another enemy attacks")
 	assert(not AshenCrawler.group_attack_is_blocked(Vector2(500, 0), nearby_attackers), "Distant encounters should not block each other")
 	assert(not AshenCrawler.group_attack_is_blocked(Vector2(400, 0), nearby_attackers, 100.0), "Coordination radius should be configurable")
+	var attack_candidates: Array[Vector2] = [Vector2(80, 0), Vector2(-80, 0)]
+	assert(not AshenCrawler.is_closest_attack_candidate(Vector2.ZERO, Vector2(100, 0), attack_candidates), "A farther enemy should wait for the closest attacker")
+	attack_candidates = [Vector2(140, 0)]
+	assert(AshenCrawler.is_closest_attack_candidate(Vector2.ZERO, Vector2(100, 0), attack_candidates), "The closest enemy should receive attack priority")
+	attack_candidates = [Vector2(-100, 0)]
+	assert(not AshenCrawler.is_closest_attack_candidate(Vector2.ZERO, Vector2(100, 0), attack_candidates), "Equal-distance ties should resolve consistently by position")
 	var crowd_positions: Array[Vector2] = [Vector2(30, 0)]
 	assert(AshenCrawler.group_spacing_velocity(Vector2.ZERO, crowd_positions) < 0.0, "Enemy should move away from a nearby enemy on its right")
 	crowd_positions = [Vector2(-30, 0)]
