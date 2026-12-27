@@ -102,3 +102,5 @@ This repository contains a growing playable foundation and connected progression
 - Fragment pickups display a short floating "+N FRAGMENTOS" message when collected, while the inventory currency total updates immediately.
 
 - Active checkpoint shrines now act as field vendors: for 8 fragments, Veyr can purchase one missing healing charge, with live affordability/capacity feedback and a persistent currency deduction.
+
+- First-time discovery of each canonical room awards 2 persistent fragments. The regional HUD announces the reward, and repeated visits cannot farm the same room reward.
