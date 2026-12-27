@@ -31,7 +31,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - Vellum Wisps can phase-step away from a strike on a cooldown, but their escape is checked against nearby collision so they do not intentionally blink through solid walls.
 - Polarity Drones telegraph a magnetic lunge that pulls Veyr toward them at close range, changing how the player should time a dodge.
 - Cinder Wisp is a flying enemy that drifts and approaches the player.
-- The Ashen Warden is the first boss, with a visible wind-up and charging attack. If its signature wall charge hits arena geometry head-on, it crashes, loses momentum and opens a 1.55-second vulnerability window; player contact and rear-side collisions do not trigger the punish.
+- The Ashen Warden is the first boss, with a visible wind-up and charging attack.
 - The Salt Archivist's Orb Return sends its projectile back to its owner after the outbound pass. Catching the returning orb interrupts the move and briefly exposes the Archivist for a 1.35-second counterattack window; the returning projectile itself cannot damage Veyr. If its signature wall charge hits arena geometry head-on, it crashes, loses momentum and opens a 1.55-second vulnerability window; player contact and rear-side collisions do not trigger the punish.
 - NPC conversations can start and turn in persistent journal quests; 28 questlines are currently catalogued.
 - Quest progress can come from enemy defeats, boss victories, room discovery and collectible evidence.
