@@ -21,7 +21,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 
 ## Implemented gameplay systems
 - Veyr has responsive movement, variable jump, coyote time and jump buffering.
-- Dash gives a short burst of movement and brief protection; its forward strike can hit each target once during the dash window and briefly knock common enemies back.
+- Dash gives a short burst of movement and brief protection; its forward strike can hit each target once during the dash window and briefly knock common enemies back. Active Sky Sentinel guards and frontal Anchor Guard shields stop the strike's knockback, while a rear hit can break through the Anchor Guard's defense.
 - Melee attacks use a timed hit window, cooldown and one hit per target per swing. The third combo hit deals bonus damage; an airborne finisher launches the target and rebounds Veyr upward to support aerial follow-ups.
 - Healing charges restore health; the Memory Shard grants an extra charge.
 - Ashen Crawlers patrol the ground.
