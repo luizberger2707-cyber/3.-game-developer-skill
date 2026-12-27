@@ -146,8 +146,15 @@ func _build_gameplay_ui() -> void:
 	quest_journal_label.name = "QuestJournalText"
 	quest_journal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quest_journal_label.custom_minimum_size = Vector2(380.0, 260.0)
+	quest_journal_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	quest_journal_label.add_theme_font_size_override("font_size", 17)
-	quest_journal_panel.add_child(quest_journal_label)
+	var journal_scroll := ScrollContainer.new()
+	journal_scroll.name = "QuestJournalScroll"
+	journal_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	journal_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	journal_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	quest_journal_panel.add_child(journal_scroll)
+	journal_scroll.add_child(quest_journal_label)
 
 	inventory_panel = PanelContainer.new()
 	inventory_panel.name = "InventoryPanel"
