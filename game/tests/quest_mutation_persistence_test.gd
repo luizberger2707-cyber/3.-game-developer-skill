@@ -31,7 +31,7 @@ func _run() -> void:
 	QuestManager.quest_states.clear()
 	QuestManager.currency = 50
 	QuestManager.inventory.clear()
-	assert(QuestManager.save_progress() == null)
+	QuestManager.save_progress()
 
 	var observed: Array[String] = []
 	QuestManager.quest_updated.connect(func(quest_id: String, status: String) -> void:

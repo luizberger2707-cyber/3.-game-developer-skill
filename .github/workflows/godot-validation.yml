@@ -79,6 +79,10 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/quest_reward_inventory_signal_test.gd --quit-after 5
 
+      - name: Run quest mutation persistence signal regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/quest_mutation_persistence_test.gd --quit-after 5
+
       - name: Run quest objective persistence regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/quest_objective_persistence_test.gd --quit-after 5
