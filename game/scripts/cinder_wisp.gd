@@ -29,6 +29,7 @@ var facing: int = 1
 @onready var visual: Polygon2D = $Visual
 @onready var core: Polygon2D = $Core
 @onready var charge_halo: Polygon2D = $ChargeHalo
+@onready var aim_line: Line2D = $AimLine
 
 func _ready() -> void:
 	health = max_health
@@ -52,11 +53,13 @@ func _physics_process(delta: float) -> void:
 			attack_state = AttackState.WINDUP
 			attack_timer = ember_windup
 			charge_halo.visible = true
+			aim_line.visible = true
 			visual.modulate = Color(1.0, 0.72, 0.32, 1.0)
 	var desired := origin + Vector2(sin(phase * 0.7) * 55.0, sin(phase * 1.8) * hover_height)
 	if has_target and target_distance < detection_range:
 		desired = target.global_position + preferred_retreat_offset(global_position, target.global_position, preferred_distance)
 	if attack_state == AttackState.WINDUP:
+		_update_aim_telegraph()
 		var charge_pulse := 1.0 + (sin(phase * 9.0) + 1.0) * 0.08
 		charge_halo.scale = Vector2.ONE * charge_pulse
 		attack_timer = maxf(attack_timer - delta, 0.0)
@@ -64,6 +67,7 @@ func _physics_process(delta: float) -> void:
 		if attack_timer <= 0.0:
 			_fire_ember()
 			charge_halo.visible = false
+			aim_line.visible = false
 			attack_state = AttackState.COOLDOWN
 			attack_cooldown_timer = ember_cooldown
 			visual.modulate = Color(1.0, 0.58, 0.25, 1.0)
@@ -79,6 +83,17 @@ func _physics_process(delta: float) -> void:
 	if hurt_timer <= 0.0 and attack_state == AttackState.HOVER:
 		visual.modulate = Color.WHITE
 	core.rotation = sin(phase * 2.1) * 0.12
+
+func _update_aim_telegraph() -> void:
+	if not is_instance_valid(target):
+		aim_line.visible = false
+		return
+	var target_velocity := Vector2.ZERO
+	if target is CharacterBody2D:
+		target_velocity = (target as CharacterBody2D).velocity
+	var predicted := predicted_ember_target(target.global_position, target_velocity, ember_lead_time, maximum_aim_lead)
+	var local_endpoint := aim_telegraph_endpoint(to_local(global_position + Vector2(float(facing) * 18.0, 2.0)), to_local(predicted), 220.0)
+	aim_line.points = PackedVector2Array([Vector2(float(facing) * 18.0, 2.0), local_endpoint])
 
 func _fire_ember() -> void:
 	if not is_instance_valid(target) or ember_projectile_scene == null:
@@ -105,6 +120,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		attack_timer = 0.0
 		attack_cooldown_timer = maxf(attack_cooldown_timer, interrupted_attack_cooldown())
 		charge_halo.visible = false
+		aim_line.visible = false
 	hurt_timer = 0.16
 	visual.modulate = Color(1.0, 0.5, 0.35, 1.0)
 	velocity = Vector2(attack_direction * 210.0, -120.0)
@@ -118,6 +134,13 @@ func _on_contact(body: Node2D) -> void:
 
 static func should_begin_ember_burst(distance_to_target: float, cooldown_remaining: float, minimum_distance: float = 125.0, maximum_distance: float = 310.0) -> bool:
 	return distance_to_target >= minimum_distance and distance_to_target <= maximum_distance and cooldown_remaining <= 0.0
+
+static func aim_telegraph_endpoint(start_position: Vector2, target_position: Vector2, maximum_length: float = 220.0) -> Vector2:
+	var offset := target_position - start_position
+	var limit := maxf(maximum_length, 0.0)
+	if offset.length() > limit and limit > 0.0:
+		return start_position + offset.normalized() * limit
+	return target_position if limit > 0.0 else start_position
 
 static func predicted_ember_target(target_position: Vector2, target_velocity: Vector2, lead_time: float, maximum_lead: float = 72.0) -> Vector2:
 	var lead := target_velocity * maxf(lead_time, 0.0)
