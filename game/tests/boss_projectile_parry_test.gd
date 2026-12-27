@@ -53,5 +53,8 @@ func _run() -> void:
 	integration_boss.queue_free()
 	source.queue_free()
 	assert(FracturedBoss.phase_visual_tint(2) != FracturedBoss.phase_visual_tint(1), "Boss phase presentation should remain available")
+	assert(FracturedBoss.parry_vulnerability_duration() > 0.8, "A successful parry should create a meaningful punish window")
+	assert(FracturedBoss.parry_damage_multiplier() > 1.0, "A parry-opened window should reward precise timing with bonus damage")
+	assert(FracturedBoss.parry_damage_multiplier() <= 1.3, "Parry bonus should remain bounded to avoid trivializing boss fights")
 	print("Boss projectile parry checks passed")
 	quit()
