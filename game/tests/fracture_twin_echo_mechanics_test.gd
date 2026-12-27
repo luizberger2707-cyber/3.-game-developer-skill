@@ -70,8 +70,8 @@ func _run() -> void:
 		"Cleaning one encounter must preserve the other boss's echo attackers.")
 	assert(projectile.consumed and not projectile.monitoring and not other_projectile.consumed,
 		"Encounter cleanup must disable only the owning boss's projectiles.")
-	assert(not hazard.is_inside_tree() and other_hazard.is_inside_tree(),
-		"Encounter cleanup must remove only hazards owned by the defeated boss.")
+	assert(hazard.finished and not other_hazard.finished,
+		"Encounter cleanup must finish only hazards owned by the defeated boss.")
 	second_boss._clear_active_boss_hazards()
 	await create_timer(BossProjectile.impact_fade_duration() + 0.02).timeout
 	assert(get_nodes_in_group("boss_projectiles").is_empty(),
