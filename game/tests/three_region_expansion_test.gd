@@ -47,6 +47,10 @@ func _run() -> void:
 		root.add_child(region)
 		await process_frame
 		assert(region.get_node_or_null("Player") != null, "Region requires Veyr: " + str(data.region))
+		var ambience := region.get_node_or_null("BiomeAmbience")
+		assert(ambience != null, "Region requires biome ambience: " + str(data.region))
+		assert(ambience.region_id == str(data.region), "Biome ambience palette mismatch: " + str(data.region))
+		assert(ambience.follow_target == region.get_node("Player"), "Biome ambience must follow Veyr: " + str(data.region))
 		assert(region.get_node_or_null("ReturnGate") != null, "Region requires a return gate: " + str(data.region))
 		if not str(data.next).is_empty():
 			assert(region.get_node_or_null("ExitGate") != null, "Region requires a forward gate: " + str(data.region))
