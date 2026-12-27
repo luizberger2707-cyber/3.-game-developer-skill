@@ -4,6 +4,18 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var rebound_right := VeyrController.aerial_finisher_rebound_velocity(Vector2(120.0, 80.0), 1)
+	assert(rebound_right.y <= -340.0 and rebound_right.x > 120.0,
+		"An aerial finisher should bounce the player upward and add forward momentum.")
+	var rebound_left := VeyrController.aerial_finisher_rebound_velocity(Vector2(-120.0, 40.0), -1)
+	assert(rebound_left.y <= -340.0 and rebound_left.x < -120.0,
+		"An aerial finisher should respect the player's facing direction.")
+	var rebound_capped := VeyrController.aerial_finisher_rebound_velocity(Vector2(500.0, 20.0), 1, -900.0, 500.0)
+	assert(rebound_capped.y >= -520.0 and rebound_capped.x <= 520.0,
+		"Aerial rebound tuning must remain within safe movement bounds.")
+	var rebound_preserves_ascent := VeyrController.aerial_finisher_rebound_velocity(Vector2.ZERO, 1, -300.0)
+	assert(rebound_preserves_ascent.y <= -300.0,
+		"Aerial rebound should provide at least its configured upward launch.")
 	assert(VeyrController.combo_display_text(0).is_empty(), "Combo feedback should hide when the chain resets")
 	assert(VeyrController.combo_display_text(1) == "COMBO 1/3", "First strike should show the combo count")
 	assert(VeyrController.combo_display_text(2) == "COMBO 2/3", "Second strike should update the combo count")
