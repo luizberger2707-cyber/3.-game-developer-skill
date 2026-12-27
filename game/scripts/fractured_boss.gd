@@ -507,6 +507,8 @@ func _physics_process(delta: float) -> void:
 				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
 			elif boss_id == "dune_cartographer" and current_move == "marked_burrow":
 				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
+			elif boss_id == "leviathan_lost_port" and current_move == "current_surge":
+				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
 			else:
 				velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
 			if boss_id == "d0_first_automaton" and current_move == "polarity_pull" and target is CharacterBody2D:
@@ -811,6 +813,8 @@ static func signature_attack_velocity(boss_identifier: String, move_name: String
 	var direction := 1.0 if facing_direction >= 0 else -1.0
 	if boss_identifier == "dune_cartographer" and move_name == "marked_burrow":
 		return direction * move_speed * 2.35
+	if boss_identifier == "leviathan_lost_port" and move_name == "current_surge":
+		return direction * move_speed * 1.75
 	if boss_identifier == "drowned_bell" and move_name == "current_drift":
 		return -direction * move_speed * 1.2
 	if boss_identifier == "engine_regent" and move_name == "conveyor_push":
