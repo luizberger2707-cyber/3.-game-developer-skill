@@ -305,5 +305,14 @@ func _run() -> void:
 	player.queue_free()
 	enemy.queue_free()
 	await process_frame
+	var aerial_launch := AshenCrawler.aerial_combo_finisher_velocity(1)
+	assert(aerial_launch.x > 0.0 and aerial_launch.y < -190.0,
+		"Aerial combo finisher should launch enemies upward and away from Veyr.")
+	var reversed_aerial_launch := AshenCrawler.aerial_combo_finisher_velocity(-1)
+	assert(reversed_aerial_launch.x < 0.0 and reversed_aerial_launch.y < -190.0,
+		"Aerial combo finisher should respect the player's facing direction.")
+	assert(AshenCrawler.aerial_combo_finisher_velocity(0).x > 0.0,
+		"Aerial combo finisher should safely handle a neutral direction.")
+
 	print("PASS: 13 enemy profiles validated; pursuit, combat recovery, target leash and Anchor Guard directional shield verified.")
 	quit(0)
