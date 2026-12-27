@@ -30,11 +30,25 @@ func _run() -> void:
 	assert(VeyrController.combo_reach_scale(1) == 1.0, "Opening strikes should use standard reach")
 	assert(is_equal_approx(VeyrController.combo_reach_scale(3), 1.18), "The finisher should have a modest reach bonus")
 	assert(VeyrController.combo_reach_scale(3, 2.0) <= 1.35, "Finisher reach should remain capped")	
+	assert(is_equal_approx(VeyrController.dash_strike_reach_scale(1.22), 1.22),
+		"Dash strike should use its configured reach bonus.")
+	assert(VeyrController.dash_strike_reach_scale(2.0) <= 1.4,
+		"Dash strike reach must remain capped.")
+	assert(VeyrController.dash_strike_reach_scale(0.2) >= 1.0,
+		"Dash strike reach must not shrink below the normal attack.")
 	var scene := load("res://scenes/player.tscn") as PackedScene
 	assert(scene != null, "Player scene should load for combo integration")
 	var player := scene.instantiate() as VeyrController
 	root.add_child(player)
 	player.set_physics_process(false)
+	player._start_dash()
+	assert(player.dash_timer > 0.0 and player.dash_strike_active,
+		"Starting a dash should open its short dash-strike window.")
+	assert(player.attack_timer > 0.0 and player.active_attack_damage >= 1,
+		"Dash strike should have a bounded active hit window and positive damage.")
+	player._update_timers(player.dash_duration + 0.01)
+	assert(not player.dash_strike_active and player.attack_timer <= 0.0,
+		"Dash strike should close cleanly when its movement window expires.")
 	player._start_attack()
 	assert(player.combo_step == 1 and player.active_attack_damage == 1, "First strike should initialize the combo")
 	player.attack_cooldown_timer = 0.0
