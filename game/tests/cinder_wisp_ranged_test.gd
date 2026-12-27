@@ -12,6 +12,9 @@ func _run() -> void:
 	assert(not CinderWisp.should_begin_ember_burst(130.0, 0.0, 140.0, 280.0), "Wisp should not attack inside its configured minimum distance")
 	assert(not CinderWisp.should_begin_ember_burst(290.0, 0.0, 140.0, 280.0), "Wisp should not attack outside its configured maximum distance")
 	assert(CinderWisp.interrupted_attack_cooldown() >= 1.0, "An interrupted wind-up should grant the player a clear reprieve")
+	assert(CinderWisp.hover_velocity(Vector2.ZERO, Vector2(100, 0), 42.0) == Vector2(42, 0), "Wisp drift should never exceed its configured movement speed")
+	assert(CinderWisp.hover_velocity(Vector2.ZERO, Vector2(10, 0), 42.0) == Vector2(10, 0), "Wisp should slow down as it reaches its hover point")
+	assert(CinderWisp.hover_velocity(Vector2.ZERO, Vector2.ZERO, 42.0) == Vector2.ZERO, "Wisp should remain still at its hover point")
 	assert(CinderWisp.preferred_retreat_offset(Vector2(200, 0), Vector2.ZERO) == Vector2(190, -58), "Wisp should hold a readable ranged spacing on the right")
 	assert(CinderWisp.preferred_retreat_offset(Vector2(-200, 0), Vector2.ZERO) == Vector2(-190, -58), "Wisp should hold a readable ranged spacing on the left")
 	assert(CinderEmber.aim_direction(Vector2.ZERO, Vector2(0, 100)) == Vector2.DOWN, "Ember should aim toward the target")
@@ -20,6 +23,8 @@ func _run() -> void:
 	assert(CinderEmber.should_damage_body(true, true), "Ember should damage a valid player target")
 	assert(not CinderEmber.should_damage_body(false, true), "Ember should not damage arena objects or other bodies")
 	assert(not CinderEmber.should_damage_body(true, false), "Ember should safely ignore a player without a damage receiver")
+	assert(CinderEmber.should_consume_on_collision(false), "Ember should be consumed when it hits a wall or body")
+	assert(not CinderEmber.should_consume_on_collision(true), "A spent ember should ignore duplicate collision callbacks")
 	var wisp_scene := load("res://scenes/cinder_wisp.tscn") as PackedScene
 	var ember_scene := load("res://scenes/cinder_ember.tscn") as PackedScene
 	assert(wisp_scene != null and ember_scene != null, "Cinder Wisp and Ember scenes should both load")
