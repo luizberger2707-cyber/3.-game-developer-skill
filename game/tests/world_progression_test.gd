@@ -86,6 +86,7 @@ func _run() -> void:
 		"Single-ability map hints should remain concise.")
 	assert(WorldMapOverlay.format_gate_hint("") == "",
 		"Empty map gate hints should stay empty.")
+	assert(QuestManager.currency >= 0, "Exploration currency should never display a negative balance.")
 	assert(not RegionProgression.gate_requirements_met("Impulso", []),
 		"A single-ability gate must still require its named ability.")
 	assert(RegionProgression.gate_requirements_met("", []),
