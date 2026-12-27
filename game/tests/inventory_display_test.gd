@@ -22,6 +22,7 @@ func _initialize() -> void:
 	assert(not lines.has("Zero quantity  ×0"), "Empty stacks must not clutter the inventory.")
 	assert(lines.find("Ashen seal  ×2") < lines.find("Living sap  ×1"), "Inventory entries must have a stable sorted order.")
 	assert(lines.has("HABILIDADES"), "Inventory must include a traversal ability section.")
+	assert(lines.has("Forest seed  ×1") == false, "Inventory display helper must not invent relics absent from the owned-item data.")
 	assert(lines.has("✦ Asa de Retorno") and lines.has("✦ Maré Reversa"), "Inventory must list unlocked abilities.")
 	assert(lines.find("✦ Asa de Retorno") < lines.find("✦ Maré Reversa"), "Abilities must have a stable sorted order.")
 
