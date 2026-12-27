@@ -12,9 +12,9 @@ MANIFEST = GAME / "data" / "region_manifest.json"
 
 
 def node_block(scene_text: str, node_name: str) -> str:
-    blocks = re.split(r"(?=^\\[node )", scene_text, flags=re.MULTILINE)
+    blocks = re.split(r"(?=^\[node )", scene_text, flags=re.MULTILINE)
     for block in blocks:
-        if re.search(r'^\\[node name="' + re.escape(node_name) + r'"(?: |\\])', block, re.MULTILINE):
+        if re.search(r'^\[node name="' + re.escape(node_name) + r'"(?: |\])', block, re.MULTILINE):
             return block
     return ""
 
