@@ -267,6 +267,29 @@ static func attack_duration_for_move(move_name: String, phase_number: int) -> fl
 		_: base = 0.5
 	return base + 0.04 * float(maxi(0, phase_number - 1))
 
+static func recovery_duration_for_move(move_name: String, phase_number: int) -> float:
+	var base := 0.86
+	match move_family(move_name):
+		"rush": base = 0.78
+		"ranged": base = 0.96
+		"area": base = 1.02
+		"trick": base = 0.9
+		"sweep": base = 0.74
+		"slam": base = 0.92
+		_: base = 0.86
+	return maxf(0.54, base - 0.08 * float(maxi(0, phase_number - 1)))
+
+static func followup_cooldown_for_move(move_name: String, phase_number: int) -> float:
+	var base := 1.0
+	match move_family(move_name):
+		"rush", "sweep", "slam": base = 0.92
+		"ranged": base = 1.12
+		"area": base = 1.18
+		"trick": base = 1.04
+		_: base = 1.0
+	var phase_scale := 1.0 - 0.12 * float(maxi(0, phase_number - 1))
+	return maxf(0.48, base * phase_scale)
+
 static func cooldown_for_boss_pattern(pattern: String, phase_number: int) -> float:
 	var base := 1.0
 	match pattern:
@@ -395,7 +418,7 @@ func _physics_process(delta: float) -> void:
 			if timer <= 0.0:
 				attack_area.set_deferred("monitoring", false)
 				state = "recover"
-				timer = 0.95 if phase == 1 else 0.78
+				timer = recovery_duration_for_move(current_move, phase)
 				_set_vulnerable(vulnerability_duration_for_pattern(str(definition.pattern)))
 				velocity.x = 0.0
 				visual.modulate = _phase_visual_color()
@@ -407,7 +430,7 @@ func _physics_process(delta: float) -> void:
 				_set_vulnerable(0.0)
 				phase_transitioning = false
 				attack_index += 1
-				attack_cooldown = cooldown_for_boss_pattern(str(definition.pattern), phase)
+				attack_cooldown = followup_cooldown_for_move(current_move, phase)
 				if not echo_replay_active:
 					attack_area.set_deferred("monitoring", false)
 	move_and_slide()
