@@ -216,6 +216,9 @@ func _run_tests() -> void:
 	assert(not FracturedBoss.is_mirror_step_move("memory_orb"), "Ordinary projectile moves should not trigger mirror-step")
 	assert(FracturedBoss.mirror_step_destination(Vector2(100.0, 50.0), Vector2(300.0, 50.0), 1) == Vector2(405.0, 50.0), "Right-facing mirror step should cross to the far side of the target")
 	assert(FracturedBoss.mirror_step_destination(Vector2(100.0, 50.0), Vector2(300.0, 50.0), -1) == Vector2(195.0, 50.0), "Left-facing mirror step should cross to the opposite side consistently")
+	assert(FracturedBoss.signature_mirror_step_destination("anchorless", "unstable_shift", Vector2(300.0, 50.0), 1, 1) == Vector2(445.0, 50.0), "Anchorless should shift farther than standard mirror-step")
+	assert(FracturedBoss.signature_mirror_step_destination("anchorless", "unstable_shift", Vector2(300.0, 50.0), -1, 3) == Vector2(119.0, 50.0), "Anchorless unstable shift should scale with phase and facing")
+	assert(FracturedBoss.signature_mirror_step_destination("fracture_twin", "orientation_swap", Vector2(300.0, 50.0), 1, 3) == FracturedBoss.mirror_step_destination(Vector2.ZERO, Vector2(300.0, 50.0), 1), "Other mirror bosses should retain the standard destination")
 	var adaptive_moves: Array = ["short_charge", "memory_orb", "ground_slam"]
 	assert(FracturedBoss.choose_move_index(adaptive_moves, 1, 0, 500.0) == 1, "Boss should favor ranged options when player is far away")
 	assert(FracturedBoss.choose_move_index(adaptive_moves, 1, 0, 100.0) == 0, "Boss should favor rush options when player is close")
