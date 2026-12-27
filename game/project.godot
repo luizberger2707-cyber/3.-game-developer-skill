@@ -52,6 +52,11 @@ interact={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":69)]
 }
+
+journal={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":75)]
+}
 dash={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":4194325)]
