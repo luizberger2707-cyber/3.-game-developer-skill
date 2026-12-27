@@ -37,8 +37,6 @@ func _ready() -> void:
 	var first_rooms: Variant = RegionProgression.region_data("ashen").get("rooms", [])
 	if first_rooms is Array and not first_rooms.is_empty():
 		RegionProgression.discover_room("ashen", str(first_rooms[0]))
-	map_overlay = preload("res://scripts/world_map_overlay.gd").new()
-	add_child(map_overlay)
 	if RegionProgression.has_pending_spawn:
 		RegionProgression.apply_player_state(player)
 		player.global_position = RegionProgression.consume_pending_spawn()
