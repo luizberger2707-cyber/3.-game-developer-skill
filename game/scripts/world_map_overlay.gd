@@ -121,7 +121,10 @@ func _refresh() -> void:
 					room_label.modulate = Color(0.65, 0.95, 0.78) if known else Color(0.48, 0.55, 0.62)
 					room_grid.add_child(room_label)
 	var percent := RegionProgression.world_discovery_percentage()
+	var defeated_bosses := RegionProgression.total_defeated_boss_count()
+	var total_bosses := RegionProgression.total_boss_count()
 	summary.text = LocaleManager.tr_key("map_progress") % [discovered_total, room_total, percent]
+	summary.text += "\nGUARDIÕES: %d/%d derrotados  •  %d%%" % [defeated_bosses, total_bosses, RegionProgression.boss_completion_percentage()]
 
 	var abilities_heading := Label.new()
 	abilities_heading.text = "HABILIDADES DESPERTADAS"
