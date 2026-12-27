@@ -12,6 +12,8 @@ enum AttackState { HOVER, WINDUP, COOLDOWN }
 @export var minimum_attack_distance: float = 125.0
 @export var ember_windup: float = 0.58
 @export var ember_cooldown: float = 3.2
+@export var ember_lead_time: float = 0.22
+@export var maximum_aim_lead: float = 72.0
 @export var ember_projectile_scene: PackedScene = preload("res://scenes/cinder_ember.tscn")
 
 var health: int = 2
@@ -84,8 +86,15 @@ func _fire_ember() -> void:
 	var ember := ember_projectile_scene.instantiate() as CinderEmber
 	if ember == null:
 		return
-	get_tree().current_scene.add_child(ember)
-	ember.configure(global_position + Vector2(float(facing) * 18.0, 2.0), target.global_position)
+	var parent := get_tree().current_scene
+	if parent == null:
+		parent = get_tree().root
+	parent.add_child(ember)
+	var target_velocity := Vector2.ZERO
+	if target is CharacterBody2D:
+		target_velocity = (target as CharacterBody2D).velocity
+	var predicted_target := predicted_ember_target(target.global_position, target_velocity, ember_lead_time, maximum_aim_lead)
+	ember.configure(global_position + Vector2(float(facing) * 18.0, 2.0), predicted_target)
 
 func take_damage(amount: int, attack_direction: int) -> void:
 	if health <= 0:
@@ -109,6 +118,15 @@ func _on_contact(body: Node2D) -> void:
 
 static func should_begin_ember_burst(distance_to_target: float, cooldown_remaining: float, minimum_distance: float = 125.0, maximum_distance: float = 310.0) -> bool:
 	return distance_to_target >= minimum_distance and distance_to_target <= maximum_distance and cooldown_remaining <= 0.0
+
+static func predicted_ember_target(target_position: Vector2, target_velocity: Vector2, lead_time: float, maximum_lead: float = 72.0) -> Vector2:
+	var lead := target_velocity * maxf(lead_time, 0.0)
+	var limit := maxf(maximum_lead, 0.0)
+	if lead.length() > limit and limit > 0.0:
+		lead = lead.normalized() * limit
+	elif limit <= 0.0:
+		lead = Vector2.ZERO
+	return target_position + lead
 
 static func interrupted_attack_cooldown() -> float:
 	return 1.1
