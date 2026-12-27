@@ -259,7 +259,18 @@ func _start_attack() -> void:
 	attack_lunges_remaining = 2 if attack_pattern == AttackPattern.DOUBLE else 1
 	attack_timer = attack_windup
 	velocity.x = 0.0
-	visual.modulate = Color(1.0, 0.78, 0.28, 1.0)
+	visual.modulate = Color(0.42, 0.86, 1.0, 1.0) if String(name) == "PolarityDrone" else Color(1.0, 0.78, 0.28, 1.0)
+
+func _apply_polarity_pull(delta: float) -> void:
+	if String(name) != "PolarityDrone" or not is_instance_valid(target) or not target is CharacterBody2D:
+		return
+	if absf(target.global_position.y - global_position.y) > 110.0 or global_position.distance_to(target.global_position) > 230.0:
+		return
+	var player_body := target as CharacterBody2D
+	var pull_direction := signf(global_position.x - player_body.global_position.x)
+	if pull_direction == 0.0:
+		return
+	player_body.velocity.x = move_toward(player_body.velocity.x, pull_direction * 220.0, 520.0 * delta)
 
 func _advance_attack_state(delta: float) -> bool:
 	if attack_state == AttackState.READY:
@@ -273,6 +284,7 @@ func _advance_attack_state(delta: float) -> bool:
 				attack_timer = attack_lunge_duration
 		AttackState.LUNGE:
 			velocity.x = float(direction) * attack_lunge_speed
+			_apply_polarity_pull(delta)
 			if attack_timer <= 0.0:
 				attack_lunges_remaining -= 1
 				if attack_lunges_remaining > 0:
