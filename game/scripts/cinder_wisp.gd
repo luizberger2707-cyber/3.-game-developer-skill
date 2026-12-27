@@ -14,6 +14,8 @@ enum AttackState { HOVER, WINDUP, COOLDOWN }
 @export var ember_cooldown: float = 3.2
 @export var ember_lead_time: float = 0.22
 @export var maximum_aim_lead: float = 72.0
+@export var post_shot_reposition_duration: float = 0.46
+@export var post_shot_reposition_distance: float = 54.0
 @export var ember_projectile_scene: PackedScene = preload("res://scenes/cinder_ember.tscn")
 
 var health: int = 2
@@ -22,6 +24,8 @@ var phase: float = 0.0
 var hurt_timer: float = 0.0
 var attack_timer: float = 0.0
 var attack_cooldown_timer: float = 0.8
+var reposition_timer: float = 0.0
+var reposition_offset: Vector2 = Vector2.ZERO
 var attack_state: AttackState = AttackState.HOVER
 var target: Node2D
 var facing: int = 1
@@ -41,6 +45,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	phase += delta
 	attack_cooldown_timer = maxf(attack_cooldown_timer - delta, 0.0)
+	reposition_timer = maxf(reposition_timer - delta, 0.0)
 	var players := get_tree().get_nodes_in_group("player")
 	if not players.is_empty():
 		target = players[0] as Node2D
@@ -58,6 +63,8 @@ func _physics_process(delta: float) -> void:
 	var desired := origin + Vector2(sin(phase * 0.7) * 55.0, sin(phase * 1.8) * hover_height)
 	if has_target and target_distance < detection_range:
 		desired = target.global_position + preferred_retreat_offset(global_position, target.global_position, preferred_distance)
+	if reposition_timer > 0.0:
+		desired += reposition_offset * reposition_weight(reposition_timer, post_shot_reposition_duration)
 	if attack_state == AttackState.WINDUP:
 		_update_aim_telegraph()
 		var charge_pulse := 1.0 + (sin(phase * 9.0) + 1.0) * 0.08
@@ -66,6 +73,8 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		if attack_timer <= 0.0:
 			_fire_ember()
+			reposition_offset = post_shot_reposition_offset(facing, post_shot_reposition_distance, 18.0)
+			reposition_timer = maxf(post_shot_reposition_duration, 0.0)
 			charge_halo.visible = false
 			aim_line.visible = false
 			attack_state = AttackState.COOLDOWN
@@ -150,6 +159,17 @@ static func predicted_ember_target(target_position: Vector2, target_velocity: Ve
 	elif limit <= 0.0:
 		lead = Vector2.ZERO
 	return target_position + lead
+
+static func post_shot_reposition_offset(enemy_facing: int, distance: float = 54.0, vertical_offset: float = 18.0) -> Vector2:
+	var away_direction := -signi(enemy_facing)
+	if away_direction == 0:
+		away_direction = -1
+	return Vector2(float(away_direction) * absf(distance), -absf(vertical_offset))
+
+static func reposition_weight(time_remaining: float, total_duration: float) -> float:
+	if total_duration <= 0.0:
+		return 0.0
+	return clampf(time_remaining / total_duration, 0.0, 1.0)
 
 static func interrupted_attack_cooldown() -> float:
 	return 1.1
