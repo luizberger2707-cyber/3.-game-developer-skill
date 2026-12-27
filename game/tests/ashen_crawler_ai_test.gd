@@ -4,6 +4,23 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var enemy_paths := [
+		"abyssal_skitter", "anchor_guard", "bog_maskling", "bone_scuttler",
+		"brine_stalker", "capling", "frost_ram", "petal_echo",
+		"phase_shade", "polarity_drone", "sky_sentinel", "slag_walker", "vellum_wisp"
+	]
+	var observed_speeds: Array[float] = []
+	for enemy_id in enemy_paths:
+		var enemy_scene := load("res://scenes/enemies/%s.tscn" % enemy_id) as PackedScene
+		assert(enemy_scene != null, "Missing enemy scene: " + enemy_id)
+		var profile := enemy_scene.instantiate() as AshenCrawler
+		assert(profile.detection_range > 0.0 and profile.lose_target_range >= profile.detection_range)
+		assert(profile.chase_speed > 0.0 and profile.engage_distance > 0.0)
+		observed_speeds.append(profile.chase_speed)
+		profile.free()
+	observed_speeds.sort()
+	assert(observed_speeds[0] < observed_speeds[-1], "Enemy roster should contain distinct pursuit speeds")
+
 	var packed := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
 	assert(packed != null, "Bone Scuttler scene must load")
 	var enemy := packed.instantiate() as AshenCrawler
@@ -33,5 +50,5 @@ func _run() -> void:
 	player.queue_free()
 	enemy.queue_free()
 	await process_frame
-	print("PASS: Common enemy acquires, tracks, turns toward and loses Veyr at the intended ranges.")
+	print("PASS: 13 enemy profiles validated; pursuit, turning, engagement distance and target leash verified.")
 	quit(0)
