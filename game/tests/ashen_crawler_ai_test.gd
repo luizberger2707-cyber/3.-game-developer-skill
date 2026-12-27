@@ -60,6 +60,20 @@ func _run() -> void:
 	assert(non_caller.alert_hearing_range < caller.alert_hearing_range, "Enemy hearing should vary by archetype")
 	caller.free()
 	non_caller.free()
+	assert(AshenCrawler.flank_goal_x(200.0, -1.0, 60.0) == 140.0, "Left-side flanker should approach from the left")
+	assert(AshenCrawler.flank_goal_x(200.0, 1.0, 60.0) == 260.0, "Right-side flanker should approach from the right")
+	assert(AshenCrawler.flank_goal_x(200.0, 0.0, 60.0) == 140.0, "Zero flank side should resolve to a stable left approach")
+	var flanker_scene := load("res://scenes/enemies/petal_echo.tscn") as PackedScene
+	var flanker := flanker_scene.instantiate() as AshenCrawler
+	flanker._apply_combat_approach_profile()
+	assert(flanker.uses_flanking_approach and flanker.preferred_flank_distance == 72.0, "Petal Echo should use its flanking approach profile")
+	var direct_scene := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
+	var direct_enemy := direct_scene.instantiate() as AshenCrawler
+	direct_enemy._apply_combat_approach_profile()
+	assert(not direct_enemy.uses_flanking_approach, "Bone Scuttler should keep its direct approach")
+	flanker.free()
+	direct_enemy.free()
+
 	assert(AshenCrawler.is_within_alert_range(Vector2(100, 0), Vector2.ZERO, 100.0), "Enemy at the hearing boundary should receive an alert")
 	assert(not AshenCrawler.is_within_alert_range(Vector2(101, 0), Vector2.ZERO, 100.0), "Enemy outside hearing range should not receive an alert")
 	var alert_scene := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
@@ -72,8 +86,10 @@ func _run() -> void:
 	assert(alert_receiver.investigate_timer > 0.0, "Alerted enemy should start an investigation window")
 	alert_receiver.global_position = Vector2(140, 0)
 	assert(not alert_receiver.receive_alert(Vector2.ZERO), "Enemy outside hearing range should ignore an alert")
-	alert_receiver.target = player
+	var engaged_target := Node2D.new()
+	alert_receiver.target = engaged_target
 	assert(not alert_receiver.receive_alert(Vector2.ZERO), "Alert should not overwrite an enemy's existing target")
+	engaged_target.free()
 	alert_receiver.free()
 
 	var double_scene := load("res://scenes/enemies/brine_stalker.tscn") as PackedScene
