@@ -39,5 +39,31 @@ func _run() -> void:
 	assert(health_signal_count[0] == 1 and charge_signal_count[0] == 1,
 		"HUD signals must update both health and healing charges.")
 
-	print("PASS: checkpoints restore health, healing charges, respawn position, movement and brief protection.")
+	# Region-entry spawns must become persistent fallback checkpoints after transition.
+	var previous_save_path := RegionProgression.save_path
+	RegionProgression.save_path = "user://checkpoint_progression_test.cfg"
+	var region_entry := Vector2(1840.0, 416.0)
+	RegionProgression.capture_player_state(player, region_entry)
+	assert(RegionProgression.consume_pending_spawn() == region_entry,
+		"Region transition must return its requested spawn position.")
+	assert(RegionProgression.has_checkpoint and RegionProgression.checkpoint_position == region_entry,
+		"Consuming a region-entry spawn must promote it to a fallback checkpoint.")
+
+	# Simulate loading another scene: the player's default checkpoint must be replaced by the saved one.
+	RegionProgression.checkpoint_position = Vector2(-420.0, 250.0)
+	RegionProgression.has_checkpoint = false
+	RegionProgression.load_progress()
+	RegionProgression.apply_player_state(player)
+	assert(player.checkpoint_position == region_entry,
+		"Checkpoint position must survive save/load and be applied to a newly created player.")
+
+	# A later shrine activation replaces the region-entry fallback checkpoint.
+	var shrine_spawn := Vector2(2320.0, 192.0)
+	RegionProgression.capture_player_state(player, shrine_spawn)
+	RegionProgression.apply_player_state(player)
+	assert(player.checkpoint_position == shrine_spawn,
+		"Activating a shrine must replace the region-entry fallback checkpoint.")
+	RegionProgression.save_path = previous_save_path
+
+	print("PASS: checkpoints refill health and charges, protect briefly, and persist shrine/region-entry respawn positions.")
 	quit(0)
