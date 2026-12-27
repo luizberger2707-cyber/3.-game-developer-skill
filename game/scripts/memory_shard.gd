@@ -11,6 +11,7 @@ signal collected
 var taken: bool = false
 var _idle_time: float = 0.0
 var _base_y: float = 0.0
+var _resonance_active: bool = false
 
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var visual: Polygon2D = $Visual
@@ -20,13 +21,12 @@ var _base_y: float = 0.0
 func _ready() -> void:
 	_base_y = position.y
 	body_entered.connect(_on_body_entered)
-	var has_resonance := RegionProgression.unlocked_abilities.has("Ressonância")
-	collision_shape.scale = Vector2.ONE * (resonance_radius_multiplier if has_resonance else 1.0)
-	resonance_halo.visible = has_resonance
+	_update_resonance_state(true)
 
 func _process(delta: float) -> void:
 	if taken:
 		return
+	_update_resonance_state()
 	_idle_time += delta
 	position.y = _base_y + sin(_idle_time * idle_pulse_speed) * idle_bob_height
 	visual.rotation = sin(_idle_time * idle_pulse_speed * 0.55) * 0.08
@@ -34,6 +34,17 @@ func _process(delta: float) -> void:
 	if resonance_halo.visible:
 		var pulse := 1.0 + (sin(_idle_time * idle_pulse_speed) + 1.0) * 0.045
 		resonance_halo.scale = Vector2.ONE * pulse
+
+
+func _update_resonance_state(force: bool = false) -> void:
+	var unlocked := RegionProgression.unlocked_abilities.has("Ressonância")
+	if not force and unlocked == _resonance_active:
+		return
+	_resonance_active = unlocked
+	collision_shape.scale = Vector2.ONE * (resonance_radius_multiplier if unlocked else 1.0)
+	resonance_halo.visible = unlocked
+	if unlocked:
+		resonance_halo.modulate.a = 1.0
 
 func _on_body_entered(body: Node2D) -> void:
 	if taken or not body.is_in_group("player"):
