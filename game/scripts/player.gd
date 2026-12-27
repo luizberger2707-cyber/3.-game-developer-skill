@@ -318,7 +318,7 @@ func _handle_movement(delta: float) -> void:
 			velocity.y = wall_slide_vertical_speed(velocity.y, wall_slide_speed)
 	if Input.is_action_just_pressed("jump"):
 		jump_buffer_timer = jump_buffer_time
-	if jump_buffer_timer > 0.0 and wall_coyote_timer > 0.0 and absf(last_wall_normal.x) > 0.7:
+	if jump_buffer_timer > 0.0 and wall_jump_is_available(wall_coyote_timer, last_wall_normal):
 		var launch := wall_jump_velocity(last_wall_normal, wall_jump_horizontal_speed, wall_jump_vertical_speed)
 		velocity = launch
 		facing = signi(launch.x)
@@ -341,6 +341,9 @@ func _handle_movement(delta: float) -> void:
 		jump_tween.tween_property(body_visual, "modulate", Color.WHITE, 0.22)
 	if Input.is_action_just_released("jump") and velocity.y < -180.0:
 		velocity.y *= 0.48
+
+static func wall_jump_is_available(grace_remaining: float, wall_normal: Vector2) -> bool:
+	return grace_remaining > 0.0 and absf(wall_normal.x) > 0.7
 
 static func wall_slide_vertical_speed(current_speed: float, maximum_speed: float = 185.0) -> float:
 	if current_speed < 0.0:
