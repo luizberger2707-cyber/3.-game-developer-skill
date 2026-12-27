@@ -110,6 +110,7 @@ var investigate_timer: float = 0.0
 var sentinel_guard_windup_timer: float = 0.0
 var sentinel_guard_timer: float = 0.0
 var sentinel_guard_cooldown_timer: float = 1.8
+var vellum_phase_step_cooldown: float = 0.0
 var anchor_guard_windup_timer: float = 0.0
 var anchor_guard_timer: float = 0.0
 var anchor_guard_cooldown_timer: float = 1.2
@@ -145,6 +146,7 @@ static func is_target_in_attack_lane(enemy_position: Vector2, target_position: V
 func _physics_process(delta: float) -> void:
 	_update_target_state(get_tree().get_first_node_in_group("player") as Node2D)
 	attack_cooldown_timer = maxf(attack_cooldown_timer - delta, 0.0)
+	vellum_phase_step_cooldown = maxf(vellum_phase_step_cooldown - delta, 0.0)
 	wall_recovery_timer = maxf(wall_recovery_timer - delta, 0.0)
 	investigate_timer = maxf(investigate_timer - delta, 0.0)
 	if sentinel_guard_windup_timer > 0.0:
@@ -461,6 +463,11 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		hurt_flash_timer = 0.08
 		visual.modulate = Color(0.7, 0.94, 1.0, 1.0)
 		return
+	if String(name) == "VellumWisp" and vellum_phase_step_cooldown <= 0.0:
+		var phase_step := vellum_phase_step_offset(attack_direction)
+		if not test_move(global_transform, phase_step):
+			global_position += phase_step
+			vellum_phase_step_cooldown = 2.8
 	if anchor_guard_windup_timer > 0.0:
 		anchor_guard_windup_timer = 0.0
 	if anchor_guard_timer > 0.0:
@@ -486,6 +493,12 @@ func take_damage(amount: int, attack_direction: int) -> void:
 			QuestManager.report_enemy_defeated(enemy_id)
 		defeated.emit()
 		queue_free()
+
+static func vellum_phase_step_offset(incoming_attack_direction: int, distance: float = 82.0) -> Vector2:
+	var retreat_direction := -signi(incoming_attack_direction)
+	if retreat_direction == 0:
+		retreat_direction = -1
+	return Vector2(float(retreat_direction) * absf(distance), 0.0)
 
 static func frost_ram_impact_velocity(player_position: Vector2, ram_position: Vector2, ram_facing: int) -> Vector2:
 	var horizontal_direction := signf(player_position.x - ram_position.x)
