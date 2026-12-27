@@ -215,6 +215,13 @@ func _run() -> void:
 	enemy._update_target_state(player)
 	assert(enemy.target == player and is_zero_approx(enemy.investigate_timer), "Enemy should reacquire the player and stop investigating")
 
+	assert(AshenCrawler.vellum_phase_step_offset(1) == Vector2(-82.0, 0.0),
+		"Vellum Wisp should evade to the left of a right-facing strike")
+	assert(AshenCrawler.vellum_phase_step_offset(-1) == Vector2(82.0, 0.0),
+		"Vellum Wisp should evade to the right of a left-facing strike")
+	assert(AshenCrawler.vellum_phase_step_offset(0) == Vector2(-82.0, 0.0),
+		"Vellum Wisp should use a stable fallback when attack direction is neutral")
+
 	var ram_impact_right := AshenCrawler.frost_ram_impact_velocity(Vector2(80, 0), Vector2.ZERO, 1)
 	var ram_impact_left := AshenCrawler.frost_ram_impact_velocity(Vector2(-80, 0), Vector2.ZERO, -1)
 	assert(ram_impact_right.x == 420.0 and ram_impact_right.y == -240.0,
