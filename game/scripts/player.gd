@@ -14,6 +14,10 @@ signal charges_changed(current: int, maximum: int)
 @export var max_fall_speed: float = 950.0
 @export var coyote_time: float = 0.12
 @export var jump_buffer_time: float = 0.14
+@export var wall_slide_speed: float = 185.0
+@export var wall_jump_horizontal_speed: float = 390.0
+@export var wall_jump_vertical_speed: float = -560.0
+@export var wall_jump_input_lock: float = 0.18
 
 @export_category("Abilities")
 @export var dash_speed: float = 760.0
@@ -35,6 +39,7 @@ var heal_charges: int = 1
 var coyote_timer: float = 0.0
 var air_jumps_used: int = 0
 var jump_buffer_timer: float = 0.0
+var wall_jump_lock_timer: float = 0.0
 var facing: int = 1
 var surface_friction_multiplier: float = 1.0
 var movement_speed_multiplier: float = 1.0
@@ -281,6 +286,7 @@ func _update_timers(delta: float) -> void:
 	dash_cooldown_timer = maxf(dash_cooldown_timer - delta, 0.0)
 	if dash_timer > 0.0:
 		dash_timer = maxf(dash_timer - delta, 0.0)
+	wall_jump_lock_timer = maxf(wall_jump_lock_timer - delta, 0.0)
 	if attack_timer > 0.0:
 		attack_timer = maxf(attack_timer - delta, 0.0)
 		if attack_timer == 0.0:
@@ -289,19 +295,31 @@ func _update_timers(delta: float) -> void:
 
 func _handle_movement(delta: float) -> void:
 	var input_axis := Input.get_axis("move_left", "move_right")
-	if input_axis != 0.0:
-		facing = 1 if input_axis > 0.0 else -1
-		body_visual.scale.x = float(facing)
-		velocity.x = move_toward(velocity.x, input_axis * move_speed * movement_speed_multiplier, (ground_acceleration * surface_friction_multiplier if is_on_floor() else air_acceleration) * delta)
-	else:
-		velocity.x = move_toward(velocity.x, 0.0, (ground_friction * surface_friction_multiplier if is_on_floor() else air_acceleration * 0.35) * delta)
+	if wall_jump_lock_timer <= 0.0:
+		if input_axis != 0.0:
+			facing = 1 if input_axis > 0.0 else -1
+			body_visual.scale.x = float(facing)
+			velocity.x = move_toward(velocity.x, input_axis * move_speed * movement_speed_multiplier, (ground_acceleration * surface_friction_multiplier if is_on_floor() else air_acceleration) * delta)
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, (ground_friction * surface_friction_multiplier if is_on_floor() else air_acceleration * 0.35) * delta)
 	if is_on_floor():
 		air_jumps_used = 0
 	else:
 		velocity.y = minf(velocity.y + gravity * gravity_multiplier * delta, max_fall_speed)
+		if is_on_wall() and input_axis != 0.0 and signf(input_axis) == -signf(get_wall_normal().x):
+			velocity.y = wall_slide_vertical_speed(velocity.y, wall_slide_speed)
 	if Input.is_action_just_pressed("jump"):
 		jump_buffer_timer = jump_buffer_time
-	if jump_buffer_timer > 0.0 and coyote_timer > 0.0:
+	if jump_buffer_timer > 0.0 and is_on_wall() and absf(get_wall_normal().x) > 0.7:
+		var launch := wall_jump_velocity(get_wall_normal(), wall_jump_horizontal_speed, wall_jump_vertical_speed)
+		velocity = launch
+		facing = signi(launch.x)
+		body_visual.scale.x = float(facing)
+		wall_jump_lock_timer = wall_jump_input_lock
+		jump_buffer_timer = 0.0
+		coyote_timer = 0.0
+		air_jumps_used = 0
+	elif jump_buffer_timer > 0.0 and coyote_timer > 0.0:
 		velocity.y = jump_velocity
 		jump_buffer_timer = 0.0
 		coyote_timer = 0.0
@@ -314,6 +332,17 @@ func _handle_movement(delta: float) -> void:
 		jump_tween.tween_property(body_visual, "modulate", Color.WHITE, 0.22)
 	if Input.is_action_just_released("jump") and velocity.y < -180.0:
 		velocity.y *= 0.48
+
+static func wall_slide_vertical_speed(current_speed: float, maximum_speed: float = 185.0) -> float:
+	if current_speed < 0.0:
+		return current_speed
+	return minf(current_speed, maxf(maximum_speed, 0.0))
+
+static func wall_jump_velocity(wall_normal: Vector2, horizontal_speed: float = 390.0, vertical_speed: float = -560.0) -> Vector2:
+	var away_direction := signf(wall_normal.x)
+	if is_zero_approx(away_direction):
+		away_direction = -1.0
+	return Vector2(away_direction * clampf(absf(horizontal_speed), 180.0, 520.0), clampf(vertical_speed, -720.0, -360.0))
 
 func _has_ability(ability_id: String) -> bool:
 	return RegionProgression.unlocked_abilities.has(ability_id)
