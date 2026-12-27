@@ -67,8 +67,13 @@ def main() -> None:
                 assert room_name in region_rooms[room_region], f"{quest_id}/{objective_id}: unknown room {room_name}"
             elif parts[0] == "boss":
                 assert len(parts) == 2 and parts[1] in boss_ids, f"{quest_id}/{objective_id}: unknown boss event {event}"
-            elif parts[0] in {"enemy", "npc_objective"}:
+            elif parts[0] == "enemy":
                 assert len(parts) == 2 and parts[1], f"{quest_id}/{objective_id}: malformed event {event}"
+            elif parts[0] == "npc_objective":
+                assert len(parts) == 2 and parts[1], f"{quest_id}/{objective_id}: malformed event {event}"
+                assert parts[1] == quest["giver"], (
+                    f"{quest_id}/{objective_id}: NPC objective target {parts[1]} does not match giver {quest['giver']}"
+                )
             else:
                 assert len(parts) == 1, f"{quest_id}/{objective_id}: malformed secret-cache event {event}"
 
