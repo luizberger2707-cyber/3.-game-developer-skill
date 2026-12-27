@@ -106,3 +106,4 @@ This repository contains a growing playable foundation and connected progression
 - First-time discovery of each canonical room awards 2 persistent fragments. The regional HUD announces the reward, and repeated visits cannot farm the same room reward.
 
 - Emerald Forest now hides a one-time collectible cache above the central canopy platform. Opening it permanently records the secret, awards 25 fragments and adds a Forest Seed relic to the inventory; revisiting cannot duplicate the reward.
+- Newly collected relics refresh an already-open inventory immediately, and the world map reports the total number of discovered secret caches.
