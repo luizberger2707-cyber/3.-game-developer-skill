@@ -87,7 +87,7 @@ func _on_quest_updated(quest_id: String, status: String) -> void:
 func _on_room_discovered(discovered_region: String, room_name: String) -> void:
 	if discovered_region != region_id:
 		return
-	_show_message("ÁREA DESCOBERTA: " + room_name, 3.5)
+	_show_message("ÁREA DESCOBERTA: " + room_name + "  •  +" + str(RegionProgression.ROOM_DISCOVERY_FRAGMENT_REWARD) + " FRAGMENTOS", 4.0)
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	health_label.text = LocaleManager.tr_key("health") + "  " + "◆ ".repeat(current) + "◇ ".repeat(maximum - current)
