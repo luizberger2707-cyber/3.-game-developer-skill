@@ -30,6 +30,17 @@ func _run() -> void:
 	assert(projectile.visual.scale.x > 1.0, "A parried projectile should become easier to read")
 	assert(not projectile.parry_from_player(Vector2.ZERO, 1), "A returning projectile must reject a second parry")
 	projectile.queue_free()
+	var impact_projectile := projectile_scene.instantiate() as BossProjectile
+	root.add_child(impact_projectile)
+	await process_frame
+	impact_projectile._consume()
+	assert(impact_projectile.consumed, "An impact should enter the one-shot consume state")
+	assert(not impact_projectile.monitoring, "Consumed projectiles must stop detecting new collisions")
+	assert(BossProjectile.impact_fade_duration() > 0.0 and BossProjectile.impact_fade_duration() <= 0.25,
+		"Projectile impact feedback should be brief and bounded")
+	await create_timer(BossProjectile.impact_fade_duration() + 0.08).timeout
+	await process_frame
+	assert(not is_instance_valid(impact_projectile), "Consumed projectiles should be freed after their visual fade")
 	var player_scene := load("res://scenes/player.tscn") as PackedScene
 	assert(player_scene != null, "Player scene should load for melee integration")
 	var player := player_scene.instantiate() as VeyrController
