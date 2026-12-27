@@ -343,7 +343,7 @@ func _physics_process(delta: float) -> void:
 				attack_index += 1
 				attack_cooldown = cooldown_for_boss_pattern(str(definition.pattern), phase)
 				if not echo_replay_active:
-				attack_area.set_deferred("monitoring", false)
+					attack_area.set_deferred("monitoring", false)
 	move_and_slide()
 func _begin_telegraph() -> void:
 	state = "tell"
