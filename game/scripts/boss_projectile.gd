@@ -4,6 +4,8 @@ class_name BossProjectile
 @export var speed: float = 310.0
 @export var damage: int = 1
 @export var lifetime: float = 4.0
+@export var parry_return_multiplier: float = 1.45
+@export var return_spin_speed: float = 7.5
 
 var direction: Vector2 = Vector2.LEFT
 var remaining_lifetime: float
@@ -13,12 +15,18 @@ var source_boss: Node2D
 var was_parried: bool = false
 var return_delay: float = -1.0
 var returning: bool = false
+var return_visual_active: bool = false
 
-static func return_velocity(projectile_position: Vector2, owner_position: Vector2, projectile_speed: float) -> Vector2:
+@onready var visual: Polygon2D = $Visual
+
+static func return_speed_multiplier(base_multiplier: float = 1.45) -> float:
+	return clampf(base_multiplier, 1.0, 1.8)
+
+static func return_velocity(projectile_position: Vector2, owner_position: Vector2, projectile_speed: float, speed_multiplier: float = 1.25) -> Vector2:
 	var offset := owner_position - projectile_position
 	if offset.length_squared() <= 0.001:
 		return Vector2.ZERO
-	return offset.normalized() * maxf(0.0, projectile_speed) * 1.25
+	return offset.normalized() * maxf(0.0, projectile_speed) * return_speed_multiplier(speed_multiplier)
 
 static func can_damage_player(is_returning: bool) -> bool:
 	return not is_returning
@@ -40,6 +48,7 @@ func parry_from_player(_player_position: Vector2, _player_facing: int) -> bool:
 	return_delay = -1.0
 	returning = true
 	was_parried = true
+	_set_return_visual(true)
 	return true
 
 func _ready() -> void:
@@ -51,6 +60,7 @@ func _physics_process(delta: float) -> void:
 		return_delay -= delta
 		if return_delay <= 0.0:
 			returning = true
+			_set_return_visual(false)
 	if returning:
 		if not is_instance_valid(return_target):
 			queue_free()
@@ -64,12 +74,19 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 			return
 		direction = to_owner.normalized()
-		global_position += return_velocity(global_position, return_target.global_position, speed) * delta
+		global_position += return_velocity(global_position, return_target.global_position, speed, parry_return_multiplier if was_parried else 1.25) * delta
+		if return_visual_active:
+			visual.rotation += return_spin_speed * delta
 	else:
 		global_position += direction.normalized() * speed * delta
 	remaining_lifetime -= delta
 	if remaining_lifetime <= 0.0:
 		queue_free()
+
+func _set_return_visual(is_parry: bool) -> void:
+	return_visual_active = true
+	visual.color = Color(0.35, 0.88, 1.0, 1.0) if is_parry else Color(0.68, 0.86, 1.0, 1.0)
+	visual.scale = Vector2.ONE * (1.28 if is_parry else 1.12)
 
 func _on_body_entered(body: Node2D) -> void:
 	if impacted or not can_damage_player(returning) or not body.is_in_group("player"):
