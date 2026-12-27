@@ -23,6 +23,8 @@ var map_overlay: CanvasLayer
 func _ready() -> void:
 	MusicDirector.play_region(region_id)
 	RegionProgression.room_discovered.connect(_on_room_discovered)
+	QuestManager.objective_updated.connect(_on_quest_objective_updated)
+	QuestManager.quest_updated.connect(_on_quest_updated)
 	var first_rooms: Variant = RegionProgression.region_data(region_id).get("rooms", [])
 	if first_rooms is Array and not first_rooms.is_empty():
 		RegionProgression.discover_room(region_id, str(first_rooms[0]))
@@ -63,6 +65,24 @@ func _process(delta: float) -> void:
 		if _interact_with_story_npc():
 			return
 		_show_message("Explore a região e converse com seus habitantes.", 2.5)
+
+func _on_quest_objective_updated(quest_id: String, objective_id: String, current: int, required: int) -> void:
+	var state := QuestManager.get_quest_state(quest_id)
+	var objectives: Dictionary = state.get("objectives", {})
+	var objective: Dictionary = objectives.get(objective_id, {})
+	var description := str(objective.get("description", "Objetivo atualizado"))
+	_show_message("MISSÃO: " + description + " (%d/%d)" % [current, required], 3.5)
+
+func _on_quest_updated(quest_id: String, status: String) -> void:
+	var definition := QuestManager.get_quest_definition(quest_id)
+	var quest_title := str(definition.get("title", quest_id))
+	match status:
+		"active":
+			_show_message("MISSÃO INICIADA: " + quest_title, 4.0)
+		"ready_to_claim":
+			_show_message("OBJETIVOS CONCLUÍDOS: " + quest_title + ". Volte ao personagem!", 5.0)
+		"completed":
+			_show_message("MISSÃO CONCLUÍDA: " + quest_title, 5.0)
 
 func _on_room_discovered(discovered_region: String, room_name: String) -> void:
 	if discovered_region != region_id:
