@@ -29,7 +29,8 @@ A 2D action Metroidvania built with Godot 4.3+.
 - NPC conversations can start and turn in persistent journal quests; 28 questlines are currently catalogued.
 - Quest progress can come from enemy defeats, boss victories, room discovery and collectible evidence.
 - NPC markers show available, active and reward-ready quests. The journal displays objectives and rewards.
-- The world map shows visited regions, discovered rooms and unlocked routes.
+- The world map shows visited regions, discovered rooms, unlocked routes, awakened abilities and each region guardian's defeat status.
+- Regional boss victories are saved in world progression; revisiting a cleared region no longer respawns its guardian.
 - Defeating regional bosses can unlock traversal abilities; the Return Wing grants a mid-air double jump.
 - The Shrine activates a checkpoint and restores health.
 - Player state, region progression, quest progress and collected evidence are saved in separate `user://` configuration files.
