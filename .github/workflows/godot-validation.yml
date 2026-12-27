@@ -18,7 +18,8 @@ on:
 
 concurrency:
   group: godot-validation-${{ github.ref }}
-  cancel-in-progress: true
+  # Let validation finish; rapid commits should not cancel the only full Godot test run.
+  cancel-in-progress: false
 
 jobs:
   validate:
