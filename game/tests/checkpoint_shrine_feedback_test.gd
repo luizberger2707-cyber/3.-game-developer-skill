@@ -52,6 +52,21 @@ func _run() -> void:
 	other_shrine._on_body_exited(player)
 	assert(other_shrine.player_inside == null,
 		"Leaving a shrine should hide its purchase prompt and clear the nearby player.")
+	var previous_currency := QuestManager.currency
+	QuestManager.currency = 8
+	player.heal_charges = 0
+	assert(other_shrine.purchase_heal_charge(player),
+		"An eligible player should be able to buy one healing charge at a shrine.")
+	assert(player.heal_charges == 1 and QuestManager.currency == 0,
+		"A successful purchase should grant one charge and deduct exactly eight fragments.")
+	assert(not other_shrine.purchase_heal_charge(player),
+		"An unaffordable purchase should not grant a healing charge.")
+	QuestManager.currency = 20
+	player.heal_charges = player.max_heal_charges
+	assert(not other_shrine.purchase_heal_charge(player),
+		"A player at maximum healing capacity should not spend fragments.")
+	QuestManager.currency = previous_currency
+	QuestManager.save_progress()
 
 	saved_shrine.queue_free()
 	other_shrine.queue_free()
