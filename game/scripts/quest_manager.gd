@@ -72,6 +72,22 @@ func has_quests_for_npc(npc_id: String) -> bool:
 			return true
 	return false
 
+func has_available_for_npc(npc_id: String) -> bool:
+	var definitions: Dictionary = catalog.get("quests", {})
+	for quest_id in definitions.keys():
+		var definition: Dictionary = definitions[quest_id]
+		if str(definition.get("giver", "")) == npc_id and can_start_quest(str(quest_id)):
+			return true
+	return false
+
+func has_ready_to_claim_for_npc(npc_id: String) -> bool:
+	var definitions: Dictionary = catalog.get("quests", {})
+	for quest_id in definitions.keys():
+		var definition: Dictionary = definitions[quest_id]
+		if str(definition.get("giver", "")) == npc_id and get_quest_status(str(quest_id)) == "ready_to_claim":
+			return true
+	return false
+
 func has_active_for_npc(npc_id: String) -> bool:
 	var definitions: Dictionary = catalog.get("quests", {})
 	for quest_id in definitions.keys():
