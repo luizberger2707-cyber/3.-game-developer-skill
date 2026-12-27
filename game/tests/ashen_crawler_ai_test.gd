@@ -48,16 +48,30 @@ func _run() -> void:
 	sentinel.free()
 	scuttler.free()
 
+	var caller_scene := load("res://scenes/enemies/sky_sentinel.tscn") as PackedScene
+	var caller := caller_scene.instantiate() as AshenCrawler
+	caller._apply_alert_profile()
+	assert(caller.can_call_reinforcements, "Sky Sentinel should call nearby reinforcements")
+	assert(caller.alert_broadcast_range == 360.0, "Sky Sentinel should use its configured broadcast range")
+	var non_caller_scene := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
+	var non_caller := non_caller_scene.instantiate() as AshenCrawler
+	non_caller._apply_alert_profile()
+	assert(not non_caller.can_call_reinforcements, "Bone Scuttler should investigate without calling reinforcements")
+	assert(non_caller.alert_hearing_range < caller.alert_hearing_range, "Enemy hearing should vary by archetype")
+	caller._alert_nearby_enemies(Vector2.ZERO)
+	caller.free()
+	non_caller.free()
 	assert(AshenCrawler.is_within_alert_range(Vector2(100, 0), Vector2.ZERO, 100.0), "Enemy at the hearing boundary should receive an alert")
 	assert(not AshenCrawler.is_within_alert_range(Vector2(101, 0), Vector2.ZERO, 100.0), "Enemy outside hearing range should not receive an alert")
 	var alert_scene := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
 	var alert_receiver := alert_scene.instantiate() as AshenCrawler
-	alert_receiver.global_position = Vector2(150, 0)
+	alert_receiver._apply_alert_profile()
+	alert_receiver.global_position = Vector2(100, 0)
 	assert(alert_receiver.receive_alert(Vector2.ZERO), "Nearby enemy should accept an alert")
 	assert(alert_receiver.has_last_known_target_position, "Alerted enemy should remember the reported location")
 	assert(alert_receiver.last_known_target_position == Vector2.ZERO, "Alerted enemy should investigate the reported location")
 	assert(alert_receiver.investigate_timer > 0.0, "Alerted enemy should start an investigation window")
-	alert_receiver.global_position = Vector2(250, 0)
+	alert_receiver.global_position = Vector2(140, 0)
 	assert(not alert_receiver.receive_alert(Vector2.ZERO), "Enemy outside hearing range should ignore an alert")
 	alert_receiver.target = player
 	assert(not alert_receiver.receive_alert(Vector2.ZERO), "Alert should not overwrite an enemy's existing target")
