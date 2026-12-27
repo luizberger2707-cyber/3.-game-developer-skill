@@ -89,9 +89,33 @@ static func _contains_any(value: String, terms: Array) -> bool:
 
 static func projectile_count_for_move(move_name: String) -> int:
 	var move := move_name.to_lower()
-	if _contains_any(move, ["fan", "grid", "shards", "paired"]):
+	if _contains_any(move, ["fan", "grid", "shards"]):
 		return 3
+	if _contains_any(move, ["paired", "double", "echo"]):
+		return 2
 	return 1
+
+static func projectile_spread_for_move(move_name: String) -> float:
+	var move := move_name.to_lower()
+	if move.contains("fan"):
+		return 0.34
+	if move.contains("grid"):
+		return 0.22
+	if move.contains("shard"):
+		return 0.16
+	if move.contains("paired") or move.contains("echo"):
+		return 0.26
+	return 0.0
+
+static func projectile_speed_for_move(move_name: String) -> float:
+	var move := move_name.to_lower()
+	if move.contains("memory") or move.contains("spore") or move.contains("orb"):
+		return 245.0
+	if move.contains("line") or move.contains("beam") or move.contains("bolt"):
+		return 390.0
+	if move.contains("shard") or move.contains("fan"):
+		return 330.0
+	return 310.0
 
 static func hazard_count_for_move(move_name: String) -> int:
 	var move := move_name.to_lower()
@@ -314,7 +338,8 @@ func _spawn_projectiles() -> void:
 		if projectile == null:
 			continue
 		var spread_index := float(index) - float(projectile_count - 1) * 0.5
-		projectile.direction = base_direction.rotated(spread_index * 0.2)
+		projectile.direction = base_direction.rotated(spread_index * projectile_spread_for_move(current_move))
+		projectile.speed = projectile_speed_for_move(current_move)
 		parent.add_child(projectile)
 		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0)
 
