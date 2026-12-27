@@ -305,6 +305,8 @@ static func hazard_count_for_move(move_name: String) -> int:
 		return 2
 	if move == "ice_sweep":
 		return 3
+	if move == "current_drift":
+		return 2
 	if move == "shockwave":
 		return 3
 	if move.contains("lane_eruption"):
@@ -666,8 +668,8 @@ func _activate_attack() -> void:
 			_spawn_area_hazards()
 			attack_area.set_deferred("monitoring", false)
 		_:
-			# The Frozen Hour's sweep leaves delayed frost patches after its melee arc.
-			if boss_id == "frozen_hour" and current_move == "ice_sweep":
+			# Signature follow-ups keep the boss's main attack while adding readable arena pressure.
+			if (boss_id == "frozen_hour" and current_move == "ice_sweep") or (boss_id == "drowned_bell" and current_move == "current_drift"):
 				_spawn_area_hazards()
 			attack_area.set_deferred("monitoring", true)
 	if (is_echo_repeat_move(current_move) or has_phase_followup(boss_id, current_move, phase)) and move_family(current_move) not in ["ranged", "area"]:
