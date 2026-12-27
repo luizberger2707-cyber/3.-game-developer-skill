@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check every canonical room has exactly one discovery trigger in its playable scene."""
+"""Check every canonical room has one collision-backed, gap-free discovery trigger."""
 from __future__ import annotations
 
 import json
@@ -19,17 +19,22 @@ def scene_for(region_id: str) -> Path:
     return GAME / "scenes" / "regions" / f"{region_id}.tscn"
 
 
-def room_zones(scene_text: str) -> dict[str, list[str]]:
-    zones: dict[str, list[str]] = {}
+def room_zones(scene_text: str) -> dict[str, list[dict[str, object]]]:
+    zones: dict[str, list[dict[str, object]]] = {}
     blocks = re.split(r"(?=^\[node )", scene_text, flags=re.MULTILINE)
     for block in blocks:
-        if 'script = ExtResource(' not in block or 'room_name = ' not in block:
+        header = re.search(r'^\[node name="([^"]+)" type="Area2D" parent="\."\]', block, re.MULTILINE)
+        if not header or "room_name = " not in block:
             continue
         region_match = re.search(r'^region_id = "([^"]+)"$', block, re.MULTILINE)
         room_match = re.search(r'^room_name = "(.*)"$', block, re.MULTILINE)
-        if region_match and room_match:
-            room_name = json.loads('"' + room_match.group(1) + '"')
-            zones.setdefault(region_match.group(1), []).append(room_name)
+        position_match = re.search(r'^position = Vector2\(([-\d.]+), ([-\d.]+)\)$', block, re.MULTILINE)
+        assert region_match and room_match and position_match, f"{header.group(1)}: incomplete trigger metadata"
+        zones.setdefault(region_match.group(1), []).append({
+            "node": header.group(1),
+            "room": json.loads('"' + room_match.group(1) + '"'),
+            "x": float(position_match.group(1)),
+        })
     return zones
 
 
@@ -49,15 +54,43 @@ def main() -> None:
         assert "res://scripts/room_discovery_zone.gd" in scene_text, f"{region_id}: missing discovery script"
         actual = room_zones(scene_text).get(region_id, [])
         expected = region["rooms"]
-        assert len(actual) == len(set(actual)), f"{region_id}: duplicate discovery zones"
-        assert set(actual) == set(expected), (
-            f"{region_id}: room trigger mismatch; missing={sorted(set(expected) - set(actual))}, "
-            f"extra={sorted(set(actual) - set(expected))}"
+        names = [str(zone["room"]) for zone in actual]
+        assert len(names) == len(set(names)), f"{region_id}: duplicate discovery zones"
+        assert set(names) == set(expected), (
+            f"{region_id}: room trigger mismatch; missing={sorted(set(expected) - set(names))}, "
+            f"extra={sorted(set(names) - set(expected))}"
         )
+
+        blocks = re.split(r"(?=^\[node )", scene_text, flags=re.MULTILINE)
+        resources = {
+            match.group(1): float(match.group(2))
+            for match in re.finditer(
+                r'^\[sub_resource type="RectangleShape2D" id="([^"]+)"\]\nsize = Vector2\(([-\d.]+), ([-\d.]+)\)$',
+                scene_text, re.MULTILINE
+            )
+        }
+        for zone in actual:
+            node_name = str(zone["node"])
+            child = next((block for block in blocks
+                          if f'parent="{node_name}"' in block and 'type="CollisionShape2D"' in block), None)
+            assert child is not None, f"{region_id}/{zone['room']}: missing CollisionShape2D"
+            shape = re.search(r'^shape = SubResource\("([^"]+)"\)$', child, re.MULTILINE)
+            assert shape and shape.group(1) in resources, (
+                f"{region_id}/{zone['room']}: missing valid rectangle collision resource"
+            )
+
+        assert resources, f"{region_id}: no room discovery rectangle resources"
+        width = max(resources.values())
+        intervals = sorted((float(zone["x"]) - width / 2, float(zone["x"]) + width / 2) for zone in actual)
+        for left, right in zip(intervals, intervals[1:]):
+            assert right[0] <= left[1] + 0.5, (
+                f"{region_id}: discovery gap between x={left[1]:.1f} and x={right[0]:.1f}"
+            )
         checked += len(actual)
 
     print("ROOM DISCOVERY VALIDATION: PASS")
     print(f"Regions checked: {len(MANIFEST['regions'])} | Individual room triggers: {checked}")
+    print("Collision-backed triggers checked; horizontal discovery coverage has no gaps.")
 
 
 if __name__ == "__main__":
