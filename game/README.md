@@ -56,3 +56,6 @@ This repository contains a growing playable foundation and connected progression
 
 
 - Boss hazard hitboxes are disabled as soon as their active window ends, preventing lingering collision during cleanup.
+
+
+- During damage invulnerability, Veyr briefly flashes to communicate the protected window; incoming damage is clamped so negative values cannot restore health.
