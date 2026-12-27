@@ -33,6 +33,7 @@ func _run() -> void:
 	assert(collected_count[0] == 1, "A valid pickup should emit exactly one collection signal")
 	resonant_shard._on_body_entered(collector)
 	assert(collected_count[0] == 1, "Repeated overlap must not duplicate the pickup reward signal")
+	await process_frame
 	assert(not resonant_shard.monitoring, "Collected shards should stop monitoring new overlaps")
 	collector.queue_free()
 	RegionProgression.unlocked_abilities.erase("Ressonância")
