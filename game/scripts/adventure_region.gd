@@ -57,7 +57,7 @@ func _process(delta: float) -> void:
 	if message_timer > 0.0:
 		message_timer -= delta
 		if message_timer <= 0.0:
-			message_label.text = "A/D: mover   ESPAÇO: pular   J: atacar   SHIFT: impulso   Q: curar   E: falar   K: missões"
+			message_label.text = "A/D: mover   ESPAÇO: pular   J: atacar   SHIFT: impulso   Q: curar   E: falar   K: missões   I: inventário"
 	if Input.is_action_just_pressed("interact"):
 		if _interact_with_story_npc():
 			return
