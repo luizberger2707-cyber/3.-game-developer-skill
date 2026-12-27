@@ -8,6 +8,7 @@ class_name BossHazard
 var phase_number: int = 1
 var elapsed: float = 0.0
 var armed: bool = false
+var finished: bool = false
 var damaged_targets: Dictionary = {}
 var move_width_scale: float = 1.0
 var base_telegraph_duration: float = 0.68
@@ -150,6 +151,7 @@ func configure_for_move(move_name: String) -> void:
 		visual.modulate = base_warning_color
 
 @onready var visual: Polygon2D = $Visual
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 static func telegraph_for_phase(base_duration: float, phase_value: int) -> float:
 	return maxf(0.38, base_duration - 0.08 * float(maxi(0, phase_value - 1)))
@@ -172,6 +174,8 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 func _physics_process(delta: float) -> void:
+	if finished:
+		return
 	elapsed += delta
 	if not armed:
 		var phase_scale := 1.0 + 0.08 * float(maxi(0, phase_number - 1))
@@ -190,10 +194,19 @@ func _physics_process(delta: float) -> void:
 		var active_pulse := warning_pulse_scale(active_elapsed, 0.035)
 		visual.scale = Vector2.ONE * (1.0 + 0.08 * float(maxi(0, phase_number - 1))) * active_pulse
 	if armed and elapsed >= telegraph_duration + active_duration:
-		queue_free()
+		_finish_hazard()
+
+func _finish_hazard() -> void:
+	if finished:
+		return
+	finished = true
+	set_deferred("monitoring", false)
+	set_deferred("monitorable", false)
+	collision_shape.set_deferred("disabled", true)
+	queue_free()
 
 func _on_body_entered(body: Node2D) -> void:
-	if not armed or not body.is_in_group("player"):
+	if finished or not armed or not body.is_in_group("player"):
 		return
 	var target_id := body.get_instance_id()
 	if damaged_targets.has(target_id):
