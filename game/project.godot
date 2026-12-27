@@ -11,6 +11,7 @@ LocaleManager="*res://scripts/locale_manager.gd"
 SettingsManager="*res://scripts/settings_manager.gd"
 MusicDirector="*res://scripts/music_director.gd"
 RegionProgression="*res://scripts/region_progression.gd"
+QuestManager="*res://scripts/quest_manager.gd"
 
 [display]
 window/size/viewport_width=1280
