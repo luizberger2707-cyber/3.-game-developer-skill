@@ -688,6 +688,18 @@ static func hazard_spacing_for_phase(move_name: String, phase_number: int) -> fl
 	var phase_scale := minf(1.0 + float(maxi(0, phase_number - 1)) * 0.08, 1.24)
 	return hazard_spacing_for_move(move_name) * phase_scale
 
+static func verdant_stag_hazard_count(boss_identifier: String, move_name: String) -> int:
+	if boss_identifier == "verdant_stag" and move_name == "root_cleansing":
+		return 4
+	return hazard_count_for_move(move_name)
+
+static func verdant_stag_hazard_offset(boss_identifier: String, move_name: String, index: int, spacing: float) -> Vector2:
+	if boss_identifier == "verdant_stag" and move_name == "root_cleansing":
+		var side := -1.0 if index < 2 else 1.0
+		var lane := float(index % 2)
+		return Vector2(side * (1.35 + lane * 0.85) * spacing, 0.0)
+	return Vector2.ZERO
+
 static func signature_hazard_offset(boss_identifier: String, move_name: String, index: int, count: int, spacing: float) -> Vector2:
 	if boss_identifier == "glasswing_matriarch" and move_name == "glass_columns" and count > 1:
 		var centered_lane := float(index) - float(count - 1) * 0.5
@@ -716,7 +728,7 @@ static func hazard_offset_for_move(move_name: String, index: int, count: int, sp
 	return Vector2(centered_index * spacing, 0.0)
 
 func _spawn_area_hazards() -> void:
-	var hazard_count := hazard_count_for_move(current_move)
+	var hazard_count := verdant_stag_hazard_count(boss_id, current_move)
 	var center_x := global_position.x + float(facing) * 100.0
 	var center_y := global_position.y + 42.0
 	if target != null and is_instance_valid(target):
@@ -736,6 +748,7 @@ func _spawn_area_hazards() -> void:
 		hazard.rotation = hazard_rotation_for_move(current_move)
 		var spacing := hazard_spacing_for_phase(current_move, phase)
 		var arena_offset := signature_hazard_offset(boss_id, current_move, index, hazard_count, spacing)
+		arena_offset += verdant_stag_hazard_offset(boss_id, current_move, index, spacing)
 		hazard.global_position = Vector2(center_x, center_y) + arena_offset
 
 func _spawn_projectiles() -> void:
