@@ -9,6 +9,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var original_currency := QuestManager.currency
+	var original_quest_states := QuestManager.quest_states.duplicate(true)
 	var original_inventory := QuestManager.inventory.duplicate(true)
 	var original_secrets := RegionProgression.discovered_secrets.duplicate()
 	var original_region_save := RegionProgression.save_path
@@ -16,11 +17,13 @@ func _run() -> void:
 	RegionProgression.save_path = REGION_SAVE
 	QuestManager.save_path = QUEST_SAVE
 	RegionProgression.discovered_secrets.clear()
+	QuestManager.quest_states.clear()
 	QuestManager.currency = 0
 	QuestManager.inventory.clear()
 	QuestManager.save_progress()
 	RegionProgression.save_progress()
 
+	assert(QuestManager.start_quest("nima"), "Nima's secret cartography quest should start before collecting caches.")
 	var inventory_events: Array[String] = []
 	QuestManager.inventory_changed.connect(func(item_id: String, amount: int, total: int) -> void:
 		inventory_events.append("%s:%d:%d" % [item_id, amount, total])
@@ -58,6 +61,17 @@ func _run() -> void:
 	assert(QuestManager.currency == 25 and int(QuestManager.inventory.get("forest_seed_test", 0)) == 1,
 		"Duplicate discovery attempts must not change currency or inventory.")
 
+	assert(int(QuestManager.get_quest_state("nima").objectives.field_evidence.current) == 1,
+		"Finding the first cache must advance Nima's secret cartography quest.")
+	assert(RegionProgression.discover_secret("secret_cache_test_second", 0, ""),
+		"A second unique secret cache should be recorded.")
+	assert(RegionProgression.discover_secret("secret_cache_test_third", 0, ""),
+		"A third unique secret cache should be recorded.")
+	assert(int(QuestManager.get_quest_state("nima").objectives.field_evidence.current) == 3,
+		"Three unique cache discoveries must complete Nima's evidence objective.")
+	assert(QuestManager.get_quest_status("nima") == "ready_to_claim",
+		"Finding all three caches must make Nima's quest ready to claim.")
+
 	var progression_script := load("res://scripts/region_progression.gd")
 	var restored: Variant = progression_script.new()
 	restored.save_path = REGION_SAVE
@@ -66,6 +80,7 @@ func _run() -> void:
 	assert(restored.is_secret_discovered("secret_cache_test_unique"),
 		"Secret cache discoveries must survive a progression save/load cycle.")
 
+	QuestManager.quest_states = original_quest_states
 	QuestManager.currency = original_currency
 	QuestManager.inventory = original_inventory
 	QuestManager.save_path = original_quest_save
