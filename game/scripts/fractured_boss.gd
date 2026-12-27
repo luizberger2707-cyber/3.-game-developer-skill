@@ -476,6 +476,8 @@ func _physics_process(delta: float) -> void:
 				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
 			elif boss_id == "engine_regent" and current_move == "conveyor_push":
 				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
+			elif boss_id == "frozen_hour" and current_move == "ice_sweep":
+				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
 			else:
 				velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
 			_damage_overlapping_targets()
@@ -769,6 +771,8 @@ static func signature_attack_velocity(boss_identifier: String, move_name: String
 		return -direction * move_speed * 1.2
 	if boss_identifier == "engine_regent" and move_name == "conveyor_push":
 		return direction * move_speed * 0.9
+	if boss_identifier == "frozen_hour" and move_name == "ice_sweep":
+		return direction * move_speed * 0.85
 	return 0.0
 
 static func incoming_damage_multiplier(boss_identifier: String, move_name: String, boss_state: String) -> float:
