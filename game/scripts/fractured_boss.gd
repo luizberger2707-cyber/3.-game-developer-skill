@@ -1089,6 +1089,20 @@ func _spawn_victory_memory_shard() -> void:
 	drop_parent.add_child(shard)
 	shard.global_position = global_position
 
+func _spawn_victory_fragment_drop() -> void:
+	if get_parent() == null:
+		return
+	var pickup_scene := load("res://scenes/fragment_pickup.tscn") as PackedScene
+	if pickup_scene == null:
+		push_warning("Fragment pickup scene could not be loaded for boss reward.")
+		return
+	var pickup := pickup_scene.instantiate() as FragmentPickup
+	if pickup == null:
+		return
+	pickup.amount = 12
+	get_parent().add_child(pickup)
+	pickup.global_position = global_position
+
 func take_damage(amount: int, attack_direction: int) -> void:
 	if defeated_once or phase_transitioning or amount <= 0: return
 	var applied_damage := maxi(1, int(floor(float(amount) * incoming_damage_multiplier(boss_id, current_move, state))))
@@ -1111,6 +1125,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		RegionProgression.mark_boss_defeated(boss_id)
 		QuestManager.report_boss_defeated(boss_id)
 		_spawn_victory_memory_shard()
+		_spawn_victory_fragment_drop()
 		queue_free()
 		return
 	var phase_count := int(definition.phases)
