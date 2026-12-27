@@ -167,6 +167,8 @@ func _run() -> void:
 		"Failed scene changes must not count the destination as visited.")
 	assert(progression.has_visited("emerald_forest"),
 		"Rollback must preserve regions visited before the failed transition.")
+	assert(progression.travel_to("emerald_forest"),
+		"Travel should continue working after a failed transition has been rolled back.")
 	assert(not progression.travel_to("ancient_throne"), "Locked or non-adjacent travel must fail")
 	progression.save_progress()
 	var restored: Variant = progression_script.new()
