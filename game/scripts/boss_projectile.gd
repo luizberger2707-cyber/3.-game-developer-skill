@@ -12,6 +12,15 @@ var return_target: Node2D
 var return_delay: float = -1.0
 var returning: bool = false
 
+static func return_velocity(projectile_position: Vector2, owner_position: Vector2, projectile_speed: float) -> Vector2:
+	var offset := owner_position - projectile_position
+	if offset.length_squared() <= 0.001:
+		return Vector2.ZERO
+	return offset.normalized() * maxf(0.0, projectile_speed) * 1.25
+
+static func can_damage_player(is_returning: bool) -> bool:
+	return not is_returning
+
 func configure_return_to(owner_node: Node2D, delay: float = 1.0) -> void:
 	return_target = owner_node
 	return_delay = maxf(0.0, delay)
@@ -34,7 +43,7 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 			return
 		direction = to_owner.normalized()
-		global_position += direction * speed * 1.25 * delta
+		global_position += return_velocity(global_position, return_target.global_position, speed) * delta
 	else:
 		global_position += direction.normalized() * speed * delta
 	remaining_lifetime -= delta
@@ -42,7 +51,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 func _on_body_entered(body: Node2D) -> void:
-	if impacted or not body.is_in_group("player"):
+	if impacted or not can_damage_player(returning) or not body.is_in_group("player"):
 		return
 	impacted = true
 	if body.has_method("take_damage"):
