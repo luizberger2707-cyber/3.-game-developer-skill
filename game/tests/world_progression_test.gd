@@ -155,9 +155,31 @@ func _run() -> void:
 	assert(restored.has_visited("emerald_forest"), "Visited regions must survive a save/load cycle")
 	assert(restored.is_room_discovered("ashen", "Pórtico do Despertar"), "Discovered rooms must survive a save/load cycle")
 	assert(restored.unlocked_abilities.has("Gancho de Esporos"), "Unlocked abilities must survive a save/load cycle")
+	# Older or manually edited saves can omit the active region from visited_regions.
+	# Loading must repair that invariant while filtering invalid and duplicate entries.
+	var sanitization_path := "user://world_progression_sanitization_test.cfg"
+	var sanitization_absolute_path := ProjectSettings.globalize_path(sanitization_path)
+	if FileAccess.file_exists(sanitization_path):
+		DirAccess.remove_absolute(sanitization_absolute_path)
+	var malformed_save := ConfigFile.new()
+	malformed_save.set_value("world", "current_region", "emerald_forest")
+	malformed_save.set_value("world", "visited_regions", ["ashen", "unknown_region", "ashen"])
+	assert(malformed_save.save(sanitization_path) == OK, "A malformed-save fixture should be written.")
+	var sanitized: Variant = progression_script.new()
+	sanitized.save_path = sanitization_path
+	root.add_child(sanitized)
+	await process_frame
+	assert(sanitized.current_region == "emerald_forest")
+	assert(sanitized.has_visited("emerald_forest"),
+		"Loading must include the active region in visited progress.")
+	assert(sanitized.visited_regions == ["ashen", "emerald_forest"],
+		"Loading must remove unknown and duplicate visited-region entries.")
+	if FileAccess.file_exists(sanitization_path):
+		DirAccess.remove_absolute(sanitization_absolute_path)
+
 	QuestManager.currency = original_currency
 	QuestManager.save_progress()
-	print("PASS: region graph, ability gates, room metrics, persistence round-trip and isolated save data.")
+	print("PASS: region graph, ability gates, room metrics, persistence round-trip, save sanitization and isolated save data.")
 	if FileAccess.file_exists(progression.save_path):
 		DirAccess.remove_absolute(test_save_path)
 	quit(0)

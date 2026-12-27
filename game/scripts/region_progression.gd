@@ -324,6 +324,10 @@ func load_progress() -> void:
 				visited_regions.append(str(region_id))
 	if not visited_regions.has(START_REGION):
 		visited_regions.push_front(START_REGION)
+	# A valid current region is necessarily visited, even if an older or edited
+	# save omitted it from the visited list.
+	if not visited_regions.has(current_region):
+		visited_regions.append(current_region)
 	carried_health = int(config.get_value("player", "health", carried_health))
 	carried_heal_charges = int(config.get_value("player", "heal_charges", carried_heal_charges))
 	has_player_snapshot = bool(config.get_value("player", "has_snapshot", false))
