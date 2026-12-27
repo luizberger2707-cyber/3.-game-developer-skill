@@ -206,6 +206,15 @@ func _run() -> void:
 	enemy._update_target_state(player)
 	assert(enemy.target == player and is_zero_approx(enemy.investigate_timer), "Enemy should reacquire the player and stop investigating")
 
+	var ram_impact_right := AshenCrawler.frost_ram_impact_velocity(Vector2(80, 0), Vector2.ZERO, 1)
+	var ram_impact_left := AshenCrawler.frost_ram_impact_velocity(Vector2(-80, 0), Vector2.ZERO, -1)
+	assert(ram_impact_right.x == 420.0 and ram_impact_right.y == -240.0,
+		"Frost Ram charge should launch Veyr away and upward on its right")
+	assert(ram_impact_left.x == -420.0 and ram_impact_left.y == -240.0,
+		"Frost Ram charge should mirror its impact to the left")
+	var ram_center_impact := AshenCrawler.frost_ram_impact_velocity(Vector2.ZERO, Vector2.ZERO, -1)
+	assert(ram_center_impact.x == -420.0, "Centered impacts should use the Ram's facing direction")
+
 	assert(AshenCrawler.is_front_guard_hit(-1, 1), "A hit from the front should meet the Anchor Guard shield")
 	assert(not AshenCrawler.is_front_guard_hit(-1, -1), "A hit from behind should bypass the Anchor Guard shield")
 	var anchor_scene := load("res://scenes/enemies/anchor_guard.tscn") as PackedScene
