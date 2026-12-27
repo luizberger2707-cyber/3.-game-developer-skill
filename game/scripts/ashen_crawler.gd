@@ -312,7 +312,7 @@ func _has_group_attack_priority() -> bool:
 			continue
 		if other.attack_state == AttackState.WINDUP or other.attack_state == AttackState.LUNGE:
 			active_positions.append(other.global_position)
-		elif other.attack_state == AttackState.READY and other.attack_cooldown_timer <= 0.0:
+		elif other.attack_state == AttackState.READY and other.attack_cooldown_timer <= 0.0 and is_target_in_attack_lane(other.global_position, target.global_position, other.attack_range):
 			ready_candidates.append(other.global_position)
 	if group_attack_is_blocked(global_position, active_positions):
 		return false
