@@ -333,6 +333,17 @@ static func vulnerability_duration_for_pattern(pattern: String) -> float:
 		_:
 			return 0.68
 
+static func vulnerability_duration_for_move(move_name: String, pattern: String) -> float:
+	var base := vulnerability_duration_for_pattern(pattern)
+	var adjustment := 0.0
+	match move_family(move_name):
+		"rush", "slam": adjustment = 0.06
+		"sweep": adjustment = 0.02
+		"area": adjustment = -0.04
+		"ranged": adjustment = -0.08
+		"trick": adjustment = -0.1
+	return clampf(base + adjustment, 0.5, 0.98)
+
 static func vulnerability_damage_multiplier() -> float:
 	return 1.5
 
@@ -419,7 +430,7 @@ func _physics_process(delta: float) -> void:
 				attack_area.set_deferred("monitoring", false)
 				state = "recover"
 				timer = recovery_duration_for_move(current_move, phase)
-				_set_vulnerable(vulnerability_duration_for_pattern(str(definition.pattern)))
+				_set_vulnerable(vulnerability_duration_for_move(current_move, str(definition.pattern)))
 				velocity.x = 0.0
 				visual.modulate = _phase_visual_color()
 		"recover":
