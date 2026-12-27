@@ -36,7 +36,7 @@ func _interact_with_quest_manager() -> String:
 		QuestManager.start_available_for_npc(npc_id)
 	if QuestManager.claim_ready_for_npc(npc_id) > 0:
 		dialogue_state = 4
-		line = NPCDialogueCatalog.line_for(npc_id, 4) + "\\n\\nMissão concluída! Recompensa recebida."
+		line = NPCDialogueCatalog.line_for(npc_id, 4) + "\n\nMissão concluída! Recompensa recebida."
 	elif dialogue_state == 0:
 		dialogue_state = 1
 	elif QuestManager.has_active_for_npc(npc_id):
