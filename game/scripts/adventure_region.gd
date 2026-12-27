@@ -47,6 +47,7 @@ func _ready() -> void:
 	player.charges_changed.connect(_on_charges_changed)
 	shrine.activated.connect(_on_checkpoint_activated)
 	boss_spawner.boss_health_changed.connect(_on_boss_health_changed)
+	boss_spawner.boss_phase_changed.connect(_on_boss_phase_changed)
 	boss_spawner.boss_defeated.connect(_on_boss_defeated)
 	if RegionProgression.is_boss_defeated(boss_spawner.boss_id):
 		_restore_defeated_boss_state()
@@ -105,6 +106,9 @@ func _on_health_changed(current: int, maximum: int) -> void:
 
 func _on_charges_changed(current: int, maximum: int) -> void:
 	charges_label.text = LocaleManager.tr_key("essence") + "  " + "✦ ".repeat(current) + "· ".repeat(maximum - current)
+
+func _on_boss_phase_changed(current_phase: int) -> void:
+	_show_message(boss_display_name.to_upper() + " — FASE %d" % current_phase, 3.8)
 
 func _on_boss_health_changed(current: int, maximum: int) -> void:
 	boss_label.text = boss_display_name + "  " + "■ ".repeat(current) + "□ ".repeat(maximum - current)
