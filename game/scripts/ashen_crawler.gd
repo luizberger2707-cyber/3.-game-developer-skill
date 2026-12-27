@@ -590,6 +590,32 @@ func apply_combo_finisher(attack_direction: int) -> void:
 static func normalized_damage_amount(amount: int) -> int:
 	return maxi(amount, 0)
 
+static func memory_shard_drop_chance(enemy_identifier: String) -> float:
+	var normalized := enemy_identifier.strip_edges().to_lower()
+	if normalized in ["anchor_guard", "frost_ram", "slag_walker", "sky_sentinel", "polarity_drone", "brine_stalker", "vellum_wisp"]:
+		return 0.24
+	return 0.12
+
+static func should_drop_memory_shard(enemy_identifier: String, roll: float) -> bool:
+	return roll >= 0.0 and roll < memory_shard_drop_chance(enemy_identifier)
+
+func _spawn_memory_shard_drop(enemy_identifier: String, roll: float) -> bool:
+	if not should_drop_memory_shard(enemy_identifier, roll):
+		return false
+	var drop_parent := get_parent()
+	if drop_parent == null:
+		return false
+	var shard_scene := load("res://scenes/memory_shard.tscn") as PackedScene
+	if shard_scene == null:
+		push_warning("Memory Shard scene could not be loaded for enemy drop.")
+		return false
+	var shard := shard_scene.instantiate() as MemoryShard
+	if shard == null:
+		return false
+	drop_parent.add_child(shard)
+	shard.global_position = global_position
+	return true
+
 func take_damage(amount: int, attack_direction: int) -> void:
 	var safe_amount := normalized_damage_amount(amount)
 	if health <= 0 or safe_amount <= 0:
@@ -629,6 +655,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		var enemy_id := scene_file_path.get_file().get_basename()
 		if not enemy_id.is_empty():
 			QuestManager.report_enemy_defeated(enemy_id)
+			_spawn_memory_shard_drop(enemy_id, randf())
 		defeated.emit()
 		queue_free()
 
