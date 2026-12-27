@@ -1,18 +1,31 @@
 extends CharacterBody2D
 class_name CinderWisp
 
+enum AttackState { HOVER, WINDUP, COOLDOWN }
+
 @export var max_health: int = 2
 @export var hover_height: float = 28.0
 @export var drift_speed: float = 42.0
 @export var contact_damage: int = 1
+@export var detection_range: float = 310.0
+@export var preferred_distance: float = 190.0
+@export var minimum_attack_distance: float = 125.0
+@export var ember_windup: float = 0.58
+@export var ember_cooldown: float = 3.2
+@export var ember_projectile_scene: PackedScene = preload("res://scenes/cinder_ember.tscn")
 
 var health: int = 2
 var origin: Vector2
 var phase: float = 0.0
 var hurt_timer: float = 0.0
+var attack_timer: float = 0.0
+var attack_cooldown_timer: float = 0.8
+var attack_state: AttackState = AttackState.HOVER
 var target: Node2D
+var facing: int = 1
 
 @onready var visual: Polygon2D = $Visual
+@onready var core: Polygon2D = $Core
 
 func _ready() -> void:
 	health = max_health
@@ -22,17 +35,54 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	phase += delta
-	var desired := origin + Vector2(sin(phase * 0.7) * 55.0, sin(phase * 1.8) * hover_height)
+	attack_cooldown_timer = maxf(attack_cooldown_timer - delta, 0.0)
 	var players := get_tree().get_nodes_in_group("player")
 	if not players.is_empty():
 		target = players[0] as Node2D
-	if is_instance_valid(target) and global_position.distance_to(target.global_position) < 220.0:
-		desired = target.global_position + Vector2(-signf(target.global_position.x - global_position.x) * 90.0, -48.0)
-	velocity = (desired - global_position) * drift_speed * 0.035
+	var has_target := is_instance_valid(target)
+	var target_distance := global_position.distance_to(target.global_position) if has_target else INF
+	if has_target:
+		facing = 1 if target.global_position.x >= global_position.x else -1
+		visual.scale.x = absf(visual.scale.x) * float(facing)
+		if attack_state == AttackState.HOVER and should_begin_ember_burst(target_distance, attack_cooldown_timer):
+			attack_state = AttackState.WINDUP
+			attack_timer = ember_windup
+			visual.modulate = Color(1.0, 0.72, 0.32, 1.0)
+	var desired := origin + Vector2(sin(phase * 0.7) * 55.0, sin(phase * 1.8) * hover_height)
+	if has_target and target_distance < detection_range:
+		var retreat_direction := signf(global_position.x - target.global_position.x)
+		if is_zero_approx(retreat_direction):
+			retreat_direction = -float(facing)
+		desired = target.global_position + Vector2(retreat_direction * preferred_distance, -58.0)
+	if attack_state == AttackState.WINDUP:
+		attack_timer = maxf(attack_timer - delta, 0.0)
+		velocity = Vector2.ZERO
+		if attack_timer <= 0.0:
+			_fire_ember()
+			attack_state = AttackState.COOLDOWN
+			attack_cooldown_timer = ember_cooldown
+			visual.modulate = Color(1.0, 0.58, 0.25, 1.0)
+	elif attack_state == AttackState.COOLDOWN:
+		velocity = (desired - global_position) * drift_speed * 0.035
+		if attack_cooldown_timer <= 0.0:
+			attack_state = AttackState.HOVER
+			visual.modulate = Color.WHITE
+	else:
+		velocity = (desired - global_position) * drift_speed * 0.035
 	move_and_slide()
 	hurt_timer = maxf(hurt_timer - delta, 0.0)
-	if hurt_timer <= 0.0:
+	if hurt_timer <= 0.0 and attack_state == AttackState.HOVER:
 		visual.modulate = Color.WHITE
+	core.rotation = sin(phase * 2.1) * 0.12
+
+func _fire_ember() -> void:
+	if not is_instance_valid(target) or ember_projectile_scene == null:
+		return
+	var ember := ember_projectile_scene.instantiate() as CinderEmber
+	if ember == null:
+		return
+	get_tree().current_scene.add_child(ember)
+	ember.configure(global_position + Vector2(float(facing) * 18.0, 2.0), target.global_position)
 
 func take_damage(amount: int, attack_direction: int) -> void:
 	if health <= 0:
@@ -48,3 +98,12 @@ func take_damage(amount: int, attack_direction: int) -> void:
 func _on_contact(body: Node2D) -> void:
 	if body.has_method("take_damage"):
 		body.take_damage(contact_damage, global_position)
+
+static func should_begin_ember_burst(distance_to_target: float, cooldown_remaining: float) -> bool:
+	return distance_to_target >= 125.0 and distance_to_target <= 310.0 and cooldown_remaining <= 0.0
+
+static func preferred_retreat_offset(wisp_position: Vector2, target_position: Vector2, distance: float = 190.0) -> Vector2:
+	var side := signf(wisp_position.x - target_position.x)
+	if is_zero_approx(side):
+		side = -1.0
+	return Vector2(side * absf(distance), -58.0)
