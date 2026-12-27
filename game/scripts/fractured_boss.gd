@@ -427,8 +427,9 @@ func _spawn_area_hazards() -> void:
 		var hazard := BOSS_HAZARD_SCENE.instantiate() as BossHazard
 		if hazard == null:
 			continue
-		parent.add_child(hazard)
+		hazard.configure_for_move(current_move)
 		hazard.configure_for_phase(phase)
+		parent.add_child(hazard)
 		hazard.rotation = hazard_rotation_for_move(current_move)
 		var spread_index := float(index) - float(hazard_count - 1) * 0.5
 		var spacing := hazard_spacing_for_phase(current_move, phase)
