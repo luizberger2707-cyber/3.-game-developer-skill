@@ -36,7 +36,7 @@ Legend: [x] implemented in repository; [ ] not implemented or still requires in-
 
 ## Metroidvania expansion
 - [ ] Build the remaining 13 major regions and their connected room graphs; Ashen and Emerald Forest now have playable scenes.
-- [ ] Implement a persistent world map and room discovery.
+- [x] Add persistent room-discovery tracking to the world progression service, validating room names against the canonical region manifest; map rendering and fog-of-war presentation remain pending.
 - [ ] Complete the full ability-gated progression network and prevent softlocks; bidirectional travel and the first two region gates are implemented.
 - [ ] Add the planned weapon set and expanded combat moves.
 - [ ] Create the remaining boss roster and distinct enemy families.
