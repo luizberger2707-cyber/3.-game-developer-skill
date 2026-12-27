@@ -241,9 +241,12 @@ func add_heal_charge() -> void:
 func restore_at_checkpoint(spawn_position: Vector2) -> void:
 	checkpoint_position = spawn_position
 	health = max_health
+	heal_charges = max_heal_charges
 	velocity = Vector2.ZERO
 	global_position = checkpoint_position
+	invulnerability_timer = maxf(invulnerability_timer, 0.45)
 	health_changed.emit(health, max_health)
+	charges_changed.emit(heal_charges, max_heal_charges)
 
 func _handle_combat() -> void:
 	if Input.is_action_just_pressed("attack") and attack_cooldown_timer <= 0.0 and dash_timer <= 0.0:
