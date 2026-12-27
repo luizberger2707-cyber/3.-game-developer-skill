@@ -63,8 +63,8 @@ func _ready() -> void:
 	health_changed.emit(health, max_health)
 	charges_changed.emit(heal_charges, max_heal_charges)
 	_build_gameplay_ui()
-	QuestManager.objective_updated.connect(_on_quest_progress_changed)
-	QuestManager.quest_updated.connect(_on_quest_progress_changed)
+	QuestManager.objective_updated.connect(_on_quest_objective_updated)
+	QuestManager.quest_updated.connect(_on_quest_updated)
 	QuestManager.currency_changed.connect(_on_quest_currency_changed)
 
 func _physics_process(delta: float) -> void:
@@ -114,7 +114,11 @@ func _build_gameplay_ui() -> void:
 	quest_journal_label.add_theme_font_size_override("font_size", 17)
 	quest_journal_panel.add_child(quest_journal_label)
 
-func _on_quest_progress_changed(_quest_id: String, _status: String = "") -> void:
+func _on_quest_objective_updated(_quest_id: String, _objective_id: String, _current: int, _required: int) -> void:
+	if quest_journal_panel.visible:
+		_refresh_quest_journal()
+
+func _on_quest_updated(_quest_id: String, _status: String) -> void:
 	if quest_journal_panel.visible:
 		_refresh_quest_journal()
 
