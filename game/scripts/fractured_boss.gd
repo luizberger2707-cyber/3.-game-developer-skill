@@ -260,6 +260,12 @@ static func signature_projectile_spread(boss_identifier: String, move_name: Stri
 		return 0.42
 	return projectile_spread_for_move(move_name)
 
+static func signature_projectile_offset(boss_identifier: String, move_name: String, projectile_index: int, projectile_total: int) -> Vector2:
+	if boss_identifier == "first_architect" and move_name == "projectile_grid":
+		var lane := float(projectile_index) - float(projectile_total - 1) * 0.5
+		return Vector2(0.0, lane * 48.0)
+	return Vector2.ZERO
+
 static func projectile_count_for_move(move_name: String) -> int:
 	var move := move_name.to_lower()
 	if _contains_any(move, ["fan", "grid", "shards"]):
@@ -717,7 +723,8 @@ func _spawn_projectiles() -> void:
 		projectile.direction = base_direction.rotated(spread_index * signature_projectile_spread(boss_id, current_move))
 		projectile.speed = projectile_speed_for_move(current_move)
 		parent.add_child(projectile)
-		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0)
+		var lane_offset := signature_projectile_offset(boss_id, current_move, index, projectile_count)
+		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0) + lane_offset
 		if signature_projectile_returns(boss_id, current_move):
 			projectile.configure_return_to(self, 1.05)
 
