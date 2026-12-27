@@ -171,6 +171,7 @@ func configure_sequence(move_name: String, index: int) -> void:
 func _ready() -> void:
 	monitoring = false
 	visual.modulate = base_warning_color
+	add_to_group("boss_hazards")
 	body_entered.connect(_on_body_entered)
 
 func _physics_process(delta: float) -> void:
