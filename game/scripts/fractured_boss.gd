@@ -21,6 +21,7 @@ var attack_cooldown: float = 0.0
 var attack_index: int = 0
 var current_move: String = ""
 var previous_move: String = ""
+var previous_family: String = ""
 # One hit per player per attack prevents a single overlap from draining health every frame.
 var hit_targets: Dictionary = {}
 @onready var visual: Polygon2D = $Visual
@@ -66,10 +67,9 @@ static func move_index_for_phase(index: int, phase_number: int, move_count: int)
 		return posmod(index, move_count)
 	return posmod(index * 2 + phase_number - 2, move_count)
 
-static func choose_move_index(moves: Array, phase_number: int, attack_number: int, target_distance: float, last_move: String = "") -> int:
+static func choose_move_index(moves: Array, phase_number: int, attack_number: int, target_distance: float, last_move: String = "", last_family: String = "") -> int:
 	if moves.is_empty():
 		return 0
-	var preferred_family := "ranged" if target_distance > 300.0 else "sweep"
 	var best_index := move_index_for_phase(attack_number, phase_number, moves.size())
 	var best_score := -INF
 	for candidate in range(moves.size()):
@@ -83,6 +83,11 @@ static func choose_move_index(moves: Array, phase_number: int, attack_number: in
 			score += 2.0
 		if move_name == last_move:
 			score -= 5.0
+		if not last_family.is_empty():
+			if family == last_family:
+				score -= 1.5
+			else:
+				score += 0.75
 		# Stable tie-breaking rotates with attack_number instead of repeating a fixed opener.
 		score -= float(candidate) * 0.01
 		if score > best_score:
@@ -247,9 +252,10 @@ func _begin_telegraph() -> void:
 	var moves: Array = definition.get("moves", [])
 	var pattern := str(definition.pattern)
 	var target_distance := global_position.distance_to(target.global_position) if target != null and is_instance_valid(target) else 0.0
-	var chosen_index := choose_move_index(moves, phase, attack_index, target_distance, previous_move)
+	var chosen_index := choose_move_index(moves, phase, attack_index, target_distance, previous_move, previous_family)
 	current_move = str(moves[chosen_index]) if not moves.is_empty() else pattern
 	previous_move = current_move
+	previous_family = move_family(current_move)
 	timer = telegraph_duration_for_move(current_move, phase)
 	warning.visible = true
 	warning.position = warning_offset_for_facing(facing)
@@ -420,6 +426,8 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	if next_phase > phase:
 		phase = next_phase
 		attack_index = 0
+		previous_move = ""
+		previous_family = ""
 		hit_targets.clear()
 		phase_changed.emit(phase)
 		state = "recover"
