@@ -53,6 +53,10 @@ var attack_lunges_remaining: int = 0
 var attack_combo_pause: float = 0.10
 var wall_recovery_timer: float = 0.0
 var wall_recovery_direction: float = 0.0
+var last_known_target_position: Vector2 = Vector2.ZERO
+var has_last_known_target_position: bool = false
+var investigate_timer: float = 0.0
+@export var investigate_duration: float = 2.2
 
 @onready var visual: Polygon2D = $Visual
 
@@ -70,6 +74,7 @@ func _physics_process(delta: float) -> void:
 	_update_target_state(get_tree().get_first_node_in_group("player") as Node2D)
 	attack_cooldown_timer = maxf(attack_cooldown_timer - delta, 0.0)
 	wall_recovery_timer = maxf(wall_recovery_timer - delta, 0.0)
+	investigate_timer = maxf(investigate_timer - delta, 0.0)
 	if is_instance_valid(target) and knockback_timer <= 0.0 and attack_state == AttackState.READY and attack_cooldown_timer <= 0.0:
 		if is_target_in_attack_lane(global_position, target.global_position, attack_range) and _has_group_attack_priority():
 			_start_attack()
@@ -90,6 +95,10 @@ func _physics_process(delta: float) -> void:
 				velocity.x = wall_recovery_velocity(wall_recovery_direction, chase_speed * 0.55)
 			else:
 				velocity.x = _chase_velocity(target.global_position) + _group_spacing_velocity()
+		elif has_last_known_target_position and investigate_timer > 0.0:
+			velocity.x = investigation_velocity(global_position.x, last_known_target_position.x, chase_speed * 0.72)
+			if absf(last_known_target_position.x - global_position.x) > 12.0:
+				direction = 1 if last_known_target_position.x > global_position.x else -1
 		else:
 			if global_position.x < start_x - patrol_range:
 				direction = 1
@@ -159,6 +168,12 @@ func _advance_attack_state(delta: float) -> bool:
 static func wall_recovery_velocity(chase_direction: float, recovery_speed: float) -> float:
 	return -signf(chase_direction) * absf(recovery_speed)
 
+static func investigation_velocity(current_x: float, last_known_x: float, speed: float, arrival_tolerance: float = 12.0) -> float:
+	var distance := last_known_x - current_x
+	if absf(distance) <= arrival_tolerance:
+		return 0.0
+	return signf(distance) * absf(speed)
+
 static func group_attack_is_blocked(enemy_position: Vector2, active_attacker_positions: Array[Vector2], coordination_radius: float = 260.0) -> bool:
 	for attacker_position in active_attacker_positions:
 		if enemy_position.distance_to(attacker_position) <= coordination_radius:
@@ -203,10 +218,16 @@ func _chase_velocity(target_position: Vector2) -> float:
 
 func _update_target_state(candidate: Node2D) -> void:
 	if is_instance_valid(target):
+		last_known_target_position = target.global_position
+		has_last_known_target_position = true
 		if global_position.distance_to(target.global_position) > lose_target_range:
 			target = null
+			investigate_timer = investigate_duration
 	elif is_instance_valid(candidate) and global_position.distance_to(candidate.global_position) <= detection_range:
 		target = candidate
+		last_known_target_position = candidate.global_position
+		has_last_known_target_position = true
+		investigate_timer = 0.0
 	if is_instance_valid(target):
 		direction = 1 if target.global_position.x > global_position.x else -1
 		visual.scale.x = absf(visual.scale.x) * float(direction)
