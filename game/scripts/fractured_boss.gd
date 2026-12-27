@@ -562,6 +562,11 @@ func _activate_attack() -> void:
 			velocity.y = -390.0
 	if boss_id == "capless_king" and current_move == "bounce_slam":
 		velocity = signature_vertical_impulse(velocity, boss_id, current_move)
+	if boss_id == "forgeheart_twin" and current_move == "active_swap" and target != null and is_instance_valid(target):
+		_spawn_mirror_afterimage()
+		global_position = signature_swap_destination(boss_id, current_move, target.global_position, facing, phase)
+		facing = -facing
+		visual.scale.x = float(facing)
 	if is_mirror_step_move(current_move) and target != null and is_instance_valid(target):
 		_spawn_mirror_afterimage()
 		global_position = mirror_step_destination(global_position, target.global_position, facing)
@@ -837,6 +842,13 @@ static func signature_vertical_impulse(current_velocity: Vector2, boss_identifie
 	if boss_identifier == "capless_king" and move_name == "bounce_slam":
 		return Vector2(current_velocity.x, minf(current_velocity.y, impulse))
 	return current_velocity
+
+static func signature_swap_destination(boss_identifier: String, move_name: String, target_position: Vector2, facing_direction: int, phase_number: int) -> Vector2:
+	if boss_identifier != "forgeheart_twin" or move_name != "active_swap":
+		return target_position
+	var direction := 1.0 if facing_direction >= 0 else -1.0
+	var distance := 135.0 + 20.0 * float(clampi(phase_number - 1, 0, 3))
+	return target_position + Vector2(direction * distance, 0.0)
 
 static func polarity_pull_velocity(current_velocity: Vector2, target_x: float, boss_x: float, pull_strength: float = 260.0) -> Vector2:
 	var direction := signf(boss_x - target_x)
