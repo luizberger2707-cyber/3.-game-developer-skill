@@ -131,6 +131,14 @@ static func predict_target_position(target_position: Vector2, target_velocity: V
 	var lead_time := clampf(target_position.length() / projectile_speed * 0.18, 0.0, 0.22)
 	return target_position + target_velocity * lead_time
 
+static func is_mirror_step_move(move_name: String) -> bool:
+	var move := move_name.to_lower()
+	return move.contains("mirror_step") or move.contains("orientation_swap") or move.contains("delayed_mirror")
+
+static func mirror_step_destination(boss_position: Vector2, target_position: Vector2, direction: int) -> Vector2:
+	var forward := 1.0 if direction >= 0 else -1.0
+	return target_position + Vector2(forward * 105.0, 0.0)
+
 static func move_family(move_name: String) -> String:
 	var move := move_name.to_lower()
 	if _contains_any(move, ["charge", "dive", "dash", "burrow", "roll", "hop"]):
@@ -314,6 +322,11 @@ func _begin_telegraph() -> void:
 	visual.modulate = Color(1.0, 0.55, 0.25, 1.0)
 func _activate_attack() -> void:
 	hit_targets.clear()
+	if is_mirror_step_move(current_move) and target != null and is_instance_valid(target):
+		_spawn_mirror_afterimage()
+		global_position = mirror_step_destination(global_position, target.global_position, facing)
+		facing = -facing
+		visual.scale.x = float(facing)
 	state = "attack"
 	warning.visible = false
 	visual.modulate = Color(1.0, 0.82, 0.52, 1.0)
@@ -457,6 +470,19 @@ func _spawn_projectiles() -> void:
 		projectile.speed = projectile_speed_for_move(current_move)
 		parent.add_child(projectile)
 		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0)
+
+func _spawn_mirror_afterimage() -> void:
+	var echo := Polygon2D.new()
+	echo.polygon = visual.polygon
+	echo.color = visual.color
+	echo.color.a = 0.48
+	echo.position = visual.position
+	echo.rotation = visual.rotation
+	echo.scale = visual.scale
+	add_child(echo)
+	var tween := create_tween()
+	tween.tween_property(echo, "modulate:a", 0.0, 0.32)
+	tween.tween_callback(echo.queue_free)
 
 func _damage_overlapping_targets() -> void:
 	for body in attack_area.get_overlapping_bodies():
