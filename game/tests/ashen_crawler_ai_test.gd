@@ -70,6 +70,9 @@ func _run() -> void:
 	assert(enemy.direction == 1, "Enemy should face a player to its right")
 	assert(enemy._chase_velocity(Vector2(120, 0)) > 0.0, "Enemy should close distance outside melee range")
 	assert(enemy._chase_velocity(Vector2(30, 0)) == 0.0, "Enemy should stop at melee engagement distance")
+	assert(AshenCrawler.is_target_in_attack_lane(Vector2.ZERO, Vector2(60, 20), enemy.attack_range), "Enemy should attack a nearby target in its lane")
+	assert(not AshenCrawler.is_target_in_attack_lane(Vector2.ZERO, Vector2(60, 100), enemy.attack_range), "Enemy should not trigger a ground lunge against a target far above or below")
+	assert(not AshenCrawler.is_target_in_attack_lane(Vector2.ZERO, Vector2(100, 0), enemy.attack_range), "Enemy should respect horizontal attack reach")
 
 	enemy._start_attack()
 	assert(enemy.attack_state == 1, "Enemy should telegraph before lunging")
