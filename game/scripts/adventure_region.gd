@@ -18,9 +18,15 @@ class_name AdventureRegion
 
 var message_timer: float = 0.0
 var boss_defeated: bool = false
+var map_overlay: CanvasLayer
 
 func _ready() -> void:
 	MusicDirector.play_region(region_id)
+	var first_rooms: Variant = RegionProgression.region_data(region_id).get("rooms", [])
+	if first_rooms is Array and not first_rooms.is_empty():
+		RegionProgression.discover_room(region_id, str(first_rooms[0]))
+	map_overlay = preload("res://scripts/world_map_overlay.gd").new()
+	add_child(map_overlay)
 	if RegionProgression.has_pending_spawn:
 		player.global_position = RegionProgression.consume_pending_spawn()
 	# Restore the health and healing charges captured before travelling.
