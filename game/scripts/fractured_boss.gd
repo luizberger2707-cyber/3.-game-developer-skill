@@ -479,7 +479,11 @@ func _spawn_mirror_afterimage() -> void:
 	echo.position = visual.position
 	echo.rotation = visual.rotation
 	echo.scale = visual.scale
-	add_child(echo)
+	var parent := get_tree().current_scene
+	if parent == null:
+		parent = get_tree().root
+	parent.add_child(echo)
+	echo.global_position = global_position + visual.position
 	var tween := create_tween()
 	tween.tween_property(echo, "modulate:a", 0.0, 0.32)
 	tween.tween_callback(echo.queue_free)
