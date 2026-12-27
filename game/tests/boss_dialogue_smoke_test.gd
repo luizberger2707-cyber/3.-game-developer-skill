@@ -75,7 +75,7 @@ func _run_tests() -> void:
 	assert(FracturedBoss.recovery_duration_for_move("sound_ring", 1) > FracturedBoss.recovery_duration_for_move("two_part_sweep", 1), "Area attacks should leave a longer recovery than close sweeps")
 	assert(FracturedBoss.recovery_duration_for_move("sound_ring", 2) < FracturedBoss.recovery_duration_for_move("sound_ring", 1), "Later phases should shorten boss recovery windows")
 	assert(FracturedBoss.recovery_duration_for_move("unknown_move", 4) > 0.0, "Unknown moves should keep a safe recovery duration")
-	assert(FracturedBoss.followup_cooldown_for_move("root_sweep", 1) > FracturedBoss.followup_cooldown_for_move("two_part_sweep", 1), "Area moves should have more breathing room before follow-ups")
+	assert(FracturedBoss.followup_cooldown_for_move("root_eruption", 1) > FracturedBoss.followup_cooldown_for_move("two_part_sweep", 1), "Area moves should have more breathing room before follow-ups")
 	assert(FracturedBoss.followup_cooldown_for_move("two_part_sweep", 3) < FracturedBoss.followup_cooldown_for_move("two_part_sweep", 1), "Later phases should tighten follow-up attack pacing")
 	assert(FracturedBoss.followup_cooldown_for_move("unknown_move", 4) >= 0.48, "Unknown moves should respect the minimum follow-up cooldown")
 	assert(FracturedBoss.move_index_for_phase(0, 1, 3) == 0, "Opening phase should preserve its move order")
