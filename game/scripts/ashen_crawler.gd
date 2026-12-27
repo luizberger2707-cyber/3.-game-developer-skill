@@ -58,6 +58,7 @@ func _ready() -> void:
 	health = max_health
 	start_x = global_position.x
 	_apply_attack_profile()
+	add_to_group("common_enemies")
 	$ContactArea.body_entered.connect(_on_contact_body_entered)
 
 static func is_target_in_attack_lane(enemy_position: Vector2, target_position: Vector2, horizontal_range: float, vertical_tolerance: float = 54.0) -> bool:
@@ -144,6 +145,23 @@ func _advance_attack_state(delta: float) -> bool:
 				attack_state = AttackState.READY
 				visual.modulate = Color.WHITE
 	return true
+
+static func group_attack_is_blocked(enemy_position: Vector2, active_attacker_positions: Array[Vector2], coordination_radius: float = 260.0) -> bool:
+	for attacker_position in active_attacker_positions:
+		if enemy_position.distance_to(attacker_position) <= coordination_radius:
+			return true
+	return false
+
+func _has_group_attack_priority() -> bool:
+	var active_positions: Array[Vector2] = []
+	for node in get_tree().get_nodes_in_group("common_enemies"):
+		if node == self or not is_instance_valid(node):
+			continue
+		if node is AshenCrawler:
+			var other := node as AshenCrawler
+			if other.attack_state == AttackState.WINDUP or other.attack_state == AttackState.LUNGE:
+				active_positions.append(other.global_position)
+	return not group_attack_is_blocked(global_position, active_positions)
 
 func _chase_velocity(target_position: Vector2) -> float:
 	var horizontal_distance := target_position.x - global_position.x
