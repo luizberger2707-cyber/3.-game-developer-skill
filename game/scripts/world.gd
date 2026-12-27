@@ -20,6 +20,8 @@ var map_overlay: CanvasLayer
 
 func _ready() -> void:
 	MusicDirector.play_region("ashen")
+	map_overlay = preload("res://scripts/world_map_overlay.gd").new()
+	add_child(map_overlay)
 	player.health_changed.connect(_on_health_changed)
 	player.charges_changed.connect(_on_charges_changed)
 	shrine.activated.connect(_on_checkpoint_activated)
