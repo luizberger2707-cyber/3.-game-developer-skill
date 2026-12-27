@@ -11,6 +11,7 @@ signal defeated
 @export var detection_range: float = 230.0
 @export var lose_target_range: float = 340.0
 @export var chase_speed: float = 96.0
+@export var engage_distance: float = 44.0
 @export var knockback_recovery: float = 0.16
 
 var health: int = 3
@@ -40,7 +41,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		if is_instance_valid(target):
 			direction = 1 if target.global_position.x > global_position.x else -1
-			velocity.x = direction * chase_speed
+			velocity.x = _chase_velocity(target.global_position)
 		else:
 			if global_position.x < start_x - patrol_range:
 				direction = 1
@@ -52,6 +53,12 @@ func _physics_process(delta: float) -> void:
 	hurt_flash_timer = maxf(hurt_flash_timer - delta, 0.0)
 	if hurt_flash_timer <= 0.0:
 		visual.modulate = Color.WHITE
+
+func _chase_velocity(target_position: Vector2) -> float:
+	var horizontal_distance := target_position.x - global_position.x
+	if absf(horizontal_distance) <= engage_distance:
+		return 0.0
+	return signf(horizontal_distance) * chase_speed
 
 func _update_target_state(candidate: Node2D) -> void:
 	if is_instance_valid(target):
