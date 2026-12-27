@@ -68,3 +68,5 @@ This repository contains a growing playable foundation and connected progression
 - Common enemies ignore zero or negative damage values, preventing invalid hit events from healing targets or interrupting their attack state.
 
 - World-map shortcuts whose manifest gate lists abilities separated by a slash accept either listed traversal ability; the main route's single-ability gates remain individually locked.
+
+- The world map labels alternate shortcut requirements as “one of” the listed abilities, so route hints match the actual gate logic.
