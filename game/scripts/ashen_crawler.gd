@@ -68,8 +68,10 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	hurt_flash_timer = maxf(hurt_flash_timer - delta, 0.0)
-	if hurt_flash_timer <= 0.0:
+	if hurt_flash_timer <= 0.0 and attack_state != AttackState.WINDUP:
 		visual.modulate = Color.WHITE
+	elif attack_state == AttackState.WINDUP:
+		visual.modulate = Color(1.0, 0.78, 0.28, 1.0)
 
 func _start_attack() -> void:
 	attack_state = AttackState.WINDUP
