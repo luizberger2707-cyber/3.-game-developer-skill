@@ -127,6 +127,12 @@ static func active_duration_for_move(move_name: String) -> float:
 		return 0.5
 	return 0.42
 
+static func frost_slow_duration_for_phase(phase_value: int) -> float:
+	return 1.2 + 0.15 * float(clampi(phase_value - 1, 0, 3))
+
+static func frost_slow_multiplier_for_phase(phase_value: int) -> float:
+	return 0.74 - 0.03 * float(clampi(phase_value - 1, 0, 3))
+
 static func warning_pulse_scale(time_seconds: float, strength: float = 0.075) -> float:
 	return 1.0 + sin(maxf(0.0, time_seconds) * TAU * 2.2) * clampf(strength, 0.0, 0.16)
 
@@ -213,5 +219,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if damaged_targets.has(target_id):
 		return
 	damaged_targets[target_id] = true
+	if configured_move_name == "ice_sweep" and body.has_method("apply_frost_slow"):
+		body.apply_frost_slow(frost_slow_duration_for_phase(phase_number), frost_slow_multiplier_for_phase(phase_number))
 	if body.has_method("take_damage"):
 		body.take_damage(damage, global_position)
