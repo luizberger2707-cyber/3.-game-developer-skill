@@ -29,7 +29,8 @@ A 2D action Metroidvania built with Godot 4.3+.
 - NPC conversations can start and turn in persistent journal quests; 28 questlines are currently catalogued.
 - Quest progress can come from enemy defeats, boss victories, room discovery and collectible evidence.
 - NPC markers show available, active and reward-ready quests. The journal displays objectives and rewards.
-- The world map shows visited regions, discovered rooms, unlocked routes, awakened abilities and each region guardian's defeat status.
+- The world map shows visited regions, discovered rooms, unlocked routes, awakened abilities, each guardian's defeat status, and global guardian completion.
+- The Seraph of the Broken Lift uses a directional crosswind attack that pushes Veyr during its active window.
 - Regional boss victories are saved in world progression; revisiting a cleared region no longer respawns its guardian.
 - Defeating regional bosses can unlock traversal abilities; the Return Wing grants a mid-air double jump.
 - The Shrine activates a checkpoint and restores health.
