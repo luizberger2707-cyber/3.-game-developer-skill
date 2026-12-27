@@ -9,7 +9,7 @@ func _ready() -> void:
 	_load_state()
 	quest_marker = Polygon2D.new()
 	quest_marker.name = "QuestMarker"
-	quest_marker.polygon = PackedVector2Array(0, -10, 8, 0, 0, 10, -8, 0)
+	quest_marker.polygon = PackedVector2Array([Vector2(0, -10), Vector2(8, 0), Vector2(0, 10), Vector2(-8, 0)])
 	quest_marker.position = Vector2(0, -60)
 	quest_marker.z_index = 20
 	add_child(quest_marker)
