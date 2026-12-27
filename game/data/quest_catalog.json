@@ -1,643 +1,643 @@
 {
-  "version": 1,
-  "quests": {
-    "embers_on_the_road": {
-      "name": "Brasas na Estrada",
-      "giver": "orun",
-      "region": "ashen",
-      "description": "Orun precisa que a trilha até o Pátio dos Sinos volte a ser segura.",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "crawler_hunt",
-          "event": "enemy:ashen_crawler",
-          "required": 2,
-          "description": "Derrote 2 Rastejantes das Cinzas"
-        },
-        {
-          "id": "gate_scout",
-          "event": "room:ashen:Pátio dos Sinos",
-          "required": 1,
-          "description": "Descubra a passagem do Portão de Cinzas"
-        }
-      ],
-      "reward": {
-        "currency": 35,
-        "items": [
-          "ashen_seal"
-        ]
-      }
-    },
-    "voices_in_the_cinders": {
-      "name": "Vozes nas Cinzas",
-      "giver": "orun",
-      "region": "ashen",
-      "description": "Registre os ecos deixados pelos antigos habitantes do reino.",
-      "prerequisites": [
-        "embers_on_the_road"
-      ],
-      "objectives": [
-        {
-          "id": "cinder_wisp_hunt",
-          "event": "enemy:cinder_wisp",
-          "required": 1,
-          "description": "Dissipe o Fogo Errante nas ruínas"
-        },
-        {
-          "id": "archive_echo",
-          "event": "room:ashen:Forja Sepultada",
-          "required": 1,
-          "description": "Encontre o Arquivo Esquecido"
-        },
-        {
-          "id": "warden_memory",
-          "event": "boss:ashen_warden",
-          "required": 1,
-          "description": "Derrote o Guardião das Cinzas"
-        }
-      ],
-      "reward": {
-        "currency": 60,
-        "items": [
-          "warden_memory"
-        ]
-      }
-    },
-    "greenhouse_recovery": {
-      "name": "O Coração da Estufa",
-      "giver": "aru",
-      "region": "emerald_forest",
-      "description": "Aru precisa reativar os antigos caminhos de seiva da Floresta Esmeralda.",
-      "prerequisites": [
-        "embers_on_the_road"
-      ],
-      "objectives": [
-        {
-          "id": "root_keeper",
-          "event": "enemy:thornling",
-          "required": 2,
-          "description": "Derrote 2 Espinholins"
-        },
-        {
-          "id": "living_spring",
-          "event": "room:emerald_forest:Ninho da Raiz-Mãe",
-          "required": 1,
-          "description": "Descubra o Ninho da Raiz-Mãe"
-        }
-      ],
-      "reward": {
-        "currency": 55,
-        "items": [
-          "living_sap"
-        ]
-      }
-    },
-    "a_name_returned": {
-      "name": "Um Nome Devolvido",
-      "giver": "orun",
-      "region": "forgotten_cathedral",
-      "description": "Recupere o registro perdido de um viajante desaparecido.",
-      "prerequisites": [
-        "voices_in_the_cinders"
-      ],
-      "objectives": [
-        {
-          "id": "namekeeper",
-          "event": "boss:unwritten_bishop",
-          "required": 1,
-          "description": "Derrote o Bispo Rasurado"
-        },
-        {
-          "id": "name_archive",
-          "event": "room:forgotten_cathedral:Arquivo Rasurado",
-          "required": 1,
-          "description": "Localize o Arquivo Rasurado"
-        }
-      ],
-      "reward": {
-        "currency": 90,
-        "items": [
-          "returned_name"
-        ]
-      }
-    },
-    "fracture_survey": {
-      "name": "Cartografia da Fratura",
-      "giver": "aru",
-      "region": "emerald_forest",
-      "description": "Mapeie três pontos de instabilidade para compreender a Ruptura.",
-      "prerequisites": [
-        "greenhouse_recovery"
-      ],
-      "objectives": [
-        {
-          "id": "survey_ashen",
-          "event": "room:ashen:Ponte dos Sinos",
-          "required": 1,
-          "description": "Descubra a Ponte dos Sinos"
-        },
-        {
-          "id": "survey_green",
-          "event": "room:emerald_forest:Observatório Coberto",
-          "required": 1,
-          "description": "Descubra o Observatório Coberto"
-        },
-        {
-          "id": "survey_archive",
-          "event": "room:emerald_forest:Árvore de Dentro",
-          "required": 1,
-          "description": "Descubra a Árvore de Dentro"
-        }
-      ],
-      "reward": {
-        "currency": 110,
-        "items": [
-          "fracture_map"
-        ]
-      }
-    },
-    "nima": {
-      "name": "Cartografia do Desconhecido",
-      "giver": "nima",
-      "region": "ashen",
-      "description": "Descubra salas secretas",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:nima",
-          "required": 3,
-          "description": "Descubra salas secretas"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_nima"
-        ]
-      }
-    },
-    "talo": {
-      "name": "Padrão da Forja",
-      "giver": "talo",
-      "region": "eternal_volcano",
-      "description": "Encontre o molde de arma",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:talo",
-          "required": 1,
-          "description": "Encontre o molde de arma"
-        }
-      ],
-      "reward": {
-        "currency": 25,
-        "items": [
-          "keepsake_talo"
-        ]
-      }
-    },
-    "sera": {
-      "name": "Os Três Fragmentos do Sino",
-      "giver": "sera",
-      "region": "ashen",
-      "description": "Encontre fragmentos do sino",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:sera",
-          "required": 3,
-          "description": "Encontre fragmentos do sino"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_sera"
-        ]
-      }
-    },
-    "iven": {
-      "name": "Cartas Cruzadas",
-      "giver": "iven",
-      "region": "emerald_forest",
-      "description": "Entregue as cartas",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:iven",
-          "required": 2,
-          "description": "Entregue as cartas"
-        }
-      ],
-      "reward": {
-        "currency": 50,
-        "items": [
-          "keepsake_iven"
-        ]
-      }
-    },
-    "vell": {
-      "name": "Luzes na Clareira",
-      "giver": "vell",
-      "region": "emerald_forest",
-      "description": "Acenda lanternas antigas",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:vell",
-          "required": 3,
-          "description": "Acenda lanternas antigas"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_vell"
-        ]
-      }
-    },
-    "mira": {
-      "name": "Placas Afogadas",
-      "giver": "mira",
-      "region": "sunken_abyss",
-      "description": "Recupere placas do arquivo",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:mira",
-          "required": 3,
-          "description": "Recupere placas do arquivo"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_mira"
-        ]
-      }
-    },
-    "dagan": {
-      "name": "Confiança do Arquivo",
-      "giver": "dagan",
-      "region": "sunken_abyss",
-      "description": "Conclua tarefas de confiança",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:dagan",
-          "required": 2,
-          "description": "Conclua tarefas de confiança"
-        }
-      ],
-      "reward": {
-        "currency": 50,
-        "items": [
-          "keepsake_dagan"
-        ]
-      }
-    },
-    "kesh": {
-      "name": "Marcos da Tempestade",
-      "giver": "kesh",
-      "region": "bone_desert",
-      "description": "Registre marcos do deserto",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:kesh",
-          "required": 3,
-          "description": "Registre marcos do deserto"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_kesh"
-        ]
-      }
-    },
-    "oruun_vidreiro": {
-      "name": "Lente da Costura",
-      "giver": "oruun_vidreiro",
-      "region": "sky_city",
-      "description": "Encontre vidro raro",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:oruun_vidreiro",
-          "required": 1,
-          "description": "Encontre vidro raro"
-        }
-      ],
-      "reward": {
-        "currency": 25,
-        "items": [
-          "keepsake_oruun_vidreiro"
-        ]
-      }
-    },
-    "elyra": {
-      "name": "O Preço da Cidade",
-      "giver": "elyra",
-      "region": "sky_city",
-      "description": "Reúna registros da cidade",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:elyra",
-          "required": 3,
-          "description": "Reúna registros da cidade"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_elyra"
-        ]
-      }
-    },
-    "cael": {
-      "name": "A Hora de Escolher",
-      "giver": "cael",
-      "region": "frozen_mountains",
-      "description": "Investigue os registros da hora",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:cael",
-          "required": 2,
-          "description": "Investigue os registros da hora"
-        }
-      ],
-      "reward": {
-        "currency": 50,
-        "items": [
-          "keepsake_cael"
-        ]
-      }
-    },
-    "bram": {
-      "name": "Rota Segura",
-      "giver": "bram",
-      "region": "frozen_mountains",
-      "description": "Limpe desabamentos",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:bram",
-          "required": 3,
-          "description": "Limpe desabamentos"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_bram"
-        ]
-      }
-    },
-    "vaska": {
-      "name": "Inscrições do Primeiro Fogo",
-      "giver": "vaska",
-      "region": "eternal_volcano",
-      "description": "Encontre inscrições da forja",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:vaska",
-          "required": 3,
-          "description": "Encontre inscrições da forja"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_vaska"
-        ]
-      }
-    },
-    "lume": {
-      "name": "A Origem da Corrupção",
-      "giver": "lume",
-      "region": "cursed_swamp",
-      "description": "Encontre a fonte do brejo",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:lume",
-          "required": 1,
-          "description": "Encontre a fonte do brejo"
-        }
-      ],
-      "reward": {
-        "currency": 25,
-        "items": [
-          "keepsake_lume"
-        ]
-      }
-    },
-    "pip": {
-      "name": "Lembranças Pequenas",
-      "giver": "pip",
-      "region": "mushroom_kingdom",
-      "description": "Encontre lembranças perdidas",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:pip",
-          "required": 3,
-          "description": "Encontre lembranças perdidas"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_pip"
-        ]
-      }
-    },
-    "mycella": {
-      "name": "Vozes da Coroa",
-      "giver": "mycella",
-      "region": "mushroom_kingdom",
-      "description": "Reúna vozes voluntárias",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:mycella",
-          "required": 3,
-          "description": "Reúna vozes voluntárias"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_mycella"
-        ]
-      }
-    },
-    "iria": {
-      "name": "Páginas Contraditórias",
-      "giver": "iria",
-      "region": "forgotten_cathedral",
-      "description": "Encontre páginas do arquivo",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:iria",
-          "required": 3,
-          "description": "Encontre páginas do arquivo"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_iria"
-        ]
-      }
-    },
-    "noam": {
-      "name": "A Melodia Ausente",
-      "giver": "noam",
-      "region": "forgotten_cathedral",
-      "description": "Encontre partes da melodia",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:noam",
-          "required": 3,
-          "description": "Encontre partes da melodia"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_noam"
-        ]
-      }
-    },
-    "asha": {
-      "name": "Ecos Acompanhados",
-      "giver": "asha",
-      "region": "soul_garden",
-      "description": "Ajude ecos do jardim",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:asha",
-          "required": 3,
-          "description": "Ajude ecos do jardim"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_asha"
-        ]
-      }
-    },
-    "d7": {
-      "name": "Um Nome Escolhido",
-      "giver": "d7",
-      "region": "mechanical_empire",
-      "description": "Recupere registros de identidade",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:d7",
-          "required": 3,
-          "description": "Recupere registros de identidade"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_d7"
-        ]
-      }
-    },
-    "thessa": {
-      "name": "Tripulação do Porto",
-      "giver": "thessa",
-      "region": "lost_ocean",
-      "description": "Reúna tripulantes",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:thessa",
-          "required": 3,
-          "description": "Reúna tripulantes"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_thessa"
-        ]
-      }
-    },
-    "empty_regent": {
-      "name": "A Última Escolha",
-      "giver": "empty_regent",
-      "region": "ancient_throne",
-      "description": "Reúna provas antes da decisão final",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:empty_regent",
-          "required": 3,
-          "description": "Reúna provas antes da decisão final"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_empty_regent"
-        ]
-      }
-    },
-    "maera": {
-      "name": "Testemunho de Maera",
-      "giver": "maera",
-      "region": "fractured_dimension",
-      "description": "Reúna ecos de memória",
-      "prerequisites": [],
-      "objectives": [
-        {
-          "id": "field_evidence",
-          "event": "npc_objective:maera",
-          "required": 3,
-          "description": "Reúna ecos de memória"
-        }
-      ],
-      "reward": {
-        "currency": 75,
-        "items": [
-          "keepsake_maera"
-        ]
-      }
-    }
-  }
+	"version": 1,
+	"quests": {
+		"embers_on_the_road": {
+			"name": "Brasas na Estrada",
+			"giver": "orun",
+			"region": "ashen",
+			"description": "Orun precisa que a trilha até o Pátio dos Sinos volte a ser segura.",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "crawler_hunt",
+					"event": "enemy:ashen_crawler",
+					"required": 2,
+					"description": "Derrote 2 Rastejantes das Cinzas"
+				},
+				{
+					"id": "gate_scout",
+					"event": "room:ashen:Pátio dos Sinos",
+					"required": 1,
+					"description": "Descubra a passagem do Portão de Cinzas"
+				}
+			],
+			"reward": {
+				"currency": 35,
+				"items": [
+					"ashen_seal"
+				]
+			}
+		},
+		"voices_in_the_cinders": {
+			"name": "Vozes nas Cinzas",
+			"giver": "orun",
+			"region": "ashen",
+			"description": "Registre os ecos deixados pelos antigos habitantes do reino.",
+			"prerequisites": [
+				"embers_on_the_road"
+			],
+			"objectives": [
+				{
+					"id": "cinder_wisp_hunt",
+					"event": "enemy:cinder_wisp",
+					"required": 1,
+					"description": "Dissipe o Fogo Errante nas ruínas"
+				},
+				{
+					"id": "archive_echo",
+					"event": "room:ashen:Forja Sepultada",
+					"required": 1,
+					"description": "Encontre o Arquivo Esquecido"
+				},
+				{
+					"id": "warden_memory",
+					"event": "boss:ashen_warden",
+					"required": 1,
+					"description": "Derrote o Guardião das Cinzas"
+				}
+			],
+			"reward": {
+				"currency": 60,
+				"items": [
+					"warden_memory"
+				]
+			}
+		},
+		"greenhouse_recovery": {
+			"name": "O Coração da Estufa",
+			"giver": "aru",
+			"region": "emerald_forest",
+			"description": "Aru precisa reativar os antigos caminhos de seiva da Floresta Esmeralda.",
+			"prerequisites": [
+				"embers_on_the_road"
+			],
+			"objectives": [
+				{
+					"id": "root_keeper",
+					"event": "enemy:thornling",
+					"required": 2,
+					"description": "Derrote 2 Espinholins"
+				},
+				{
+					"id": "living_spring",
+					"event": "room:emerald_forest:Ninho da Raiz-Mãe",
+					"required": 1,
+					"description": "Descubra o Ninho da Raiz-Mãe"
+				}
+			],
+			"reward": {
+				"currency": 55,
+				"items": [
+					"living_sap"
+				]
+			}
+		},
+		"a_name_returned": {
+			"name": "Um Nome Devolvido",
+			"giver": "orun",
+			"region": "forgotten_cathedral",
+			"description": "Recupere o registro perdido de um viajante desaparecido.",
+			"prerequisites": [
+				"voices_in_the_cinders"
+			],
+			"objectives": [
+				{
+					"id": "namekeeper",
+					"event": "boss:unwritten_bishop",
+					"required": 1,
+					"description": "Derrote o Bispo Rasurado"
+				},
+				{
+					"id": "name_archive",
+					"event": "room:forgotten_cathedral:Arquivo Rasurado",
+					"required": 1,
+					"description": "Localize o Arquivo Rasurado"
+				}
+			],
+			"reward": {
+				"currency": 90,
+				"items": [
+					"returned_name"
+				]
+			}
+		},
+		"fracture_survey": {
+			"name": "Cartografia da Fratura",
+			"giver": "aru",
+			"region": "emerald_forest",
+			"description": "Mapeie três pontos de instabilidade para compreender a Ruptura.",
+			"prerequisites": [
+				"greenhouse_recovery"
+			],
+			"objectives": [
+				{
+					"id": "survey_ashen",
+					"event": "room:ashen:Ponte dos Sinos",
+					"required": 1,
+					"description": "Descubra a Ponte dos Sinos"
+				},
+				{
+					"id": "survey_green",
+					"event": "room:emerald_forest:Observatório Coberto",
+					"required": 1,
+					"description": "Descubra o Observatório Coberto"
+				},
+				{
+					"id": "survey_archive",
+					"event": "room:emerald_forest:Árvore de Dentro",
+					"required": 1,
+					"description": "Descubra a Árvore de Dentro"
+				}
+			],
+			"reward": {
+				"currency": 110,
+				"items": [
+					"fracture_map"
+				]
+			}
+		},
+		"nima": {
+			"name": "Cartografia do Desconhecido",
+			"giver": "nima",
+			"region": "ashen",
+			"description": "Descubra salas secretas",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "secret_cache",
+					"required": 3,
+					"description": "Encontre 3 caches secretos nas regiões"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_nima"
+				]
+			}
+		},
+		"talo": {
+			"name": "Padrão da Forja",
+			"giver": "talo",
+			"region": "eternal_volcano",
+			"description": "Encontre o molde de arma",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:talo",
+					"required": 1,
+					"description": "Encontre o molde de arma"
+				}
+			],
+			"reward": {
+				"currency": 25,
+				"items": [
+					"keepsake_talo"
+				]
+			}
+		},
+		"sera": {
+			"name": "Os Três Fragmentos do Sino",
+			"giver": "sera",
+			"region": "ashen",
+			"description": "Encontre fragmentos do sino",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:sera",
+					"required": 3,
+					"description": "Encontre fragmentos do sino"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_sera"
+				]
+			}
+		},
+		"iven": {
+			"name": "Cartas Cruzadas",
+			"giver": "iven",
+			"region": "emerald_forest",
+			"description": "Entregue as cartas",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:iven",
+					"required": 2,
+					"description": "Entregue as cartas"
+				}
+			],
+			"reward": {
+				"currency": 50,
+				"items": [
+					"keepsake_iven"
+				]
+			}
+		},
+		"vell": {
+			"name": "Luzes na Clareira",
+			"giver": "vell",
+			"region": "emerald_forest",
+			"description": "Acenda lanternas antigas",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:vell",
+					"required": 3,
+					"description": "Acenda lanternas antigas"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_vell"
+				]
+			}
+		},
+		"mira": {
+			"name": "Placas Afogadas",
+			"giver": "mira",
+			"region": "sunken_abyss",
+			"description": "Recupere placas do arquivo",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:mira",
+					"required": 3,
+					"description": "Recupere placas do arquivo"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_mira"
+				]
+			}
+		},
+		"dagan": {
+			"name": "Confiança do Arquivo",
+			"giver": "dagan",
+			"region": "sunken_abyss",
+			"description": "Conclua tarefas de confiança",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:dagan",
+					"required": 2,
+					"description": "Conclua tarefas de confiança"
+				}
+			],
+			"reward": {
+				"currency": 50,
+				"items": [
+					"keepsake_dagan"
+				]
+			}
+		},
+		"kesh": {
+			"name": "Marcos da Tempestade",
+			"giver": "kesh",
+			"region": "bone_desert",
+			"description": "Registre marcos do deserto",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:kesh",
+					"required": 3,
+					"description": "Registre marcos do deserto"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_kesh"
+				]
+			}
+		},
+		"oruun_vidreiro": {
+			"name": "Lente da Costura",
+			"giver": "oruun_vidreiro",
+			"region": "sky_city",
+			"description": "Encontre vidro raro",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:oruun_vidreiro",
+					"required": 1,
+					"description": "Encontre vidro raro"
+				}
+			],
+			"reward": {
+				"currency": 25,
+				"items": [
+					"keepsake_oruun_vidreiro"
+				]
+			}
+		},
+		"elyra": {
+			"name": "O Preço da Cidade",
+			"giver": "elyra",
+			"region": "sky_city",
+			"description": "Reúna registros da cidade",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:elyra",
+					"required": 3,
+					"description": "Reúna registros da cidade"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_elyra"
+				]
+			}
+		},
+		"cael": {
+			"name": "A Hora de Escolher",
+			"giver": "cael",
+			"region": "frozen_mountains",
+			"description": "Investigue os registros da hora",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:cael",
+					"required": 2,
+					"description": "Investigue os registros da hora"
+				}
+			],
+			"reward": {
+				"currency": 50,
+				"items": [
+					"keepsake_cael"
+				]
+			}
+		},
+		"bram": {
+			"name": "Rota Segura",
+			"giver": "bram",
+			"region": "frozen_mountains",
+			"description": "Limpe desabamentos",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:bram",
+					"required": 3,
+					"description": "Limpe desabamentos"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_bram"
+				]
+			}
+		},
+		"vaska": {
+			"name": "Inscrições do Primeiro Fogo",
+			"giver": "vaska",
+			"region": "eternal_volcano",
+			"description": "Encontre inscrições da forja",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:vaska",
+					"required": 3,
+					"description": "Encontre inscrições da forja"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_vaska"
+				]
+			}
+		},
+		"lume": {
+			"name": "A Origem da Corrupção",
+			"giver": "lume",
+			"region": "cursed_swamp",
+			"description": "Encontre a fonte do brejo",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:lume",
+					"required": 1,
+					"description": "Encontre a fonte do brejo"
+				}
+			],
+			"reward": {
+				"currency": 25,
+				"items": [
+					"keepsake_lume"
+				]
+			}
+		},
+		"pip": {
+			"name": "Lembranças Pequenas",
+			"giver": "pip",
+			"region": "mushroom_kingdom",
+			"description": "Encontre lembranças perdidas",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:pip",
+					"required": 3,
+					"description": "Encontre lembranças perdidas"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_pip"
+				]
+			}
+		},
+		"mycella": {
+			"name": "Vozes da Coroa",
+			"giver": "mycella",
+			"region": "mushroom_kingdom",
+			"description": "Reúna vozes voluntárias",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:mycella",
+					"required": 3,
+					"description": "Reúna vozes voluntárias"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_mycella"
+				]
+			}
+		},
+		"iria": {
+			"name": "Páginas Contraditórias",
+			"giver": "iria",
+			"region": "forgotten_cathedral",
+			"description": "Encontre páginas do arquivo",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:iria",
+					"required": 3,
+					"description": "Encontre páginas do arquivo"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_iria"
+				]
+			}
+		},
+		"noam": {
+			"name": "A Melodia Ausente",
+			"giver": "noam",
+			"region": "forgotten_cathedral",
+			"description": "Encontre partes da melodia",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:noam",
+					"required": 3,
+					"description": "Encontre partes da melodia"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_noam"
+				]
+			}
+		},
+		"asha": {
+			"name": "Ecos Acompanhados",
+			"giver": "asha",
+			"region": "soul_garden",
+			"description": "Ajude ecos do jardim",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:asha",
+					"required": 3,
+					"description": "Ajude ecos do jardim"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_asha"
+				]
+			}
+		},
+		"d7": {
+			"name": "Um Nome Escolhido",
+			"giver": "d7",
+			"region": "mechanical_empire",
+			"description": "Recupere registros de identidade",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:d7",
+					"required": 3,
+					"description": "Recupere registros de identidade"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_d7"
+				]
+			}
+		},
+		"thessa": {
+			"name": "Tripulação do Porto",
+			"giver": "thessa",
+			"region": "lost_ocean",
+			"description": "Reúna tripulantes",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:thessa",
+					"required": 3,
+					"description": "Reúna tripulantes"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_thessa"
+				]
+			}
+		},
+		"empty_regent": {
+			"name": "A Última Escolha",
+			"giver": "empty_regent",
+			"region": "ancient_throne",
+			"description": "Reúna provas antes da decisão final",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:empty_regent",
+					"required": 3,
+					"description": "Reúna provas antes da decisão final"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_empty_regent"
+				]
+			}
+		},
+		"maera": {
+			"name": "Testemunho de Maera",
+			"giver": "maera",
+			"region": "fractured_dimension",
+			"description": "Reúna ecos de memória",
+			"prerequisites": [],
+			"objectives": [
+				{
+					"id": "field_evidence",
+					"event": "npc_objective:maera",
+					"required": 3,
+					"description": "Reúna ecos de memória"
+				}
+			],
+			"reward": {
+				"currency": 75,
+				"items": [
+					"keepsake_maera"
+				]
+			}
+		}
+	}
 }
