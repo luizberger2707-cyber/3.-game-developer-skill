@@ -22,6 +22,7 @@ var map_overlay: CanvasLayer
 
 func _ready() -> void:
 	MusicDirector.play_region(region_id)
+	RegionProgression.room_discovered.connect(_on_room_discovered)
 	var first_rooms: Variant = RegionProgression.region_data(region_id).get("rooms", [])
 	if first_rooms is Array and not first_rooms.is_empty():
 		RegionProgression.discover_room(region_id, str(first_rooms[0]))
@@ -62,6 +63,11 @@ func _process(delta: float) -> void:
 		if _interact_with_story_npc():
 			return
 		_show_message("Explore a região e converse com seus habitantes.", 2.5)
+
+func _on_room_discovered(discovered_region: String, room_name: String) -> void:
+	if discovered_region != region_id:
+		return
+	_show_message("ÁREA DESCOBERTA: " + room_name, 3.5)
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	health_label.text = LocaleManager.tr_key("health") + "  " + "◆ ".repeat(current) + "◇ ".repeat(maximum - current)
