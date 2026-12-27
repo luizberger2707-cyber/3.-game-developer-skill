@@ -45,8 +45,8 @@ func _ready() -> void:
 	if first_rooms is Array and not first_rooms.is_empty():
 		RegionProgression.discover_room("ashen", str(first_rooms[0]))
 	if RegionProgression.has_pending_spawn:
-		RegionProgression.apply_player_state(player)
 		player.global_position = RegionProgression.consume_pending_spawn()
+		RegionProgression.apply_player_state(player)
 	if RegionProgression.current_region == "emerald_forest":
 		call_deferred("_resume_forest")
 
