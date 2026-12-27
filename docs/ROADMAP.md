@@ -236,3 +236,14 @@ All 15 canonical regions now have a scene file in the repository (Ashen Kingdom 
 - The title-screen background selector changes palette presets, not a copyrighted Hollow Knight background or copied artwork.
 - Default gamepad layout uses left stick for movement, A/Cross for jump, X/Square for attack, Y/Triangle for interact, B/Circle for dash, right shoulder for heal and Start for pause. All can be rebound.
 - MusicDirector currently synthesizes an original layered ambient motif at runtime. It establishes region-specific musical identity and a replaceable playback system, but does not substitute for final studio-quality compositions.
+
+
+
+## Functional world map — 2026-12-27
+- [x] Add an in-game map overlay toggled with M in the Ashen chapter and all AdventureRegion scenes.
+- [x] Display all fifteen canonical regions, current region, visited regions, and per-region discovered-room counts.
+- [x] Display aggregate discovered-room progress and percentage across the canonical manifest.
+- [x] Automatically record the first authored room when entering each implemented region scene.
+- [x] Add progression smoke assertions for room totals and discovery percentage.
+- [ ] Add room-boundary discovery triggers for every authored room; current scenes record their entry room only.
+- [ ] Validate map layout and input behavior in a running Godot client; CI/runtime verification is pending.
