@@ -13,8 +13,10 @@ func _initialize() -> void:
 		"living_sap": 1,
 		"zero_quantity": 0
 	}
-	var lines: PackedStringArray = PLAYER_SCRIPT.inventory_display_lines(145, owned, ["Asa de Retorno", "Maré Reversa"])
+	var lines: PackedStringArray = PLAYER_SCRIPT.inventory_display_lines(145, owned, ["Asa de Retorno", "Maré Reversa"], 4, 6, 1, 2)
 	assert(lines.has("Fragmentos: 145"), "Inventory must show the saved currency total.")
+	assert(lines.has("Vida: 4/6"), "Inventory must show the current health state.")
+	assert(lines.has("Essência: 1/2"), "Inventory must show available healing charges.")
 	assert(lines.has("Ashen seal  ×2"), "Inventory must display item names and stack quantities.")
 	assert(lines.has("Living sap  ×1"), "Inventory must list every positive item stack.")
 	assert(not lines.has("Zero quantity  ×0"), "Empty stacks must not clutter the inventory.")
