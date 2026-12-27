@@ -125,6 +125,7 @@ func _refresh() -> void:
 	var total_bosses := RegionProgression.total_boss_count()
 	summary.text = LocaleManager.tr_key("map_progress") % [discovered_total, room_total, percent]
 	summary.text += "\nGUARDIÕES: %d/%d derrotados  •  %d%%" % [defeated_bosses, total_bosses, RegionProgression.boss_completion_percentage()]
+	summary.text += "\nREGIÕES VISITADAS: %d/%d  •  %d%%" % [RegionProgression.total_visited_region_count(), RegionProgression.total_region_count(), RegionProgression.region_visit_percentage()]
 
 	var abilities_heading := Label.new()
 	abilities_heading.text = "HABILIDADES DESPERTADAS"
