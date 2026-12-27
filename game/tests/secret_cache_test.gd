@@ -1,0 +1,70 @@
+extends SceneTree
+
+const CACHE_SCENE := preload("res://scenes/secret_cache.tscn")
+const REGION_SAVE := "user://secret_cache_region_test.cfg"
+const QUEST_SAVE := "user://secret_cache_quest_test.cfg"
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var original_currency := QuestManager.currency
+	var original_inventory := QuestManager.inventory.duplicate(true)
+	var original_region_save := RegionProgression.save_path
+	var original_quest_save := QuestManager.save_path
+	RegionProgression.save_path = REGION_SAVE
+	QuestManager.save_path = QUEST_SAVE
+	RegionProgression.discovered_secrets.clear()
+	QuestManager.currency = 0
+	QuestManager.inventory.clear()
+	QuestManager.save_progress()
+	RegionProgression.save_progress()
+
+	var opened_events: Array[String] = []
+	var cache: SecretCache = CACHE_SCENE.instantiate()
+	cache.secret_id = "secret_cache_test_unique"
+	cache.currency_reward = 25
+	cache.item_id = "forest_seed_test"
+	cache.opened.connect(func(id: String, fragments: int, item: String) -> void:
+		opened_events.append("%s:%d:%s" % [id, fragments, item])
+	)
+	root.add_child(cache)
+	await process_frame
+	var player := Node2D.new()
+	player.add_to_group("player")
+	root.add_child(player)
+	cache._on_body_entered(player)
+	assert(RegionProgression.is_secret_discovered("secret_cache_test_unique"),
+		"Opening a secret cache must persist its unique discovery ID.")
+	assert(QuestManager.currency == 25,
+		"The secret cache should award its configured fragment reward.")
+	assert(int(QuestManager.inventory.get("forest_seed_test", 0)) == 1,
+		"The secret cache should add its unique relic to the inventory.")
+	assert(opened_events == ["secret_cache_test_unique:25:forest_seed_test"],
+		"A successful cache opening should emit exactly one reward event.")
+	assert(not RegionProgression.discover_secret("secret_cache_test_unique", 25, "forest_seed_test"),
+		"A previously opened cache must never grant duplicate rewards.")
+	assert(QuestManager.currency == 25 and int(QuestManager.inventory.get("forest_seed_test", 0)) == 1,
+		"Duplicate discovery attempts must not change currency or inventory.")
+
+	var progression_script := load("res://scripts/region_progression.gd")
+	var restored: Node = progression_script.new()
+	restored.save_path = REGION_SAVE
+	root.add_child(restored)
+	await process_frame
+	assert(restored.is_secret_discovered("secret_cache_test_unique"),
+		"Secret cache discoveries must survive a progression save/load cycle.")
+
+	QuestManager.currency = original_currency
+	QuestManager.inventory = original_inventory
+	QuestManager.save_path = original_quest_save
+	QuestManager.save_progress()
+	RegionProgression.save_path = original_region_save
+	RegionProgression.discovered_secrets.clear()
+	RegionProgression.save_progress()
+	if FileAccess.file_exists(REGION_SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(REGION_SAVE))
+	if FileAccess.file_exists(QUEST_SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(QUEST_SAVE))
+	print("PASS: secret cache one-time rewards, relic inventory, duplicate protection and persistent discovery.")
+	quit(0)
