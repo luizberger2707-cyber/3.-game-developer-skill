@@ -32,6 +32,28 @@ func _run() -> void:
 	assert(observed_attack_windups[0] < observed_attack_windups[-1], "Enemy attacks should have distinct telegraph timings")
 	assert(observed_attack_speeds[0] < observed_attack_speeds[-1], "Enemy attacks should have distinct lunge speeds")
 
+	var double_scene := load("res://scenes/enemies/brine_stalker.tscn") as PackedScene
+	assert(double_scene != null, "Brine Stalker scene must load")
+	var double_enemy := double_scene.instantiate() as AshenCrawler
+	double_enemy._apply_attack_profile()
+	assert(double_enemy.attack_pattern == AshenCrawler.AttackPattern.DOUBLE, "Brine Stalker should use a double-lunge pattern")
+	double_enemy._start_attack()
+	double_enemy._advance_attack_state(double_enemy.attack_windup)
+	double_enemy._advance_attack_state(double_enemy.attack_lunge_duration)
+	assert(double_enemy.attack_state == AshenCrawler.AttackState.WINDUP, "Double-lunge enemy should telegraph its second lunge")
+	assert(double_enemy.attack_lunges_remaining == 1, "Double-lunge enemy should retain exactly one lunge")
+	double_enemy._advance_attack_state(double_enemy.attack_combo_pause)
+	assert(double_enemy.attack_state == AshenCrawler.AttackState.LUNGE, "Double-lunge enemy should perform its second lunge")
+	double_enemy._advance_attack_state(double_enemy.attack_lunge_duration)
+	assert(double_enemy.attack_state == AshenCrawler.AttackState.RECOVERY, "Double-lunge enemy should recover after its second lunge")
+	var heavy_scene := load("res://scenes/enemies/frost_ram.tscn") as PackedScene
+	assert(heavy_scene != null, "Frost Ram scene must load")
+	var heavy_enemy := heavy_scene.instantiate() as AshenCrawler
+	heavy_enemy._apply_attack_profile()
+	assert(heavy_enemy.attack_pattern == AshenCrawler.AttackPattern.HEAVY, "Frost Ram should use a heavy attack pattern")
+	heavy_enemy.free()
+	double_enemy.free()
+
 	var packed := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
 	assert(packed != null, "Bone Scuttler scene must load")
 	var enemy := packed.instantiate() as AshenCrawler
