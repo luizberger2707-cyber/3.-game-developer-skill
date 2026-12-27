@@ -65,5 +65,27 @@ func _run() -> void:
 	assert(accepted_save.load(OBJECTIVE_SAVE) == OK)
 	assert(bool(accepted_save.get_value("collected", "talo_998", false)), "Accepted objective must be persisted")
 
-	print("PASS: quest objective persistence, inactive rollback and duplicate prevention.")
+
+	# Complete the quest through the same interaction path used in the world.
+	var reset_quest := ConfigFile.new()
+	reset_quest.set_value("quests", "maera.state", "available")
+	reset_quest.set_value("quests", "maera.progress", 0)
+	assert(reset_quest.save(QuestRegistry.SAVE_PATH) == OK)
+	var npc := StoryNPC.new()
+	npc.npc_id = "maera"
+	assert(not npc.interact().is_empty(), "NPC should introduce the quest")
+	assert(npc.dialogue_state == 1)
+	assert(not npc.interact().is_empty(), "NPC should offer the quest")
+	assert(npc.dialogue_state == 3, "Accepting the quest should activate it")
+	assert(QuestRegistry.add_progress("maera", 3) == 3)
+	var completion_line := npc.interact()
+	assert(not completion_line.is_empty())
+	assert(npc.dialogue_state == 4, "Returning with enough progress should complete the quest")
+	assert(npc.has_quest_flag(), "Normal NPC interaction must persist the quest flag")
+	var epilogue_line := npc.interact()
+	assert(not epilogue_line.is_empty())
+	assert(npc.dialogue_state == 5, "The next interaction should unlock the epilogue")
+	npc.free()
+
+	print("PASS: quest objective persistence, inactive rollback, duplicate prevention and NPC turn-in flow.")
 	quit(0)
