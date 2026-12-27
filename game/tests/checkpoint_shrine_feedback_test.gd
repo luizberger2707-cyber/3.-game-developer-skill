@@ -43,10 +43,15 @@ func _run() -> void:
 	var emitted_positions: Array[Vector2] = []
 	other_shrine.activated.connect(func(spawn: Vector2) -> void: emitted_positions.append(spawn))
 	other_shrine._on_body_entered(player)
+	assert(other_shrine.player_inside == player,
+		"Entering a shrine should activate its vendor interaction for the player.")
 	assert(other_shrine.active and emitted_positions.size() == 1,
 		"Entering an inactive shrine should activate it exactly once")
 	assert(emitted_positions[0] == other_shrine.global_position + CheckpointShrine.SPAWN_OFFSET,
 		"Shrine activation should emit its respawn offset")
+	other_shrine._on_body_exited(player)
+	assert(other_shrine.player_inside == null,
+		"Leaving a shrine should hide its purchase prompt and clear the nearby player.")
 
 	saved_shrine.queue_free()
 	other_shrine.queue_free()
