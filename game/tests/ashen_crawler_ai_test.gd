@@ -307,8 +307,8 @@ func _run() -> void:
 	committed_enemy._start_attack()
 	assert(committed_enemy.attack_warning.scale.x < 0.0 and committed_enemy.attack_warning.position.x < 0.0,
 		"Left-facing enemy warning should mirror its direction marker.")
-	committed_enemy.attack_state = AshenCrawler.AttackState.READY
-	committed_enemy._update_attack_warning_visual()
+	committed_enemy.apply_dash_strike(1)
+	assert(not committed_enemy.attack_warning.visible, "A dash strike should immediately clear the enemy's warning when it interrupts the wind-up.")
 	committed_enemy.direction = 1
 	committed_enemy._start_attack()
 	committed_enemy._advance_attack_state(committed_enemy.attack_windup)
