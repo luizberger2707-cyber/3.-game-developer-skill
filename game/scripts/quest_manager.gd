@@ -206,8 +206,9 @@ func claim_quest(quest_id: String) -> bool:
 	var reward: Dictionary = definition.get("reward", {})
 	currency += maxi(0, int(reward.get("currency", 0)))
 	for item_id in reward.get("items", []):
-		var key := str(item_id)
-		inventory[key] = int(inventory.get(key, 0)) + 1
+		# Route quest rewards through the inventory API so the live HUD receives
+		# the same change signal as pickups and secret-cache rewards.
+		add_item(str(item_id), 1)
 	for ability_id in reward.get("abilities", []):
 		if is_instance_valid(RegionProgression):
 			RegionProgression.unlock_ability(str(ability_id))
