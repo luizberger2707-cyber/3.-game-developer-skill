@@ -98,3 +98,5 @@ This repository contains a growing playable foundation and connected progression
 - The world map now shows each visited region's exploration percentage and marks a region as 100% only after every listed room is discovered and its guardian is defeated. Quest completion toasts use the catalog's display name rather than an internal ID.
 
 - Common enemies can drop 1–3 collectible fragments (52% chance for common archetypes, 78% for elite archetypes); collecting them adds currency to the persistent quest economy. Every regional guardian also guarantees a 12-fragment reward alongside its Memory Shard.
+
+- Fragment pickups display a short floating "+N FRAGMENTOS" message when collected, while the inventory currency total updates immediately.
