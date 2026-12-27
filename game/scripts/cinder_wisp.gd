@@ -53,9 +53,6 @@ func _physics_process(delta: float) -> void:
 			visual.modulate = Color(1.0, 0.72, 0.32, 1.0)
 	var desired := origin + Vector2(sin(phase * 0.7) * 55.0, sin(phase * 1.8) * hover_height)
 	if has_target and target_distance < detection_range:
-		var retreat_direction := signf(global_position.x - target.global_position.x)
-		if is_zero_approx(retreat_direction):
-			retreat_direction = -float(facing)
 		desired = target.global_position + preferred_retreat_offset(global_position, target.global_position, preferred_distance)
 	if attack_state == AttackState.WINDUP:
 		var charge_pulse := 1.0 + (sin(phase * 9.0) + 1.0) * 0.08
@@ -69,7 +66,7 @@ func _physics_process(delta: float) -> void:
 			attack_cooldown_timer = ember_cooldown
 			visual.modulate = Color(1.0, 0.58, 0.25, 1.0)
 	elif attack_state == AttackState.COOLDOWN:
-		velocity = (desired - global_position) * drift_speed * 0.035
+		velocity = hover_velocity(global_position, desired, drift_speed)
 		if attack_cooldown_timer <= 0.0:
 			attack_state = AttackState.HOVER
 			visual.modulate = Color.WHITE
@@ -115,6 +112,10 @@ static func should_begin_ember_burst(distance_to_target: float, cooldown_remaini
 
 static func interrupted_attack_cooldown() -> float:
 	return 1.1
+
+static func hover_velocity(current_position: Vector2, desired_position: Vector2, maximum_speed: float) -> Vector2:
+	var offset := desired_position - current_position
+	return offset.normalized() * minf(offset.length(), maxf(maximum_speed, 0.0)) if offset.length_squared() > 0.0001 else Vector2.ZERO
 
 static func preferred_retreat_offset(wisp_position: Vector2, target_position: Vector2, distance: float = 190.0) -> Vector2:
 	var side := signf(wisp_position.x - target_position.x)
