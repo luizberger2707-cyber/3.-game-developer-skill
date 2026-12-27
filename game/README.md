@@ -29,6 +29,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - Anchor Guards periodically raise a directional shield after a visible wind-up. It blocks frontal strikes during the short guard window; a successful strike from behind breaks the shield and opens a punish window.
 - Frost Rams commit to a slow, heavy charge; a direct collision during the lunge launches Veyr away and upward, while a head-on crash into arena geometry leaves the Ram staggered for 0.85 seconds; collisions from behind, with Veyr, or with floors and ceilings do not trigger the crash punish.
 - Slag Walkers also use a distinct heavy lunge: a direct hit launches Veyr away and upward with a slightly lighter impact than the Frost Ram, making the two heavy archetypes feel different while preserving clear counterplay.
+- A Slag Walker that crashes head-on into arena geometry during its heavy lunge is briefly staggered for 0.58 seconds; the Frost Ram keeps its longer 0.85-second crash recovery.
 - Vellum Wisps can phase-step away from a strike on a cooldown, but their escape is checked against nearby collision so they do not intentionally blink through solid walls.
 - Polarity Drones telegraph a magnetic lunge that pulls Veyr toward them at close range, changing how the player should time a dodge.
 - Cinder Wisp is a flying ranged enemy that maintains distance, telegraphs an ember burst, and fires a visible projectile after a short wind-up. A successful hit interrupts the charge and forces a brief recovery; the ember is consumed by arena geometry and only damages a valid player target.
