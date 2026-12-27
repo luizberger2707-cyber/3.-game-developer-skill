@@ -468,6 +468,8 @@ func _physics_process(delta: float) -> void:
 				velocity.x = facing * speed * 1.65
 			elif family == "sweep" or family == "slam":
 				velocity.x = facing * speed * 0.35
+			elif boss_id == "drowned_bell" and current_move == "current_drift":
+				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
 			else:
 				velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
 			_damage_overlapping_targets()
@@ -752,6 +754,11 @@ func _damage_overlapping_targets() -> void:
 			continue
 		var damage := 2 if phase >= 2 and current_move.contains("slam") else 1
 		body.take_damage(damage, global_position)
+static func signature_attack_velocity(boss_identifier: String, move_name: String, facing_direction: int, move_speed: float) -> float:
+	if boss_identifier == "drowned_bell" and move_name == "current_drift":
+		return -float(1 if facing_direction >= 0 else -1) * move_speed * 1.2
+	return 0.0
+
 static func incoming_damage_multiplier(boss_identifier: String, move_name: String, boss_state: String) -> float:
 	if boss_identifier == "cinder_sovereign" and move_name == "heated_armor" and boss_state == "attack":
 		return 0.6
