@@ -3,6 +3,7 @@ class_name StoryNPC
 @export var npc_id: String = "orun"
 var dialogue_state: int = 0
 var quest_marker: Polygon2D
+var quest_marker_tween: Tween
 const SAVE_PATH := "user://elyndra_npc_flags.cfg"
 func _ready() -> void:
 	add_to_group("story_npcs")
@@ -74,6 +75,34 @@ func _quest_summary_for_npc() -> String:
 			summaries.append(line)
 	return "\n\n".join(summaries)
 
+static func quest_marker_profile(status: String) -> Dictionary:
+	match status:
+		"ready_to_claim":
+			return {"rise_height": 9.0, "duration": 0.34, "scale": 1.2}
+		"available":
+			return {"rise_height": 6.0, "duration": 0.58, "scale": 1.1}
+		"active":
+			return {"rise_height": 4.0, "duration": 0.82, "scale": 1.04}
+		_:
+			return {"rise_height": 0.0, "duration": 1.0, "scale": 1.0}
+
+func _animate_quest_marker(status: String) -> void:
+	if quest_marker_tween != null and quest_marker_tween.is_running():
+		quest_marker_tween.kill()
+	quest_marker.position = Vector2(0, -60)
+	quest_marker.scale = Vector2.ONE
+	if status.is_empty():
+		return
+	var profile := quest_marker_profile(status)
+	var duration := float(profile.get("duration", 0.82))
+	var raised_position := Vector2(0.0, -60.0 - float(profile.get("rise_height", 4.0)))
+	var raised_scale := Vector2.ONE * float(profile.get("scale", 1.04))
+	quest_marker_tween = create_tween().set_loops()
+	quest_marker_tween.tween_property(quest_marker, "position", raised_position, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	quest_marker_tween.parallel().tween_property(quest_marker, "scale", raised_scale, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	quest_marker_tween.tween_property(quest_marker, "position", Vector2(0, -60), duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	quest_marker_tween.parallel().tween_property(quest_marker, "scale", Vector2.ONE, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
 func _on_quest_marker_update(_quest_id: String, _status: String) -> void:
 	_refresh_quest_marker()
 
@@ -84,6 +113,8 @@ func _refresh_quest_marker() -> void:
 	var available := QuestManager.has_available_for_npc(npc_id)
 	var active := QuestManager.has_active_for_npc(npc_id)
 	quest_marker.visible = ready_to_claim or available or active
+	var marker_status := "ready_to_claim" if ready_to_claim else ("available" if available else ("active" if active else ""))
+	_animate_quest_marker(marker_status)
 	if ready_to_claim:
 		quest_marker.color = Color(1.0, 0.78, 0.22, 1.0)
 	elif available:
