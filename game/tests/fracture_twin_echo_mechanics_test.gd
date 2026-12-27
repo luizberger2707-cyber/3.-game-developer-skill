@@ -84,6 +84,10 @@ func _run() -> void:
 		"Encounter cleanup must disable only the owning boss's projectiles.")
 	assert(hazard.finished and not other_hazard.finished,
 		"Encounter cleanup must finish only hazards owned by the defeated boss.")
+	for mirror_hazard in mirror_hazards:
+		assert(mirror_hazard.finished,
+			"Encounter cleanup must finish every delayed mirror strike zone.")
+	await process_frame
 	assert(get_nodes_in_group("boss_echo_effects").is_empty(),
 		"Encounter cleanup must remove delayed visual echoes even when their boss is freed.")
 	second_boss._clear_active_boss_hazards()
