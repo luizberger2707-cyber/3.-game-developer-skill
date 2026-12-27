@@ -1,0 +1,24 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	assert(CinderWisp.should_begin_ember_burst(190.0, 0.0), "Wisp should begin a ranged burst at preferred distance")
+	assert(not CinderWisp.should_begin_ember_burst(80.0, 0.0), "Wisp should not fire when the player is too close")
+	assert(not CinderWisp.should_begin_ember_burst(311.0, 0.0), "Wisp should not fire beyond its detection envelope")
+	assert(not CinderWisp.should_begin_ember_burst(190.0, 0.1), "Wisp should respect its attack cooldown")
+	assert(CinderWisp.preferred_retreat_offset(Vector2(200, 0), Vector2.ZERO) == Vector2(190, -58), "Wisp should hold a readable ranged spacing on the right")
+	assert(CinderWisp.preferred_retreat_offset(Vector2(-200, 0), Vector2.ZERO) == Vector2(-190, -58), "Wisp should hold a readable ranged spacing on the left")
+	assert(CinderEmber.aim_direction(Vector2.ZERO, Vector2(0, 100)) == Vector2.DOWN, "Ember should aim toward the target")
+	assert(CinderEmber.aim_direction(Vector2.ZERO, Vector2.ZERO) == Vector2.RIGHT, "Ember should use a stable direction for a coincident target")
+	assert(CinderEmber.travel_offset(Vector2.RIGHT, 270.0, 0.5) == Vector2(135, 0), "Ember travel should scale with speed and elapsed time")
+	var wisp_scene := load("res://scenes/cinder_wisp.tscn") as PackedScene
+	var ember_scene := load("res://scenes/cinder_ember.tscn") as PackedScene
+	assert(wisp_scene != null and ember_scene != null, "Cinder Wisp and Ember scenes should both load")
+	var wisp := wisp_scene.instantiate() as CinderWisp
+	assert(wisp != null and wisp.ember_projectile_scene != null, "Cinder Wisp should own its ember projectile scene")
+	assert(wisp.ember_windup >= 0.4 and wisp.ember_cooldown >= 2.5, "Ranged attack should have a readable warning and recovery")
+	wisp.free()
+	print("Cinder Wisp ranged attack checks passed")
+	quit()
