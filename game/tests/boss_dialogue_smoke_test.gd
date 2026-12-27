@@ -49,6 +49,11 @@ func _run_tests() -> void:
 	assert(FracturedBoss.hazard_spacing_for_move("lane_eruption") > FracturedBoss.hazard_spacing_for_move("bubble_column"), "Lane hazards should be spaced wider than columns")
 	assert(FracturedBoss.move_index_for_phase(0, 1, 3) == 0, "Opening phase should preserve its move order")
 	assert(FracturedBoss.move_index_for_phase(0, 2, 3) == 1, "Second phase should rotate its opening move")
+	var adaptive_moves: Array = ["short_charge", "memory_orb", "ground_slam"]
+	assert(FracturedBoss.choose_move_index(adaptive_moves, 1, 0, 500.0) == 1, "Boss should favor ranged options when player is far away")
+	assert(FracturedBoss.choose_move_index(adaptive_moves, 1, 0, 100.0) == 0, "Boss should favor rush options when player is close")
+	assert(FracturedBoss.choose_move_index(adaptive_moves, 1, 0, 100.0, "short_charge") != 0, "Boss should avoid repeating the previous move when alternatives exist")
+	assert(FracturedBoss.choose_move_index([], 1, 0, 100.0) == 0, "Empty adaptive moveset should safely return zero")
 	assert(FracturedBoss.move_index_for_phase(1, 2, 3) == 2, "Second phase should reorder the move sequence")
 	assert(FracturedBoss.move_index_for_phase(4, 3, 3) < 3, "Later phase move index must remain in range")
 	assert(FracturedBoss.move_index_for_phase(0, 2, 0) == 0, "Empty moveset should safely return index zero")
