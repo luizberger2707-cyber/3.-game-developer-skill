@@ -1,0 +1,35 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var packed := load("res://scenes/regions/bone_desert.tscn") as PackedScene
+	assert(packed != null, "Bone Desert scene must load")
+	var region := packed.instantiate()
+	root.add_child(region)
+	await physics_frame
+
+	var gust := region.get_node_or_null("SandstormGust") as SandstormGust
+	assert(gust != null, "Desert needs a timed sandstorm gust")
+	assert(gust.monitoring and gust.get_node_or_null("CollisionShape2D") != null)
+	assert(gust.warning_duration > 0.0 and gust.gust_duration > 0.0)
+	var player := CharacterBody2D.new()
+	player.add_to_group("player")
+	root.add_child(player)
+	player.velocity = Vector2.ZERO
+	gust.activate_gust()
+	gust.apply_gust(player, 0.25)
+	assert(player.velocity.x > 0.0 and player.velocity.x <= gust.wind_speed,
+		"Gust should accelerate player in wind direction without exceeding its target")
+	var neutral := CharacterBody2D.new()
+	root.add_child(neutral)
+	gust.apply_gust(neutral, 0.25)
+	assert(neutral.velocity == Vector2.ZERO, "Gust must not move non-player bodies")
+	gust.wind_direction = Vector2.ZERO
+	player.velocity = Vector2.ZERO
+	gust.apply_gust(player, 0.25)
+	assert(player.velocity == Vector2.ZERO, "Zero wind direction must be harmless")
+
+	print("PASS: Bone Desert gust warns, activates and applies bounded wind to Veyr only.")
+	quit(0)
