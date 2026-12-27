@@ -360,6 +360,10 @@ static func hazard_spacing_for_move(move_name: String) -> float:
 		return 105.0
 	return 125.0
 
+static func hazard_spacing_for_phase(move_name: String, phase_number: int) -> float:
+	var phase_scale := minf(1.0 + float(maxi(0, phase_number - 1)) * 0.08, 1.24)
+	return hazard_spacing_for_move(move_name) * phase_scale
+
 func _spawn_area_hazards() -> void:
 	var hazard_count := hazard_count_for_move(current_move)
 	var center_x := global_position.x + float(facing) * 100.0
@@ -378,7 +382,7 @@ func _spawn_area_hazards() -> void:
 		hazard.configure_for_phase(phase)
 		hazard.rotation = hazard_rotation_for_move(current_move)
 		var spread_index := float(index) - float(hazard_count - 1) * 0.5
-		var spacing := hazard_spacing_for_move(current_move)
+		var spacing := hazard_spacing_for_phase(current_move, phase)
 		hazard.global_position = Vector2(center_x + spread_index * spacing, center_y)
 
 func _spawn_projectiles() -> void:
