@@ -37,6 +37,8 @@ func _ready() -> void:
 	shrine.activated.connect(_on_checkpoint_activated)
 	boss_spawner.boss_health_changed.connect(_on_boss_health_changed)
 	boss_spawner.boss_defeated.connect(_on_boss_defeated)
+	if RegionProgression.is_boss_defeated(boss_spawner.boss_id):
+		_on_boss_defeated(boss_spawner.boss_id, "recompensa já obtida")
 	_on_health_changed(player.health, player.max_health)
 	_on_charges_changed(player.heal_charges, player.max_heal_charges)
 	boss_label.text = "THORNMOTHER VIRE — RASTRO DA RAIZ-MÃE"
