@@ -16,8 +16,10 @@ var was_parried: bool = false
 var return_delay: float = -1.0
 var returning: bool = false
 var return_visual_active: bool = false
+var consumed: bool = false
 
 @onready var visual: Polygon2D = $Visual
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 static func return_speed_multiplier(base_multiplier: float = 1.45) -> float:
 	return clampf(base_multiplier, 1.0, 1.8)
@@ -30,6 +32,9 @@ static func return_velocity(projectile_position: Vector2, owner_position: Vector
 
 static func can_damage_player(is_returning: bool) -> bool:
 	return not is_returning
+
+static func impact_fade_duration() -> float:
+	return 0.16
 
 static func can_be_parried(is_returning: bool, has_impacted: bool, has_owner: bool) -> bool:
 	return not is_returning and not has_impacted and has_owner
@@ -56,6 +61,8 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 func _physics_process(delta: float) -> void:
+	if consumed:
+		return
 	if return_delay >= 0.0:
 		return_delay -= delta
 		if return_delay <= 0.0:
@@ -81,7 +88,21 @@ func _physics_process(delta: float) -> void:
 		global_position += direction.normalized() * speed * delta
 	remaining_lifetime -= delta
 	if remaining_lifetime <= 0.0:
-		queue_free()
+		_consume()
+
+func _consume() -> void:
+	if consumed:
+		return
+	consumed = true
+	impacted = true
+	set_deferred("monitoring", false)
+	set_deferred("monitorable", false)
+	collision_shape.set_deferred("disabled", true)
+	var fade := create_tween()
+	fade.set_parallel(true)
+	fade.tween_property(visual, "modulate", Color(1.0, 1.0, 1.0, 0.0), impact_fade_duration())
+	fade.tween_property(visual, "scale", Vector2.ZERO, impact_fade_duration())
+	fade.chain().tween_callback(queue_free)
 
 func _set_return_visual(is_parry: bool) -> void:
 	return_visual_active = true
@@ -91,7 +112,6 @@ func _set_return_visual(is_parry: bool) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if impacted or not can_damage_player(returning) or not body.is_in_group("player"):
 		return
-	impacted = true
 	if body.has_method("take_damage"):
 		body.take_damage(damage, global_position)
-	queue_free()
+	_consume()
