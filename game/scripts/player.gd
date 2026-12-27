@@ -389,13 +389,14 @@ func _handle_movement(delta: float) -> void:
 		velocity.y = jump_velocity
 		jump_buffer_timer = 0.0
 		coyote_timer = 0.0
-	elif jump_buffer_timer > 0.0 and air_jumps_used == 0 and _has_ability("Asa de Retorno"):
+	elif jump_buffer_timer > 0.0 and return_wing_jump_available(air_jumps_used, _has_ability("Asa de Retorno")):
 		velocity.y = jump_velocity * 0.9
 		air_jumps_used = 1
 		jump_buffer_timer = 0.0
 		body_visual.modulate = Color(0.55, 0.88, 1.0, 1.0)
 		var jump_tween := create_tween()
 		jump_tween.tween_property(body_visual, "modulate", Color.WHITE, 0.22)
+		_play_return_wing_burst()
 	if Input.is_action_just_released("jump") and velocity.y < -180.0:
 		velocity.y *= 0.48
 
@@ -412,6 +413,38 @@ static func wall_jump_velocity(wall_normal: Vector2, horizontal_speed: float = 3
 	if is_zero_approx(away_direction):
 		away_direction = -1.0
 	return Vector2(away_direction * clampf(absf(horizontal_speed), 180.0, 520.0), clampf(vertical_speed, -720.0, -360.0))
+
+
+static func return_wing_jump_available(air_jumps_used_count: int, ability_unlocked: bool) -> bool:
+	return ability_unlocked and air_jumps_used_count == 0
+
+static func return_wing_burst_direction(index: int, count: int) -> Vector2:
+	if count <= 0:
+		return Vector2.UP
+	var centered_index := float(index) - float(count - 1) * 0.5
+	var spread := clampf(centered_index * 0.24, -0.58, 0.58)
+	return Vector2(spread, -1.0).normalized()
+
+func _play_return_wing_burst() -> void:
+	for index in range(5):
+		var direction := return_wing_burst_direction(index, 5)
+		var feather := Polygon2D.new()
+		feather.name = "ReturnWingFeather"
+		feather.polygon = PackedVector2Array([
+			Vector2(0.0, -9.0), Vector2(4.0, -2.0), Vector2(2.0, 8.0),
+			Vector2(0.0, 5.0), Vector2(-2.0, 8.0), Vector2(-4.0, -2.0)
+		])
+		feather.color = Color(0.58, 0.9, 1.0, 0.92)
+		feather.position = Vector2(-float(facing) * 5.0, 2.0)
+		feather.rotation = direction.angle() + PI * 0.5
+		feather.z_index = 2
+		body_visual.add_child(feather)
+		var tween := feather.create_tween()
+		tween.set_parallel(true)
+		tween.tween_property(feather, "position", direction * 38.0, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(feather, "modulate:a", 0.0, 0.3)
+		tween.tween_property(feather, "scale", Vector2(0.45, 0.45), 0.3)
+		tween.chain().tween_callback(feather.queue_free)
 
 func _has_ability(ability_id: String) -> bool:
 	return RegionProgression.unlocked_abilities.has(ability_id)

@@ -228,6 +228,10 @@ jobs:
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/environmental_current_exit_momentum_test.gd --quit-after 5
 
 
+      - name: Run Return Wing double-jump and feedback regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/return_wing_double_jump_test.gd --quit-after 5
+
       - name: Run player wall traversal regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/player_wall_movement_test.gd --quit-after 5
