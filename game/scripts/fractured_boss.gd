@@ -170,7 +170,7 @@ static func is_copy_memory_fresh(action_age: float, max_age: float = 1.1) -> boo
 
 static func is_echo_repeat_move(move_name: String) -> bool:
 	var move := move_name.to_lower()
-	return _contains_any(move, ["echo", "repeat", "projection", "delayed_mirror"])
+	return _contains_any(move, ["echo", "repeat", "projection", "delayed_mirror", "two_part", "rhythm"])
 
 static func echo_replay_delay(phase_number: int) -> float:
 	return maxf(0.22, 0.42 - 0.04 * float(maxi(0, phase_number - 1)))
@@ -240,6 +240,8 @@ static func projectile_speed_for_move(move_name: String) -> float:
 
 static func hazard_count_for_move(move_name: String) -> int:
 	var move := move_name.to_lower()
+	if move.contains("paired_rings"):
+		return 2
 	if _contains_any(move, ["lanes", "columns", "grid", "roots", "tendril", "eruption"]):
 		return 3
 	return 1
@@ -609,6 +611,7 @@ func _spawn_area_hazards() -> void:
 			continue
 		hazard.configure_for_move(current_move)
 		hazard.configure_for_phase(phase)
+		hazard.configure_sequence(current_move, index)
 		parent.add_child(hazard)
 		hazard.rotation = hazard_rotation_for_move(current_move)
 		var spacing := hazard_spacing_for_phase(current_move, phase)
