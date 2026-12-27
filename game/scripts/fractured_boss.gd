@@ -80,6 +80,16 @@ static func move_index_for_phase(index: int, phase_number: int, move_count: int)
 		return posmod(index, move_count)
 	return posmod(index * 2 + phase_number - 2, move_count)
 
+static func phase_family_repeat_penalty(phase_number: int) -> float:
+	match phase_number:
+		2: return 2.0
+		3: return 2.6
+		4: return 3.1
+		_: return 1.5
+
+static func phase_family_variety_bonus(phase_number: int) -> float:
+	return 0.75 + 0.25 * float(clampi(phase_number - 1, 0, 3))
+
 static func choose_move_index(moves: Array, phase_number: int, attack_number: int, target_distance: float, last_move: String = "", last_family: String = "") -> int:
 	if moves.is_empty():
 		return 0
@@ -98,9 +108,9 @@ static func choose_move_index(moves: Array, phase_number: int, attack_number: in
 			score -= 5.0
 		if not last_family.is_empty():
 			if family == last_family:
-				score -= 1.5
+				score -= phase_family_repeat_penalty(phase_number)
 			else:
-				score += 0.75
+				score += phase_family_variety_bonus(phase_number)
 		# Stable tie-breaking rotates with attack_number instead of repeating a fixed opener.
 		score -= float(candidate) * 0.01
 		if score > best_score:
