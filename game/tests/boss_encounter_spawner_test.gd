@@ -12,8 +12,8 @@ func _run() -> void:
 	var previous_quest_save_path := QuestManager.save_path
 	var previous_quest_states: Dictionary = QuestManager.quest_states.duplicate(true)
 	var previous_inventory: Dictionary = QuestManager.inventory.duplicate(true)
-	const TEST_SAVE_PATH := "user://boss_encounter_spawner_test_progress.cfg"
-	RegionProgression.save_path = TEST_SAVE_PATH
+	var test_save_path := "user://boss_encounter_spawner_test_progress.cfg"
+	RegionProgression.save_path = test_save_path
 	QuestManager.save_path = "user://boss_encounter_spawner_test_quests.cfg"
 	assert(AdventureRegion.boss_health_label_text("Thornmother Vire", 8, 10) == "Thornmother Vire  " + "■ ".repeat(8) + "□ ".repeat(2),
 		"Boss HUD text should show the full starting health before the first damage event.")
@@ -139,7 +139,7 @@ func _run() -> void:
 	# Flush only to the temporary test file; never overwrite the player's real save.
 	QuestManager.save_progress()
 	QuestManager.save_path = previous_quest_save_path
-	for test_path in [TEST_SAVE_PATH, "user://boss_encounter_spawner_test_quests.cfg"]:
+	for test_path in [test_save_path, "user://boss_encounter_spawner_test_quests.cfg"]:
 		if FileAccess.file_exists(test_path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path))
 	print("PASS: boss HUD initializes correctly, defeated guardian states persist, and test saves remain isolated.")
