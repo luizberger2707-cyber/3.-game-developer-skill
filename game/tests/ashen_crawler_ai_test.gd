@@ -137,6 +137,15 @@ func _run() -> void:
 	heavy_enemy.free()
 	double_enemy.free()
 
+	var dash_push_right := AshenCrawler.dash_strike_velocity(1)
+	assert(dash_push_right.x > 0.0 and dash_push_right.y < 0.0,
+		"A dash strike should launch an enemy forward and slightly upward.")
+	var dash_push_left := AshenCrawler.dash_strike_velocity(-1)
+	assert(dash_push_left.x < 0.0 and dash_push_left.y < 0.0,
+		"A dash strike should respect the incoming direction.")
+	var dash_push_neutral := AshenCrawler.dash_strike_velocity(0, 900.0, -900.0)
+	assert(dash_push_neutral.x > 0.0 and dash_push_neutral.x <= 340.0 and dash_push_neutral.y >= -190.0,
+		"Dash strike knockback should use a safe fallback and bounded force.")
 	var packed := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
 	assert(packed != null, "Bone Scuttler scene must load")
 	var enemy := packed.instantiate() as AshenCrawler
