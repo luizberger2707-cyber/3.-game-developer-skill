@@ -5,12 +5,14 @@ signal ability_unlocked(ability_id: String)
 signal room_discovered(region_id: String, room_name: String)
 signal secret_discovered(secret_id: String, currency_reward: int, item_id: String)
 signal exploration_rewarded(region_id: String, room_name: String, fragments: int)
+signal exploration_milestone_rewarded(region_id: String, milestone_percent: int, fragments: int)
 
 const MANIFEST_PATH := "res://data/region_manifest.json"
 var save_path: String = "user://region_progress.cfg"
 const START_REGION := "ashen"
 const START_ABILITIES := ["Impulso"]
 const ROOM_DISCOVERY_FRAGMENT_REWARD := 2
+const EXPLORATION_MILESTONES := {25: 5, 50: 10, 75: 15, 100: 25}
 
 var manifest: Dictionary = {}
 var current_region: String = START_REGION
@@ -19,6 +21,7 @@ var unlocked_abilities: Array[String] = []
 var defeated_bosses: Array[String] = []
 var discovered_rooms: Dictionary = {}
 var discovered_secrets: Array[String] = []
+var exploration_milestones: Dictionary = {}
 var carried_health: int = 6
 var carried_heal_charges: int = 1
 var has_player_snapshot: bool = false
@@ -145,6 +148,26 @@ func travel_to(region_id: String) -> bool:
 func has_visited(region_id: String) -> bool:
 	return visited_regions.has(region_id)
 
+static func milestone_threshold_reached(discovered_count: int, total_count: int, threshold_percent: int) -> bool:
+	return total_count > 0 and threshold_percent > 0 and discovered_count * 100 >= total_count * threshold_percent
+
+static func exploration_milestone_reward(threshold_percent: int) -> int:
+	return int(EXPLORATION_MILESTONES.get(threshold_percent, 0))
+
+func _award_exploration_milestones(region_id: String, discovered_count: int, total_count: int) -> void:
+	var claimed: Array = exploration_milestones.get(region_id, []).duplicate()
+	for threshold in [25, 50, 75, 100]:
+		var milestone := int(threshold)
+		if claimed.has(milestone) or not milestone_threshold_reached(discovered_count, total_count, milestone):
+			continue
+		var reward := exploration_milestone_reward(milestone)
+		if reward <= 0:
+			continue
+		claimed.append(milestone)
+		QuestManager.add_currency(reward)
+		exploration_milestone_rewarded.emit(region_id, milestone, reward)
+	exploration_milestones[region_id] = claimed
+
 func discover_room(region_id: String, room_name: String) -> bool:
 	var normalized_room := room_name.strip_edges()
 	if normalized_room.is_empty():
@@ -162,6 +185,7 @@ func discover_room(region_id: String, room_name: String) -> bool:
 	QuestManager.add_currency(ROOM_DISCOVERY_FRAGMENT_REWARD)
 	exploration_rewarded.emit(region_id, normalized_room, ROOM_DISCOVERY_FRAGMENT_REWARD)
 	room_discovered.emit(region_id, normalized_room)
+	_award_exploration_milestones(region_id, discovered.size(), rooms.size())
 	save_progress()
 	return true
 
@@ -262,6 +286,7 @@ func save_progress() -> void:
 	config.set_value("world", "defeated_bosses", defeated_bosses)
 	config.set_value("world", "discovered_rooms", discovered_rooms)
 	config.set_value("world", "discovered_secrets", discovered_secrets)
+	config.set_value("world", "exploration_milestones", exploration_milestones)
 	config.set_value("player", "health", carried_health)
 	config.set_value("player", "heal_charges", carried_heal_charges)
 	config.set_value("player", "has_snapshot", has_player_snapshot)
@@ -333,6 +358,19 @@ func load_progress() -> void:
 					clean_entries.append(normalized_room)
 			if not clean_entries.is_empty():
 				discovered_rooms[str(region_id)] = clean_entries
+	var saved_milestones: Variant = config.get_value("world", "exploration_milestones", {})
+	exploration_milestones.clear()
+	if saved_milestones is Dictionary:
+		for region_id in saved_milestones:
+			if not region_exists(str(region_id)) or not saved_milestones[region_id] is Array:
+				continue
+			var clean_milestones: Array[int] = []
+			for threshold in saved_milestones[region_id]:
+				var milestone := int(threshold)
+				if EXPLORATION_MILESTONES.has(milestone) and not clean_milestones.has(milestone):
+					clean_milestones.append(milestone)
+			if not clean_milestones.is_empty():
+				exploration_milestones[str(region_id)] = clean_milestones
 	var saved_secrets: Variant = config.get_value("world", "discovered_secrets", [])
 	discovered_secrets.clear()
 	if saved_secrets is Array:
