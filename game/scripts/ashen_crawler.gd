@@ -94,6 +94,7 @@ var direction: int = -1
 var start_x: float = 0.0
 var target: Node2D
 var flank_side: float = -1.0
+var flank_target_instance_id: int = 0
 var hurt_flash_timer: float = 0.0
 var knockback_timer: float = 0.0
 var attack_state: AttackState = AttackState.READY
@@ -148,7 +149,7 @@ func _physics_process(delta: float) -> void:
 			pass
 		elif is_instance_valid(target):
 			if uses_flanking_approach:
-				_select_flank_side(target.global_position)
+				_select_flank_side(target)
 			direction = 1 if target.global_position.x > global_position.x else -1
 			if wall_recovery_timer > 0.0:
 				velocity.x = wall_recovery_velocity(wall_recovery_direction, chase_speed * 0.55)
@@ -211,9 +212,14 @@ static func flank_goal_x(target_x: float, side: float, distance: float) -> float
 	var safe_side := -1.0 if side < 0.0 else 1.0
 	return target_x + safe_side * absf(distance)
 
-func _select_flank_side(target_position: Vector2) -> void:
-	if absf(global_position.x - target_position.x) > 1.0:
-		flank_side = -1.0 if global_position.x < target_position.x else 1.0
+func _select_flank_side(target_node: Node2D) -> void:
+	if not is_instance_valid(target_node):
+		return
+	var target_id := target_node.get_instance_id()
+	if flank_target_instance_id == target_id:
+		return
+	flank_target_instance_id = target_id
+	flank_side = -1.0 if global_position.x <= target_node.global_position.x else 1.0
 
 func _start_attack() -> void:
 	attack_state = AttackState.WINDUP
