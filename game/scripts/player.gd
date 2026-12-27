@@ -57,6 +57,7 @@ var quest_journal_label: Label
 var inventory_panel: PanelContainer
 var inventory_label: Label
 var inventory_key_was_down: bool = false
+var combo_label: Label
 @export var defeat_respawn_delay: float = 1.0
 
 @onready var attack_area: Area2D = $AttackArea
@@ -146,6 +147,22 @@ func _build_gameplay_ui() -> void:
 	inventory_label.custom_minimum_size = Vector2(280.0, 190.0)
 	inventory_label.add_theme_font_size_override("font_size", 17)
 	inventory_panel.add_child(inventory_label)
+
+	combo_label = Label.new()
+	combo_label.name = "ComboFeedback"
+	combo_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	combo_label.offset_left = -150.0
+	combo_label.offset_top = -112.0
+	combo_label.offset_right = 150.0
+	combo_label.offset_bottom = -72.0
+	combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	combo_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	combo_label.add_theme_font_size_override("font_size", 23)
+	combo_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.9, 1.0))
+	combo_label.add_theme_color_override("font_outline_color", Color(0.04, 0.08, 0.12, 0.95))
+	combo_label.add_theme_constant_override("outline_size", 5)
+	combo_label.visible = false
+	layer.add_child(combo_label)
 
 func _on_quest_objective_updated(_quest_id: String, _objective_id: String, _current: int, _required: int) -> void:
 	if quest_journal_panel.visible:
@@ -255,6 +272,10 @@ func _update_timers(delta: float) -> void:
 	combo_reset_timer = maxf(combo_reset_timer - delta, 0.0)
 	if combo_reset_timer <= 0.0:
 		combo_step = 0
+	if is_instance_valid(combo_label):
+		combo_label.text = combo_display_text(combo_step)
+		combo_label.visible = combo_step > 0
+		combo_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.38, 1.0) if combo_step == 3 else Color(0.55, 1.0, 0.9, 1.0))
 	invulnerability_timer = maxf(invulnerability_timer - delta, 0.0)
 	dash_cooldown_timer = maxf(dash_cooldown_timer - delta, 0.0)
 	if dash_timer > 0.0:
@@ -345,6 +366,13 @@ func restore_at_checkpoint(spawn_position: Vector2) -> void:
 func _handle_combat() -> void:
 	if Input.is_action_just_pressed("attack") and attack_cooldown_timer <= 0.0 and dash_timer <= 0.0:
 		_start_attack()
+
+static func combo_display_text(step: int) -> String:
+	if step <= 0:
+		return ""
+	if step >= 3:
+		return "FINALIZADOR!"
+	return "COMBO %d/3" % clampi(step, 1, 2)
 
 static func next_combo_step(current_step: int) -> int:
 	return posmod(current_step, 3) + 1
