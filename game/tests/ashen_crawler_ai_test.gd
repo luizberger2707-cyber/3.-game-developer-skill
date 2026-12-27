@@ -86,6 +86,9 @@ func _run() -> void:
 	assert(AshenCrawler.wall_recovery_velocity(1.0, 52.0) < 0.0, "Wall recovery should briefly move away from a right-facing obstruction")
 	assert(AshenCrawler.wall_recovery_velocity(-1.0, 52.0) > 0.0, "Wall recovery should briefly move away from a left-facing obstruction")
 	assert(is_zero_approx(AshenCrawler.wall_recovery_velocity(0.0, 52.0)), "Wall recovery should not invent a direction when stationary")
+	assert(AshenCrawler.investigation_velocity(0.0, 100.0, 60.0) > 0.0, "Enemy should investigate a last known position to its right")
+	assert(AshenCrawler.investigation_velocity(100.0, 0.0, 60.0) < 0.0, "Enemy should investigate a last known position to its left")
+	assert(is_zero_approx(AshenCrawler.investigation_velocity(95.0, 100.0, 60.0)), "Enemy should stop when it reaches the investigation area")
 
 	enemy._start_attack()
 	assert(enemy.attack_state == 1, "Enemy should telegraph before lunging")
@@ -113,6 +116,13 @@ func _run() -> void:
 	player.global_position = Vector2(500, 0)
 	enemy._update_target_state(player)
 	assert(enemy.target == null, "Enemy should forget a player outside its leash range")
+	assert(enemy.has_last_known_target_position, "Enemy should retain the last known player position")
+	assert(enemy.last_known_target_position == player.global_position, "Enemy should remember where it last saw the player")
+	assert(enemy.investigate_timer > 0.0, "Enemy should investigate briefly after losing the player")
+	assert(AshenCrawler.investigation_velocity(enemy.global_position.x, enemy.last_known_target_position.x, enemy.chase_speed) > 0.0, "Enemy should move toward the last known position")
+	player.global_position = Vector2(100, 0)
+	enemy._update_target_state(player)
+	assert(enemy.target == player and is_zero_approx(enemy.investigate_timer), "Enemy should reacquire the player and stop investigating")
 
 	player.queue_free()
 	enemy.queue_free()
