@@ -75,7 +75,48 @@ def main() -> None:
             child = next((block for block in blocks
                           if f'parent="{node_name}"' in block and 'type="CollisionShape2D"' in block), None)
             assert child is not None, f"{region_id}/{zone['room']}: missing CollisionShape2D"
-            shape = re.search(r'^shape = SubResource\("([^"]+)"\)
+            shape = re.search(r'^shape = SubResource[(]"([^"]+)"[)]            assert shape and shape.group(1) in resources, (
+                f"{region_id}/{zone['room']}: missing valid rectangle collision resource"
+            )
+            width = resources[shape.group(1)]
+            intervals.append((float(zone["x"]) - width / 2, float(zone["x"]) + width / 2))
+
+        intervals.sort()
+        for left, right in zip(intervals, intervals[1:]):
+            assert right[0] <= left[1] + 0.5, (
+                f"{region_id}: discovery gap between x={left[1]:.1f} and x={right[0]:.1f}"
+            )
+        checked += len(actual)
+
+    print("ROOM DISCOVERY VALIDATION: PASS")
+    print(f"Regions checked: {len(MANIFEST['regions'])} | Individual room triggers: {checked}")
+    print("Collision-backed triggers checked; horizontal discovery coverage has no gaps.")
+
+
+if __name__ == "__main__":
+    main()
+, child, re.MULTILINE)
+            assert shape and shape.group(1) in resources, (
+                f"{region_id}/{zone['room']}: missing valid rectangle collision resource"
+            )
+            width = resources[shape.group(1)]
+            intervals.append((float(zone["x"]) - width / 2, float(zone["x"]) + width / 2))
+
+        intervals.sort()
+        for left, right in zip(intervals, intervals[1:]):
+            assert right[0] <= left[1] + 0.5, (
+                f"{region_id}: discovery gap between x={left[1]:.1f} and x={right[0]:.1f}"
+            )
+        checked += len(actual)
+
+    print("ROOM DISCOVERY VALIDATION: PASS")
+    print(f"Regions checked: {len(MANIFEST['regions'])} | Individual room triggers: {checked}")
+    print("Collision-backed triggers checked; horizontal discovery coverage has no gaps.")
+
+
+if __name__ == "__main__":
+    main()
+, child, re.MULTILINE)
             assert shape and shape.group(1) in resources, (
                 f"{region_id}/{zone['room']}: missing valid rectangle collision resource"
             )
