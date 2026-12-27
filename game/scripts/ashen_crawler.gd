@@ -140,11 +140,12 @@ func _physics_process(delta: float) -> void:
 	attack_cooldown_timer = maxf(attack_cooldown_timer - delta, 0.0)
 	wall_recovery_timer = maxf(wall_recovery_timer - delta, 0.0)
 	investigate_timer = maxf(investigate_timer - delta, 0.0)
-	sentinel_guard_windup_timer = maxf(sentinel_guard_windup_timer - delta, 0.0)
+	if sentinel_guard_windup_timer > 0.0:
+		sentinel_guard_windup_timer = maxf(sentinel_guard_windup_timer - delta, 0.0)
+		if sentinel_guard_windup_timer <= 0.0:
+			sentinel_guard_timer = SENTINEL_GUARD_DURATION
 	sentinel_guard_timer = maxf(sentinel_guard_timer - delta, 0.0)
 	sentinel_guard_cooldown_timer = maxf(sentinel_guard_cooldown_timer - delta, 0.0)
-	if sentinel_guard_windup_timer <= 0.0 and sentinel_guard_timer <= 0.0 and sentinel_guard_cooldown_timer > SENTINEL_GUARD_COOLDOWN - 0.05:
-		sentinel_guard_timer = SENTINEL_GUARD_DURATION
 	_try_start_sentinel_guard()
 	if is_instance_valid(target) and knockback_timer <= 0.0 and sentinel_guard_timer <= 0.0 and sentinel_guard_windup_timer <= 0.0 and attack_state == AttackState.READY and attack_cooldown_timer <= 0.0:
 		if is_target_in_attack_lane(global_position, target.global_position, attack_range) and _has_group_attack_priority():
