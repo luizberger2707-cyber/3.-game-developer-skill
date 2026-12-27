@@ -221,6 +221,20 @@ func _run() -> void:
 		"Vellum Wisp should evade to the right of a left-facing strike")
 	assert(AshenCrawler.vellum_phase_step_offset(0) == Vector2(-82.0, 0.0),
 		"Vellum Wisp should use a stable fallback when attack direction is neutral")
+	var vellum_scene := load("res://scenes/enemies/vellum_wisp.tscn") as PackedScene
+	var vellum := vellum_scene.instantiate() as AshenCrawler
+	root.add_child(vellum)
+	await process_frame
+	vellum.global_position = Vector2(700, 0)
+	vellum.take_damage(1, 1)
+	assert(vellum.global_position == Vector2(618, 0),
+		"Vellum Wisp should phase-step away from the incoming strike")
+	assert(is_equal_approx(vellum.vellum_phase_step_cooldown, 2.8),
+		"Vellum Wisp should start its phase-step cooldown")
+	vellum.take_damage(1, -1)
+	assert(vellum.global_position == Vector2(618, 0),
+		"Vellum Wisp should not chain phase-steps while its cooldown is active")
+	vellum.queue_free()
 
 	var ram_impact_right := AshenCrawler.frost_ram_impact_velocity(Vector2(80, 0), Vector2.ZERO, 1)
 	var ram_impact_left := AshenCrawler.frost_ram_impact_velocity(Vector2(-80, 0), Vector2.ZERO, -1)
