@@ -43,10 +43,25 @@ func _run() -> void:
 		assert(region.get_node_or_null("HUD/Quest") != null, region_id + ": missing quest HUD")
 		assert(region.get_node_or_null("HUD/Message") != null, region_id + ": missing message HUD")
 
+		var expected_boss_id := str(region_data.get("boss_id", ""))
+		assert(not expected_boss_id.is_empty(), region_id + ": manifest must assign a regional boss")
+		var boss_scene_path := "res://scenes/bosses/%s.tscn" % expected_boss_id
+		assert(ResourceLoader.exists(boss_scene_path), region_id + ": missing boss scene " + boss_scene_path)
+		var boss_packed := load(boss_scene_path) as PackedScene
+		assert(boss_packed != null, region_id + ": boss scene failed to load " + boss_scene_path)
+		var boss_instance := boss_packed.instantiate() as FracturedBoss
+		assert(boss_instance != null, region_id + ": boss scene root must inherit FracturedBoss")
+		assert(boss_instance.boss_id == expected_boss_id,
+			"%s: boss scene identity %s does not match manifest %s" % [region_id, boss_instance.boss_id, expected_boss_id])
+		boss_instance.free()
+
 		if region_id == "ashen":
 			assert(region.get_node_or_null("AshenNPCSpawner") != null, "Ashen: missing NPC spawner")
 			assert(region.get_node_or_null("AshenQuestObjectives") != null, "Ashen: missing quest objective spawner")
-			assert(region.get_node_or_null("AshenWarden") != null, "Ashen: missing regional guardian")
+			var ashen_boss := region.get_node_or_null("AshenWarden") as FracturedBoss
+			assert(ashen_boss != null, "Ashen: missing regional guardian")
+			assert(ashen_boss.boss_id == expected_boss_id,
+				"Ashen Warden scene identity must match the canonical boss roster.")
 		else:
 			assert(region.get_node_or_null("BossSpawner") != null, region_id + ": missing boss spawner")
 			if region_id == "emerald_forest":
