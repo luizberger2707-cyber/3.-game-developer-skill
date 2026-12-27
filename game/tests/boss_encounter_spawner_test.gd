@@ -31,7 +31,7 @@ func _run() -> void:
 	RegionProgression.defeated_bosses.erase(BOSS_ID)
 	var spawner := BossEncounterSpawner.new()
 	spawner.boss_id = BOSS_ID
-	var observed := {"health": 0, "maximum": 0, "health_events": 0, "defeated": false, "phase_events": []}
+	var observed := {"health": 0, "maximum": 0, "health_events": 0, "defeated": false, "defeat_persisted": false, "phase_events": []}
 	spawner.boss_health_changed.connect(func(current: int, maximum: int) -> void:
 		observed.health = current
 		observed.maximum = maximum
@@ -42,6 +42,7 @@ func _run() -> void:
 	)
 	spawner.boss_defeated.connect(func(id: String, _reward: String) -> void:
 		observed.defeated = id == BOSS_ID
+		observed.defeat_persisted = RegionProgression.is_boss_defeated(BOSS_ID)
 	)
 	root.add_child(spawner)
 	await process_frame
@@ -60,6 +61,8 @@ func _run() -> void:
 	spawner.boss.health = 1
 	spawner.boss.take_damage(1, 1)
 	assert(observed.defeated, "Spawner should continue forwarding the boss defeat signal")
+	assert(observed.defeat_persisted,
+		"The defeated boss must be saved before the region receives its victory signal.")
 	var victory_shards := spawner.get_children().filter(func(node: Node) -> bool: return node is MemoryShard)
 	assert(victory_shards.size() == 1,
 		"Defeating a regional boss should always create one Memory Shard reward")

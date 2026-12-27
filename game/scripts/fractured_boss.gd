@@ -1160,8 +1160,11 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		_set_vulnerable(0.0)
 		attack_area.set_deferred("monitoring", false)
 		warning.visible = false
-		defeated.emit(boss_id, str(definition.reward))
+		# Persist the encounter completion before notifying region listeners.
+		# If the game closes during the reward callback, loading the region will
+		# still suppress this boss and restore its traversal ability.
 		RegionProgression.mark_boss_defeated(boss_id)
+		defeated.emit(boss_id, str(definition.reward))
 		QuestManager.report_boss_defeated(boss_id)
 		_spawn_victory_memory_shard()
 		_spawn_victory_fragment_drop()
