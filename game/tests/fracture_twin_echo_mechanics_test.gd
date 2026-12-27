@@ -27,8 +27,8 @@ func _run() -> void:
 
 	# Encounter cleanup must also remove delayed Veyr echo actors, not only
 	# hazards, so no clone hitbox survives the boss defeat.
-	const BOSS_SCENE: PackedScene = preload("res://scenes/fractured_boss.tscn")
-	var boss := BOSS_SCENE.instantiate() as FracturedBoss
+	var boss_scene: PackedScene = preload("res://scenes/fractured_boss.tscn")
+	var boss := boss_scene.instantiate() as FracturedBoss
 	boss.boss_id = "unmade_veyr"
 	root.add_child(boss)
 	var target := Node2D.new()
