@@ -40,6 +40,10 @@ func _run() -> void:
 	assert(FragmentPickup.normalized_amount(1200) == 999)
 	assert(QuestManager.add_currency(-10) == original_currency + 7,
 		"Negative currency awards must be ignored.")
+	assert(not QuestManager.spend_currency(0))
+	assert(not QuestManager.spend_currency(QuestManager.currency + 1))
+	assert(QuestManager.spend_currency(7))
+	assert(QuestManager.currency == original_currency)
 	QuestManager.currency = original_currency
 	QuestManager.save_progress()
 	collector.queue_free()
