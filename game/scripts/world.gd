@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 	if message_timer > 0.0:
 		message_timer -= delta
 		if message_timer <= 0.0:
-			message_label.text = "E: conversar     Q: curar     SHIFT: impulso     K: missões"
+			message_label.text = "E: conversar     Q: curar     SHIFT: impulso     K: missões   I: inventário"
 	if Input.is_action_just_pressed("interact"):
 		if elder.overlaps_body(player):
 			_show_message(elder.interact(), 6.0)
