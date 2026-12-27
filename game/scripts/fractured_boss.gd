@@ -103,6 +103,27 @@ static func idle_reposition_velocity(family: String, distance: float, direction_
 		return signf(direction_to_player) * move_speed * 0.45
 	return 0.0
 
+static func preferred_distance_for_pattern(pattern: String) -> float:
+	match pattern:
+		"projectile", "resonance", "spores", "shards":
+			return 230.0
+		"charge", "slam", "burrow":
+			return 115.0
+		"roots", "tide", "pulse":
+			return 185.0
+		"mirror", "echo", "dive":
+			return 165.0
+		_:
+			return 175.0
+
+static func pattern_reposition_velocity(pattern: String, distance: float, direction_to_player: float, move_speed: float) -> float:
+	var preferred := preferred_distance_for_pattern(pattern)
+	if distance < preferred - 45.0:
+		return -signf(direction_to_player) * move_speed * 0.42
+	if distance > preferred + 65.0:
+		return signf(direction_to_player) * move_speed * 0.34
+	return 0.0
+
 static func predict_target_position(target_position: Vector2, target_velocity: Vector2, projectile_speed: float) -> Vector2:
 	if projectile_speed <= 0.0:
 		return target_position
@@ -225,7 +246,7 @@ func _physics_process(delta: float) -> void:
 					facing = 1 if to_player.x > 0.0 else -1
 					visual.scale.x = float(facing)
 					if distance < 420.0:
-						velocity.x = idle_reposition_velocity(move_family(current_move), distance, to_player.x, float(definition.speed))
+						velocity.x = pattern_reposition_velocity(str(definition.pattern), distance, to_player.x, float(definition.speed))
 				if attack_cooldown <= 0.0 and distance < 560.0:
 					_begin_telegraph()
 		"tell":
