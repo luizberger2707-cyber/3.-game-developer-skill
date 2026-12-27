@@ -299,6 +299,11 @@ static func projectile_speed_for_move(move_name: String) -> float:
 		return 330.0
 	return 310.0
 
+static func signature_hazard_count(boss_identifier: String, move_name: String) -> int:
+	if boss_identifier == "cinder_sovereign" and move_name == "vent_burst":
+		return 3
+	return hazard_count_for_move(move_name)
+
 static func hazard_count_for_move(move_name: String) -> int:
 	var move := move_name.to_lower()
 	if move == "high_pulse":
@@ -689,6 +694,10 @@ static func hazard_spacing_for_phase(move_name: String, phase_number: int) -> fl
 	return hazard_spacing_for_move(move_name) * phase_scale
 
 static func signature_hazard_offset(boss_identifier: String, move_name: String, index: int, count: int, spacing: float) -> Vector2:
+	if boss_identifier == "cinder_sovereign" and move_name == "vent_burst" and count == 3:
+		var centered_vent := float(index) - 1.0
+		var vertical_offset := -28.0 if index == 1 else 28.0
+		return Vector2(centered_vent * spacing * 0.82, vertical_offset)
 	if boss_identifier == "glasswing_matriarch" and move_name == "glass_columns" and count > 1:
 		var centered_lane := float(index) - float(count - 1) * 0.5
 		return Vector2(centered_lane * spacing * 0.35, centered_lane * 64.0)
@@ -716,7 +725,7 @@ static func hazard_offset_for_move(move_name: String, index: int, count: int, sp
 	return Vector2(centered_index * spacing, 0.0)
 
 func _spawn_area_hazards() -> void:
-	var hazard_count := hazard_count_for_move(current_move)
+	var hazard_count := signature_hazard_count(boss_id, current_move)
 	var center_x := global_position.x + float(facing) * 100.0
 	var center_y := global_position.y + 42.0
 	if target != null and is_instance_valid(target):
