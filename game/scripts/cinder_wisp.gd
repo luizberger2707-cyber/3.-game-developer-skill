@@ -131,7 +131,7 @@ func _fire_ember() -> void:
 	ember.configure(global_position + Vector2(float(facing) * 18.0, 2.0), predicted_target)
 
 func take_damage(amount: int, attack_direction: int) -> void:
-	if health <= 0:
+	if health <= 0 or amount <= 0:
 		return
 	health = maxi(health - amount, 0)
 	if attack_state == AttackState.WINDUP:
