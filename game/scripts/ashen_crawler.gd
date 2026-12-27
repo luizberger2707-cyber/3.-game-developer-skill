@@ -626,6 +626,37 @@ func _spawn_memory_shard_drop(enemy_identifier: String, roll: float) -> bool:
 	shard.global_position = global_position
 	return true
 
+static func fragment_drop_chance(enemy_identifier: String) -> float:
+	if enemy_identifier in ["anchor_guard", "frost_ram", "slag_walker", "sky_sentinel", "polarity_drone", "brine_stalker", "vellum_wisp"]:
+		return 0.78
+	return 0.52
+
+static func fragment_drop_amount(roll: float) -> int:
+	if roll < 0.0 or roll >= 1.0:
+		return 0
+	return 1 + mini(2, int(floor(roll * 3.0)))
+
+static func should_drop_fragments(enemy_identifier: String, roll: float) -> bool:
+	return roll >= 0.0 and roll < fragment_drop_chance(enemy_identifier)
+
+func _spawn_fragment_drop(enemy_identifier: String, chance_roll: float, amount_roll: float) -> bool:
+	if not should_drop_fragments(enemy_identifier, chance_roll):
+		return false
+	var amount := fragment_drop_amount(amount_roll)
+	if amount <= 0 or get_parent() == null:
+		return false
+	var pickup_scene := load("res://scenes/fragment_pickup.tscn") as PackedScene
+	if pickup_scene == null:
+		push_warning("Fragment pickup scene could not be loaded for enemy loot.")
+		return false
+	var pickup := pickup_scene.instantiate() as FragmentPickup
+	if pickup == null:
+		return false
+	pickup.amount = amount
+	get_parent().add_child(pickup)
+	pickup.global_position = global_position
+	return true
+
 func take_damage(amount: int, attack_direction: int) -> void:
 	var safe_amount := normalized_damage_amount(amount)
 	if health <= 0 or safe_amount <= 0:
@@ -666,6 +697,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		if not enemy_id.is_empty():
 			QuestManager.report_enemy_defeated(enemy_id)
 			_spawn_memory_shard_drop(enemy_id, randf())
+			_spawn_fragment_drop(enemy_id, randf(), randf())
 		defeated.emit()
 		queue_free()
 
