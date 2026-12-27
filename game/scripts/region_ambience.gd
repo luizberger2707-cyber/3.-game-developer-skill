@@ -5,6 +5,7 @@ extends Node2D
 @export var follow_target: Node2D
 @export_range(12, 180, 1) var particle_count: int = 72
 var particles: Array[Dictionary] = []
+var rng := RandomNumberGenerator.new()
 var elapsed: float = 0.0
 var viewport_half := Vector2(640.0, 360.0)
 
@@ -29,8 +30,7 @@ const BIOME := {
 func _ready() -> void:
 	z_index = -7
 	viewport_half = get_viewport_rect().size * 0.5
-	var seed_value := abs(region_id.hash())
-	seed(seed_value)
+	rng.seed = region_id.hash()
 	for index in range(particle_count):
 		particles.append(_new_particle(true))
 	queue_redraw()
@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 
 func _new_particle(random_position: bool) -> Dictionary:
 	var point := Vector2(
-		randf_range(-viewport_half.x, viewport_half.x),
+		rng.randf_range(-viewport_half.x, viewport_half.x),
 		randf_range(-viewport_half.y, viewport_half.y)
 	) if random_position else Vector2.ZERO
 	var kind := str(BIOME.get(region_id, BIOME["ashen"])["kind"])
