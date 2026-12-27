@@ -33,6 +33,7 @@ signal charges_changed(current: int, maximum: int)
 var health: int = 6
 var heal_charges: int = 1
 var coyote_timer: float = 0.0
+var air_jumps_used: int = 0
 var jump_buffer_timer: float = 0.0
 var facing: int = 1
 var surface_friction_multiplier: float = 1.0
@@ -178,7 +179,9 @@ func _handle_movement(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, input_axis * move_speed * movement_speed_multiplier, (ground_acceleration * surface_friction_multiplier if is_on_floor() else air_acceleration) * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, (ground_friction * surface_friction_multiplier if is_on_floor() else air_acceleration * 0.35) * delta)
-	if not is_on_floor():
+	if is_on_floor():
+		air_jumps_used = 0
+	else:
 		velocity.y = minf(velocity.y + gravity * gravity_multiplier * delta, max_fall_speed)
 	if Input.is_action_just_pressed("jump"):
 		jump_buffer_timer = jump_buffer_time
@@ -186,8 +189,19 @@ func _handle_movement(delta: float) -> void:
 		velocity.y = jump_velocity
 		jump_buffer_timer = 0.0
 		coyote_timer = 0.0
+	elif jump_buffer_timer > 0.0 and air_jumps_used == 0 and _has_ability("Asa de Retorno"):
+		velocity.y = jump_velocity * 0.9
+		air_jumps_used = 1
+		jump_buffer_timer = 0.0
+		body_visual.modulate = Color(0.55, 0.88, 1.0, 1.0)
+		var jump_tween := create_tween()
+		jump_tween.tween_property(body_visual, "modulate", Color.WHITE, 0.22)
 	if Input.is_action_just_released("jump") and velocity.y < -180.0:
 		velocity.y *= 0.48
+
+func _has_ability(ability_id: String) -> bool:
+	return RegionProgression.unlocked_abilities.has(ability_id)
+
 
 func set_surface_friction_multiplier(multiplier: float) -> void:
 	surface_friction_multiplier = clampf(multiplier, 0.05, 1.5)
