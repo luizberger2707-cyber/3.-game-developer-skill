@@ -39,6 +39,16 @@ func _ready() -> void:
 	attack_area.monitoring = false
 	attack_shape.shape = attack_shape.shape.duplicate()
 	health_changed.emit(health, health)
+static func phase_visual_tint(phase_number: int) -> Color:
+	match phase_number:
+		2: return Color(1.0, 0.68, 0.32, 1.0)
+		3: return Color(0.72, 0.58, 1.0, 1.0)
+		4: return Color(0.48, 0.88, 1.0, 1.0)
+		_: return Color.WHITE
+
+static func phase_warning_scale(phase_number: int) -> float:
+	return 1.0 + float(maxi(0, phase_number - 1)) * 0.18
+
 static func warning_offset_for_facing(direction: int) -> Vector2:
 	var sign_x := -1.0 if direction < 0 else 1.0
 	# The warning polygon spans roughly 205 px, so position it beyond the boss body.
