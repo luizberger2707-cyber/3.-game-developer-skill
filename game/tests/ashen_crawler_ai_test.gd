@@ -38,6 +38,18 @@ func _run() -> void:
 	assert(enemy._chase_velocity(Vector2(120, 0)) > 0.0, "Enemy should close distance outside melee range")
 	assert(enemy._chase_velocity(Vector2(30, 0)) == 0.0, "Enemy should stop at melee engagement distance")
 
+	enemy._start_attack()
+	assert(enemy.attack_state == 1, "Enemy should telegraph before lunging")
+	enemy._advance_attack_state(enemy.attack_windup)
+	assert(enemy.attack_state == 2, "Enemy should enter the lunge after its windup")
+	enemy._advance_attack_state(0.05)
+	assert(enemy.velocity.x > 0.0, "Enemy lunge should move toward the target")
+	enemy._advance_attack_state(enemy.attack_lunge_duration)
+	assert(enemy.attack_state == 3, "Enemy should enter recovery after lunging")
+	enemy._advance_attack_state(enemy.attack_recovery)
+	assert(enemy.attack_state == 0, "Enemy should return to ready after recovery")
+	assert(enemy.attack_cooldown_timer > 0.0, "Enemy should observe an attack cooldown")
+
 	player.global_position = Vector2(-120, 0)
 	enemy._update_target_state(player)
 	assert(enemy.direction == -1, "Enemy should turn toward a player to its left")
@@ -50,5 +62,5 @@ func _run() -> void:
 	player.queue_free()
 	enemy.queue_free()
 	await process_frame
-	print("PASS: 13 enemy profiles validated; pursuit, turning, engagement distance and target leash verified.")
+	print("PASS: 13 enemy profiles validated; pursuit, telegraphed lunge, recovery, cooldown and target leash verified.")
 	quit(0)
