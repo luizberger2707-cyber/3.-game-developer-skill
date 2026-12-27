@@ -5,7 +5,7 @@
       "name": "Brasas na Estrada",
       "giver": "orun",
       "region": "ashen",
-      "description": "Sable precisa que a trilha até o Portão de Cinzas volte a ser segura.",
+      "description": "Orun precisa que a trilha até o Pátio dos Sinos volte a ser segura.",
       "prerequisites": [],
       "objectives": [
         {
@@ -16,7 +16,7 @@
         },
         {
           "id": "gate_scout",
-          "event": "room:ashen:ash_gate",
+          "event": "room:ashen:Pátio dos Sinos",
           "required": 1,
           "description": "Descubra a passagem do Portão de Cinzas"
         }
@@ -39,7 +39,7 @@
       "objectives": [
         {
           "id": "archive_echo",
-          "event": "room:ashen:forgotten_archive",
+          "event": "room:ashen:Forja Sepultada",
           "required": 1,
           "description": "Encontre o Arquivo Esquecido"
         },
@@ -60,23 +60,23 @@
     "greenhouse_recovery": {
       "name": "O Coração da Estufa",
       "giver": "aru",
-      "region": "emerald",
-      "description": "Reative os antigos canais de seiva que protegem a Floresta Esmeralda.",
+      "region": "emerald_forest",
+      "description": "Aru precisa reativar os antigos caminhos de seiva da Floresta Esmeralda.",
       "prerequisites": [
         "embers_on_the_road"
       ],
       "objectives": [
         {
           "id": "root_keeper",
-          "event": "enemy:root_keeper",
+          "event": "enemy:petal_echo",
           "required": 2,
-          "description": "Derrote 2 Guardiões de Raiz"
+          "description": "Derrote 2 Ecos de Pétala"
         },
         {
           "id": "living_spring",
-          "event": "room:emerald:living_spring",
+          "event": "room:emerald_forest:Ninho da Raiz-Mãe",
           "required": 1,
-          "description": "Descubra a Nascente Viva"
+          "description": "Descubra o Ninho da Raiz-Mãe"
         }
       ],
       "reward": {
@@ -89,7 +89,7 @@
     "a_name_returned": {
       "name": "Um Nome Devolvido",
       "giver": "orun",
-      "region": "ashen",
+      "region": "forgotten_cathedral",
       "description": "Recupere o registro perdido de um viajante desaparecido.",
       "prerequisites": [
         "voices_in_the_cinders"
@@ -103,9 +103,9 @@
         },
         {
           "id": "name_archive",
-          "event": "room:ashen:soul_name_archive",
+          "event": "room:forgotten_cathedral:Arquivo Rasurado",
           "required": 1,
-          "description": "Localize o Arquivo dos Nomes"
+          "description": "Localize o Arquivo Rasurado"
         }
       ],
       "reward": {
@@ -118,7 +118,7 @@
     "fracture_survey": {
       "name": "Cartografia da Fratura",
       "giver": "aru",
-      "region": "emerald",
+      "region": "emerald_forest",
       "description": "Mapeie três pontos de instabilidade para compreender a Ruptura.",
       "prerequisites": [
         "greenhouse_recovery"
@@ -126,21 +126,21 @@
       "objectives": [
         {
           "id": "survey_ashen",
-          "event": "room:ashen:fracture_overlook",
+          "event": "room:ashen:Ponte dos Sinos",
           "required": 1,
-          "description": "Descubra o Mirante da Fratura"
+          "description": "Descubra a Ponte dos Sinos"
         },
         {
           "id": "survey_green",
-          "event": "room:emerald:fracture_root",
+          "event": "room:emerald_forest:Observatório Coberto",
           "required": 1,
-          "description": "Descubra a Raiz Fraturada"
+          "description": "Descubra o Observatório Coberto"
         },
         {
           "id": "survey_archive",
-          "event": "room:emerald:old_waystone",
+          "event": "room:emerald_forest:Árvore de Dentro",
           "required": 1,
-          "description": "Descubra a Pedra de Caminho Antiga"
+          "description": "Descubra a Árvore de Dentro"
         }
       ],
       "reward": {
