@@ -31,9 +31,12 @@ func _run() -> void:
 	player.attack_cooldown_timer = 0.0
 	player._start_attack()
 	assert(player.combo_step == 3 and player.active_attack_damage == 2, "Third strike should become the finisher")
+	player.combo_step = 2
 	player.global_position.y -= 80.0
 	player._start_attack()
+	assert(player.combo_step == 3 and player.active_attack_damage == 2, "Airborne third strike should remain the combo finisher")
 	assert(player.active_attack_airborne, "Attacks started while airborne should retain their aerial context")
+	assert((player.attack_shape.shape as RectangleShape2D).size.y > 34.0, "Aerial finisher should gain vertical reach")
 	assert((player.attack_shape.shape as RectangleShape2D).size.x > 66.0, "Finisher hitbox should gain limited reach")
 	player._update_timers(player.combo_reset_window + 0.01)
 	assert(player.combo_step == 0, "Combo should reset after the input window expires")
