@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="2_gate"]
@@ -11,11 +11,15 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/sky_sentinel.tscn" id="9_sky"]
 
 [ext_resource type="Script" path="res://scripts/room_discovery_zone.gd" id="10_room_zone"]
+[ext_resource type="Script" path="res://scripts/celestial_updraft.gd" id="11_updraft"]
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2400, 100)
 
 [sub_resource type="RectangleShape2D" id="PlatformShape"]
 size = Vector2(290, 26)
+
+[sub_resource type="RectangleShape2D" id="UpdraftShape"]
+size = Vector2(300, 430)
 
 [sub_resource type="RectangleShape2D" id="RoomDiscoveryShape1"]
 size = Vector2(267, 700)
@@ -90,6 +94,32 @@ shape = SubResource("PlatformShape")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(-900, 250)
+
+[node name="CelestialUpdraft" type="Area2D" parent="."]
+position = Vector2(160, 150)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("11_updraft")
+lift_speed = 300.0
+lift_acceleration = 780.0
+horizontal_drift = 38.0
+
+[node name="Visual" type="Polygon2D" parent="CelestialUpdraft"]
+polygon = PackedVector2Array(-150, 215, -110, -215, 110, -215, 150, 215)
+color = Color(0.48, 0.78, 1, 0.13)
+
+[node name="WindLine1" type="Line2D" parent="CelestialUpdraft"]
+points = PackedVector2Array(-85, 165, -105, 85, -65, 0, -80, -85, -45, -175)
+width = 5.0
+default_color = Color(0.64, 0.88, 1, 0.72)
+
+[node name="WindLine2" type="Line2D" parent="CelestialUpdraft"]
+points = PackedVector2Array(20, 190, 45, 100, 15, 10, 55, -80, 35, -190)
+width = 5.0
+default_color = Color(0.64, 0.88, 1, 0.62)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CelestialUpdraft"]
+shape = SubResource("UpdraftShape")
 
 [node name="ReturnGate" parent="." instance=ExtResource("2_gate")]
 position = Vector2(-1080, 340)
