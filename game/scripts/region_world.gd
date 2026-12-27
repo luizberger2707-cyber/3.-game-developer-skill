@@ -18,6 +18,7 @@ var boss_defeated: bool = false
 var map_overlay: CanvasLayer
 
 func _ready() -> void:
+	MusicDirector.play_region(region_id)
 	var first_rooms: Variant = RegionProgression.region_data(region_id).get("rooms", [])
 	if first_rooms is Array and not first_rooms.is_empty():
 		RegionProgression.discover_room(region_id, str(first_rooms[0]))
@@ -25,6 +26,7 @@ func _ready() -> void:
 	add_child(map_overlay)
 	if RegionProgression.has_pending_spawn:
 		player.global_position = RegionProgression.consume_pending_spawn()
+	RegionProgression.apply_player_state(player)
 	player.health_changed.connect(_on_health_changed)
 	player.charges_changed.connect(_on_charges_changed)
 	shrine.activated.connect(_on_checkpoint_activated)
