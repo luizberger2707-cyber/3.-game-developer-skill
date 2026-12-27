@@ -168,6 +168,8 @@ func _run_tests() -> void:
 	assert(FracturedBoss.is_echo_repeat_move("rhythm_repeat"), "Rhythm attacks should schedule their follow-up strike")
 	assert(not FracturedBoss.has_phase_followup("origin_regent", "regional_sequence", 1), "Origin Regent should preserve its opening sequence as a single strike")
 	assert(FracturedBoss.has_phase_followup("origin_regent", "regional_sequence", 2), "Origin Regent should add a sequence follow-up from phase two")
+	assert(FracturedBoss.move_family("regional_sequence") == "trick", "Origin Regent regional follow-up must use the replay-capable trick family")
+	assert(FracturedBoss.move_family("regional_motif") == "trick", "Empty Regent regional motif must use the replay-capable trick family")
 	assert(not FracturedBoss.has_phase_followup("fourfold_sentinel", "dash_trial", 2), "Fourfold Sentinel should not rush its final-phase follow-up mechanic")
 	assert(FracturedBoss.has_phase_followup("fourfold_sentinel", "dash_trial", 3), "Fourfold Sentinel should chain its trial strike from phase three")
 	assert(FracturedBoss.signature_followup_delay("origin_regent", 2) > FracturedBoss.signature_followup_delay("origin_regent", 4), "Origin Regent follow-up should accelerate in later phases")
