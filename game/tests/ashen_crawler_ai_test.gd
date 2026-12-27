@@ -236,6 +236,16 @@ func _run() -> void:
 		"Vellum Wisp should not chain phase-steps while its cooldown is active")
 	vellum.queue_free()
 
+	assert(AshenCrawler.frost_ram_wall_impact_should_stagger("FrostRam", AshenCrawler.AttackState.LUNGE, true),
+		"Frost Ram should stagger when its committed charge hits arena geometry")
+	assert(not AshenCrawler.frost_ram_wall_impact_should_stagger("FrostRam", AshenCrawler.AttackState.READY, true),
+		"Frost Ram should not stagger from a wall while idle")
+	assert(not AshenCrawler.frost_ram_wall_impact_should_stagger("BoneScuttler", AshenCrawler.AttackState.LUNGE, true),
+		"Other enemy archetypes should not inherit Frost Ram's crash punish")
+	assert(not AshenCrawler.frost_ram_wall_impact_should_stagger("FrostRam", AshenCrawler.AttackState.LUNGE, false),
+		"A charge should not stagger without a wall collision")
+	assert(is_equal_approx(AshenCrawler.frost_ram_wall_recovery_duration(), 0.85),
+		"A wall crash should create a readable recovery window")
 	var ram_impact_right := AshenCrawler.frost_ram_impact_velocity(Vector2(80, 0), Vector2.ZERO, 1)
 	var ram_impact_left := AshenCrawler.frost_ram_impact_velocity(Vector2(-80, 0), Vector2.ZERO, -1)
 	assert(ram_impact_right.x == 420.0 and ram_impact_right.y == -240.0,
