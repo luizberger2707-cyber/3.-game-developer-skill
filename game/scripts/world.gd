@@ -83,7 +83,8 @@ func _on_boss_health_changed(current: int, maximum: int) -> void:
 
 func _on_checkpoint_activated(spawn_position: Vector2) -> void:
 	player.restore_at_checkpoint(spawn_position)
-	_show_message("Santuário despertado. Seu progresso foi salvo.", 3.5)
+	RegionProgression.capture_player_state(player, spawn_position)
+	_show_message("Santuário despertado. Vida e essência restauradas; ponto de retorno salvo.", 3.5)
 	_save_progress()
 
 func _on_memory_collected() -> void:
