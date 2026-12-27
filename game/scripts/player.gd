@@ -361,6 +361,9 @@ func _check_attack_hits() -> void:
 		if target.has_method("take_damage"):
 			hit_targets.append(target)
 			target.take_damage(attack_damage, facing)
+	for area in attack_area.get_overlapping_areas():
+		if area.has_method("parry_from_player"):
+			area.parry_from_player(global_position, facing)
 
 func take_damage(amount: int, source_position: Vector2) -> void:
 	if invulnerability_timer > 0.0 or health <= 0:
