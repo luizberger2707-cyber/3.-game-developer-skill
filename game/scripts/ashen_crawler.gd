@@ -51,6 +51,8 @@ var attack_timer: float = 0.0
 var attack_cooldown_timer: float = 0.0
 var attack_lunges_remaining: int = 0
 var attack_combo_pause: float = 0.10
+var wall_recovery_timer: float = 0.0
+var wall_recovery_direction: float = 0.0
 
 @onready var visual: Polygon2D = $Visual
 
@@ -67,6 +69,7 @@ static func is_target_in_attack_lane(enemy_position: Vector2, target_position: V
 func _physics_process(delta: float) -> void:
 	_update_target_state(get_tree().get_first_node_in_group("player") as Node2D)
 	attack_cooldown_timer = maxf(attack_cooldown_timer - delta, 0.0)
+	wall_recovery_timer = maxf(wall_recovery_timer - delta, 0.0)
 	if is_instance_valid(target) and knockback_timer <= 0.0 and attack_state == AttackState.READY and attack_cooldown_timer <= 0.0:
 		if is_target_in_attack_lane(global_position, target.global_position, attack_range) and _has_group_attack_priority():
 			_start_attack()
@@ -83,7 +86,10 @@ func _physics_process(delta: float) -> void:
 			pass
 		elif is_instance_valid(target):
 			direction = 1 if target.global_position.x > global_position.x else -1
-			velocity.x = _chase_velocity(target.global_position) + _group_spacing_velocity()
+			if wall_recovery_timer > 0.0:
+				velocity.x = wall_recovery_velocity(wall_recovery_direction, chase_speed * 0.55)
+			else:
+				velocity.x = _chase_velocity(target.global_position) + _group_spacing_velocity()
 		else:
 			if global_position.x < start_x - patrol_range:
 				direction = 1
@@ -92,6 +98,9 @@ func _physics_process(delta: float) -> void:
 			velocity.x = direction * move_speed
 
 	move_and_slide()
+	if is_on_wall() and is_instance_valid(target) and attack_state == AttackState.READY and absf(velocity.x) > 1.0 and wall_recovery_timer <= 0.0:
+		wall_recovery_direction = signf(velocity.x)
+		wall_recovery_timer = 0.32
 	hurt_flash_timer = maxf(hurt_flash_timer - delta, 0.0)
 	if hurt_flash_timer <= 0.0 and attack_state != AttackState.WINDUP:
 		visual.modulate = Color.WHITE
@@ -145,6 +154,9 @@ func _advance_attack_state(delta: float) -> bool:
 				attack_state = AttackState.READY
 				visual.modulate = Color.WHITE
 	return true
+
+static func wall_recovery_velocity(chase_direction: float, recovery_speed: float) -> float:
+	return -signf(chase_direction) * absf(recovery_speed)
 
 static func group_attack_is_blocked(enemy_position: Vector2, active_attacker_positions: Array[Vector2], coordination_radius: float = 260.0) -> bool:
 	for attacker_position in active_attacker_positions:
