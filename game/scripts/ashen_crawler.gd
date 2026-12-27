@@ -456,10 +456,13 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		return
 	if anchor_guard_windup_timer > 0.0:
 		anchor_guard_windup_timer = 0.0
-	if anchor_guard_timer > 0.0 and is_front_guard_hit(direction, attack_direction):
-		hurt_flash_timer = 0.08
-		visual.modulate = Color(0.72, 1.0, 0.82, 1.0)
-		return
+	if anchor_guard_timer > 0.0:
+		if is_front_guard_hit(direction, attack_direction):
+			hurt_flash_timer = 0.08
+			visual.modulate = Color(0.72, 1.0, 0.82, 1.0)
+			return
+		# A successful flank breaks the shield for the rest of its active window.
+		anchor_guard_timer = 0.0
 	health = maxi(health - amount, 0)
 	attack_state = AttackState.READY
 	attack_timer = 0.0
