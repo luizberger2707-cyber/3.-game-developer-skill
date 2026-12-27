@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "quests": {
+    "embers_on_the_road": {
+      "name": "Brasas na Estrada",
+      "giver": "sable",
+      "region": "ashen",
+      "description": "Sable precisa que a trilha até o Portão de Cinzas volte a ser segura.",
+      "prerequisites": [],
+      "objectives": [
+        {
+          "id": "crawler_hunt",
+          "event": "enemy:ashen_crawler",
+          "required": 3,
+          "description": "Derrote 3 Rastejantes das Cinzas"
+        },
+        {
+          "id": "gate_scout",
+          "event": "room:ashen:ash_gate",
+          "required": 1,
+          "description": "Descubra a passagem do Portão de Cinzas"
+        }
+      ],
+      "reward": {
+        "currency": 35,
+        "items": [
+          "ashen_seal"
+        ]
+      }
+    },
+    "voices_in_the_cinders": {
+      "name": "Vozes nas Cinzas",
+      "giver": "sable",
+      "region": "ashen",
+      "description": "Registre os ecos deixados pelos antigos habitantes do reino.",
+      "prerequisites": [
+        "embers_on_the_road"
+      ],
+      "objectives": [
+        {
+          "id": "archive_echo",
+          "event": "room:ashen:forgotten_archive",
+          "required": 1,
+          "description": "Encontre o Arquivo Esquecido"
+        },
+        {
+          "id": "warden_memory",
+          "event": "boss:ashen_warden",
+          "required": 1,
+          "description": "Derrote o Guardião das Cinzas"
+        }
+      ],
+      "reward": {
+        "currency": 60,
+        "items": [
+          "warden_memory"
+        ]
+      }
+    },
+    "greenhouse_recovery": {
+      "name": "O Coração da Estufa",
+      "giver": "mira",
+      "region": "emerald",
+      "description": "Reative os antigos canais de seiva que protegem a Floresta Esmeralda.",
+      "prerequisites": [
+        "embers_on_the_road"
+      ],
+      "objectives": [
+        {
+          "id": "root_keeper",
+          "event": "enemy:root_keeper",
+          "required": 2,
+          "description": "Derrote 2 Guardiões de Raiz"
+        },
+        {
+          "id": "living_spring",
+          "event": "room:emerald:living_spring",
+          "required": 1,
+          "description": "Descubra a Nascente Viva"
+        }
+      ],
+      "reward": {
+        "currency": 55,
+        "items": [
+          "living_sap"
+        ]
+      }
+    },
+    "a_name_returned": {
+      "name": "Um Nome Devolvido",
+      "giver": "sable",
+      "region": "ashen",
+      "description": "Recupere o registro perdido de um viajante desaparecido.",
+      "prerequisites": [
+        "voices_in_the_cinders"
+      ],
+      "objectives": [
+        {
+          "id": "namekeeper",
+          "event": "boss:namekeeper",
+          "required": 1,
+          "description": "Derrote o Guardião dos Nomes"
+        },
+        {
+          "id": "name_archive",
+          "event": "room:ashen:soul_name_archive",
+          "required": 1,
+          "description": "Localize o Arquivo dos Nomes"
+        }
+      ],
+      "reward": {
+        "currency": 90,
+        "items": [
+          "returned_name"
+        ]
+      }
+    },
+    "fracture_survey": {
+      "name": "Cartografia da Fratura",
+      "giver": "mira",
+      "region": "emerald",
+      "description": "Mapeie três pontos de instabilidade para compreender a Ruptura.",
+      "prerequisites": [
+        "greenhouse_recovery"
+      ],
+      "objectives": [
+        {
+          "id": "survey_ashen",
+          "event": "room:ashen:fracture_overlook",
+          "required": 1,
+          "description": "Descubra o Mirante da Fratura"
+        },
+        {
+          "id": "survey_green",
+          "event": "room:emerald:fracture_root",
+          "required": 1,
+          "description": "Descubra a Raiz Fraturada"
+        },
+        {
+          "id": "survey_archive",
+          "event": "room:emerald:old_waystone",
+          "required": 1,
+          "description": "Descubra a Pedra de Caminho Antiga"
+        }
+      ],
+      "reward": {
+        "currency": 110,
+        "items": [
+          "fracture_map"
+        ]
+      }
+    }
+  }
+}
