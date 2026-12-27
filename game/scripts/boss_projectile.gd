@@ -33,6 +33,13 @@ static func return_velocity(projectile_position: Vector2, owner_position: Vector
 static func can_damage_player(is_returning: bool) -> bool:
 	return not is_returning
 
+static func should_consume_on_body(is_player: bool, is_returning: bool, is_source: bool = false) -> bool:
+	if is_source:
+		return false
+	if is_player and is_returning:
+		return false
+	return true
+
 static func impact_fade_duration() -> float:
 	return 0.16
 
@@ -123,8 +130,13 @@ func _set_return_visual(is_parry: bool) -> void:
 	visual.scale = Vector2.ONE * (1.28 if is_parry else 1.12)
 
 func _on_body_entered(body: Node2D) -> void:
-	if impacted or not can_damage_player(returning) or not body.is_in_group("player"):
+	if impacted or body == source_boss:
 		return
-	if body.has_method("take_damage"):
+	var is_player := body.is_in_group("player")
+	if not should_consume_on_body(is_player, returning, body == source_boss):
+		return
+	if is_player and can_damage_player(returning) and body.has_method("take_damage"):
 		body.take_damage(damage, global_position)
+	# Outbound shots stop on the player or solid world geometry. Returned shots
+	# ignore the player but still stop at walls, floors, and other solid bodies.
 	_consume()
