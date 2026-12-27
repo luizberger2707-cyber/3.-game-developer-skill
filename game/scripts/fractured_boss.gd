@@ -199,6 +199,13 @@ static func has_phase_followup(boss_identifier: String, move_name: String, phase
 		return phase_number >= 3
 	return false
 
+static func signature_followup_delay(boss_identifier: String, phase_number: int) -> float:
+	if boss_identifier == "origin_regent":
+		return maxf(0.26, 0.38 - 0.04 * float(maxi(0, phase_number - 2)))
+	if boss_identifier == "fourfold_sentinel":
+		return maxf(0.22, 0.34 - 0.04 * float(maxi(0, phase_number - 3)))
+	return echo_replay_delay(phase_number)
+
 static func echo_replay_delay(phase_number: int) -> float:
 	return maxf(0.22, 0.42 - 0.04 * float(maxi(0, phase_number - 1)))
 
@@ -585,7 +592,8 @@ func _activate_attack() -> void:
 		_:
 			attack_area.set_deferred("monitoring", true)
 	if (is_echo_repeat_move(current_move) or has_phase_followup(boss_id, current_move, phase)) and move_family(current_move) not in ["ranged", "area"]:
-		echo_replay_timer = timer + echo_replay_delay(phase)
+		var followup_delay := signature_followup_delay(boss_id, phase) if has_phase_followup(boss_id, current_move, phase) else echo_replay_delay(phase)
+		echo_replay_timer = timer + followup_delay
 		echo_replay_active = false
 	if boss_id == "unmade_veyr" and current_move == "cooldown_feint" and target != null and is_instance_valid(target):
 		_spawn_veyr_clones()
