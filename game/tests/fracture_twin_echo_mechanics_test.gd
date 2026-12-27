@@ -25,5 +25,26 @@ func _run() -> void:
 	assert(is_equal_approx(BossHazard.sequence_delay_for_move("delayed_mirror", 1), 0.24),
 		"The second echo zone must activate after the first.")
 
-	print("PASS: Fracture Twin teleports away and leaves two staggered, telegraphed mirror strikes at its former position.")
+	# Encounter cleanup must also remove delayed Veyr echo actors, not only
+	# hazards, so no clone hitbox survives the boss defeat.
+	const BOSS_SCENE: PackedScene = preload("res://scenes/fractured_boss.tscn")
+	var boss := BOSS_SCENE.instantiate() as FracturedBoss
+	boss.boss_id = "unmade_veyr"
+	root.add_child(boss)
+	var target := Node2D.new()
+	root.add_child(target)
+	await process_frame
+	boss.target = target
+	boss._spawn_veyr_clones()
+	assert(get_nodes_in_group("boss_echo_clones").size() == 2,
+		"Unmade Veyr must register both temporary echo attackers for encounter cleanup.")
+	boss._clear_active_boss_hazards()
+	await process_frame
+	assert(get_nodes_in_group("boss_echo_clones").is_empty(),
+		"Defeating a boss must remove every delayed echo attacker.")
+	boss.queue_free()
+	target.queue_free()
+	await process_frame
+
+	print("PASS: Fracture Twin teleports away, leaves staggered mirror strikes, and encounter cleanup removes delayed echo attackers.")
 	quit(0)

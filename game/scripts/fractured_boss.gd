@@ -880,6 +880,12 @@ func _clear_active_boss_hazards() -> void:
 	for hazard_node in get_tree().get_nodes_in_group("boss_hazards"):
 		if is_instance_valid(hazard_node) and hazard_node.has_method("_finish_hazard"):
 			hazard_node._finish_hazard()
+	# Echo clones are animated attack actors rather than BossHazard nodes. They
+	# must also disappear when the encounter ends, or their delayed hitboxes can
+	# still damage the player after the boss has been defeated.
+	for echo_clone in get_tree().get_nodes_in_group("boss_echo_clones"):
+		if is_instance_valid(echo_clone):
+			echo_clone.queue_free()
 
 func _spawn_area_hazards() -> void:
 	var hazard_count := hazard_count_for_move(current_move)
@@ -942,6 +948,7 @@ func _spawn_veyr_clones() -> void:
 	var clone_positions := veyr_clone_positions(target_position, 2)
 	for index in range(clone_positions.size()):
 		var clone := Node2D.new()
+		clone.add_to_group("boss_echo_clones")
 		clone.z_index = 1
 		parent.add_child(clone)
 		clone.global_position = clone_positions[index]
