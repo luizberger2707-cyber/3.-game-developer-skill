@@ -9,6 +9,8 @@ var direction: Vector2 = Vector2.LEFT
 var remaining_lifetime: float
 var impacted: bool = false
 var return_target: Node2D
+var source_boss: Node2D
+var was_parried: bool = false
 var return_delay: float = -1.0
 var returning: bool = false
 
@@ -21,9 +23,24 @@ static func return_velocity(projectile_position: Vector2, owner_position: Vector
 static func can_damage_player(is_returning: bool) -> bool:
 	return not is_returning
 
+static func can_be_parried(is_returning: bool, has_impacted: bool, has_owner: bool) -> bool:
+	return not is_returning and not has_impacted and has_owner
+
+func configure_source(owner_node: Node2D) -> void:
+	source_boss = owner_node
+
 func configure_return_to(owner_node: Node2D, delay: float = 1.0) -> void:
 	return_target = owner_node
 	return_delay = maxf(0.0, delay)
+
+func parry_from_player(_player_position: Vector2, _player_facing: int) -> bool:
+	if not can_be_parried(returning, impacted, is_instance_valid(source_boss)):
+		return false
+	return_target = source_boss
+	return_delay = -1.0
+	returning = true
+	was_parried = true
+	return true
 
 func _ready() -> void:
 	remaining_lifetime = lifetime
@@ -40,7 +57,9 @@ func _physics_process(delta: float) -> void:
 			return
 		var to_owner := return_target.global_position - global_position
 		if to_owner.length() <= 24.0:
-			if return_target.has_method("on_signature_projectile_returned"):
+			if was_parried and return_target.has_method("on_parried_projectile_returned"):
+				return_target.on_parried_projectile_returned(self)
+			elif return_target.has_method("on_signature_projectile_returned"):
 				return_target.on_signature_projectile_returned(self)
 			queue_free()
 			return
