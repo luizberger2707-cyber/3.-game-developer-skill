@@ -43,6 +43,10 @@ attack={
 "events": [Object(InputEventKey,"physical_keycode":74)]
 }
 
+world_map={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":77)]
+}
 interact={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":69)]
