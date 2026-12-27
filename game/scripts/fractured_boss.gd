@@ -307,6 +307,8 @@ static func hazard_count_for_move(move_name: String) -> int:
 		return 3
 	if move == "current_drift":
 		return 2
+	if move == "delayed_mirror":
+		return 2
 	if move == "shockwave":
 		return 3
 	if move.contains("lane_eruption"):
@@ -707,6 +709,10 @@ static func signature_hazard_offset(boss_identifier: String, move_name: String, 
 		var centered_pillar := float(index) - float(count - 1) * 0.5
 		var vertical_stagger := 54.0 if index % 2 == 0 else -54.0
 		return Vector2(centered_pillar * spacing * 0.55, vertical_stagger)
+	if boss_identifier == "fracture_twin" and move_name == "delayed_mirror" and count > 1:
+		var centered_echo := float(index) - float(count - 1) * 0.5
+		var vertical_echo := -38.0 if index % 2 == 0 else 38.0
+		return Vector2(centered_echo * spacing * 0.72, vertical_echo)
 	return hazard_offset_for_move(move_name, index, count, spacing)
 
 static func hazard_offset_for_move(move_name: String, index: int, count: int, spacing: float) -> Vector2:
@@ -818,6 +824,23 @@ func _spawn_veyr_clones() -> void:
 		tween.tween_callback(clone.queue_free)
 
 func _spawn_mirror_afterimage() -> void:
+	var parent := get_tree().current_scene
+	if parent == null:
+		parent = get_tree().root
+	# The Fracture Twin leaves two delayed strike zones at its original position.
+	# Veyr can dodge the teleport and then punish the echo's clearly marked burst.
+	if boss_id == "fracture_twin" and current_move == "delayed_mirror":
+		var hazard_count := hazard_count_for_move(current_move)
+		for index in range(hazard_count):
+			var hazard := BOSS_HAZARD_SCENE.instantiate() as BossHazard
+			if hazard == null:
+				continue
+			hazard.configure_for_move(current_move)
+			hazard.configure_for_phase(phase)
+			hazard.configure_sequence(current_move, index)
+			parent.add_child(hazard)
+			var offset := signature_hazard_offset(boss_id, current_move, index, hazard_count, 125.0)
+			hazard.global_position = global_position + offset
 	var echo := Polygon2D.new()
 	echo.polygon = visual.polygon
 	echo.color = visual.color
@@ -825,9 +848,6 @@ func _spawn_mirror_afterimage() -> void:
 	echo.position = visual.position
 	echo.rotation = visual.rotation
 	echo.scale = visual.scale
-	var parent := get_tree().current_scene
-	if parent == null:
-		parent = get_tree().root
 	parent.add_child(echo)
 	echo.global_position = global_position + visual.position
 	var tween := create_tween()
