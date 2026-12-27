@@ -5,6 +5,7 @@ const BOSS_PROJECTILE_SCENE: PackedScene = preload("res://scenes/boss_projectile
 const BOSS_HAZARD_SCENE: PackedScene = preload("res://scenes/boss_hazard.tscn")
 signal health_changed(current: int, maximum: int)
 signal phase_changed(phase: int)
+signal vulnerability_changed(is_vulnerable: bool)
 signal defeated(boss_id: String, reward: String)
 @export var boss_id: String = "ashen_warden"
 @export var gravity: float = 1500.0
@@ -19,6 +20,7 @@ var target: Node2D
 var defeated_once: bool = false
 var phase_transitioning: bool = false
 var attack_cooldown: float = 0.0
+var vulnerability_timer: float = 0.0
 var attack_index: int = 0
 var current_move: String = ""
 var previous_move: String = ""
@@ -293,6 +295,30 @@ static func telegraph_duration_for_boss_pattern(pattern: String, move_name: Stri
 			multiplier = 1.24
 	return maxf(0.48, telegraph_duration_for_move(move_name, phase_number) * multiplier)
 
+static func vulnerability_duration_for_pattern(pattern: String) -> float:
+	match pattern:
+		"slam", "charge", "trial":
+			return 0.9
+		"pulse", "resonance", "gears":
+			return 0.78
+		"roots", "vent", "tide", "spores":
+			return 0.7
+		"dive", "shards", "linked", "echo", "mirror":
+			return 0.62
+		"regent":
+			return 0.74
+		_:
+			return 0.68
+
+static func vulnerability_damage_multiplier() -> float:
+	return 1.5
+
+func _set_vulnerable(duration: float) -> void:
+	var was_vulnerable := vulnerability_timer > 0.0
+	vulnerability_timer = maxf(duration, 0.0)
+	if was_vulnerable != (vulnerability_timer > 0.0):
+		vulnerability_changed.emit(vulnerability_timer > 0.0)
+
 func _physics_process(delta: float) -> void:
 	if defeated_once or definition.is_empty(): return
 	if not is_on_floor(): velocity.y = minf(velocity.y + gravity * delta, 900.0)
@@ -313,6 +339,10 @@ func _physics_process(delta: float) -> void:
 				copied_player_action_age = INF
 	timer -= delta
 	attack_cooldown = maxf(attack_cooldown - delta, 0.0)
+	if vulnerability_timer > 0.0:
+		vulnerability_timer = maxf(vulnerability_timer - delta, 0.0)
+		if vulnerability_timer == 0.0:
+			vulnerability_changed.emit(false)
 	if echo_replay_timer >= 0.0:
 		echo_replay_timer -= delta
 		if echo_replay_timer <= 0.0:
@@ -366,6 +396,7 @@ func _physics_process(delta: float) -> void:
 				attack_area.set_deferred("monitoring", false)
 				state = "recover"
 				timer = 0.95 if phase == 1 else 0.78
+				_set_vulnerable(vulnerability_duration_for_pattern(str(definition.pattern)))
 				velocity.x = 0.0
 				visual.modulate = _phase_visual_color()
 		"recover":
@@ -373,6 +404,7 @@ func _physics_process(delta: float) -> void:
 			if timer <= 0.0:
 				state = "idle"
 				visual.modulate = _phase_visual_color()
+				_set_vulnerable(0.0)
 				phase_transitioning = false
 				attack_index += 1
 				attack_cooldown = cooldown_for_boss_pattern(str(definition.pattern), phase)
@@ -627,10 +659,14 @@ func _damage_overlapping_targets() -> void:
 		body.take_damage(damage, global_position)
 func take_damage(amount: int, attack_direction: int) -> void:
 	if defeated_once or phase_transitioning or amount <= 0: return
-	health = maxi(0, health - amount)
+	var applied_damage := amount
+	if vulnerability_timer > 0.0:
+		applied_damage = maxi(1, int(ceil(float(amount) * vulnerability_damage_multiplier())))
+	health = maxi(0, health - applied_damage)
 	health_changed.emit(health, max_health)
 	if health <= 0:
 		defeated_once = true
+		_set_vulnerable(0.0)
 		attack_area.set_deferred("monitoring", false)
 		warning.visible = false
 		defeated.emit(boss_id, str(definition.reward))
@@ -641,6 +677,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	if next_phase > phase:
 		phase = next_phase
 		phase_transitioning = true
+		_set_vulnerable(0.0)
 		attack_index = 0
 		previous_move = ""
 		previous_family = ""
