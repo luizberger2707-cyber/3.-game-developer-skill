@@ -18,10 +18,13 @@ func _run() -> void:
 	enemy._update_target_state(player)
 	assert(enemy.target == player, "Enemy should acquire Veyr inside detection range")
 	assert(enemy.direction == 1, "Enemy should face a player to its right")
+	assert(enemy._chase_velocity(Vector2(120, 0)) > 0.0, "Enemy should close distance outside melee range")
+	assert(enemy._chase_velocity(Vector2(30, 0)) == 0.0, "Enemy should stop at melee engagement distance")
 
 	player.global_position = Vector2(-120, 0)
 	enemy._update_target_state(player)
 	assert(enemy.direction == -1, "Enemy should turn toward a player to its left")
+	assert(enemy._chase_velocity(Vector2(-120, 0)) < 0.0, "Enemy should pursue targets on its left")
 
 	player.global_position = Vector2(500, 0)
 	enemy._update_target_state(player)
