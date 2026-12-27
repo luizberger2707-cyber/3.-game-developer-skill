@@ -259,6 +259,20 @@ static func can_open_orb_return_window(boss_identifier: String, move_name: Strin
 static func orb_return_vulnerability_duration() -> float:
 	return 1.35
 
+
+func on_parried_projectile_returned(projectile: Node) -> void:
+	if projectile == null or not is_instance_valid(projectile) or defeated_once or phase_transitioning:
+		return
+	velocity.x = 0.0
+	state = "recover"
+	timer = maxf(timer, 0.9)
+	attack_cooldown = maxf(attack_cooldown, 0.9)
+	attack_area.set_deferred("monitoring", false)
+	warning.visible = false
+	hit_targets.clear()
+	_set_vulnerable(0.85)
+	visual.modulate = Color(0.42, 0.88, 1.0, 1.0)
+
 func on_signature_projectile_returned(projectile: Node) -> void:
 	if projectile == null or not is_instance_valid(projectile):
 		return
@@ -832,6 +846,7 @@ func _spawn_projectiles() -> void:
 		var spread_index := float(index) - float(projectile_count - 1) * 0.5
 		projectile.direction = base_direction.rotated(spread_index * signature_projectile_spread(boss_id, current_move))
 		projectile.speed = projectile_speed_for_move(current_move)
+		projectile.configure_source(self)
 		parent.add_child(projectile)
 		var lane_offset := signature_projectile_offset(boss_id, current_move, index, projectile_count)
 		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0) + lane_offset
