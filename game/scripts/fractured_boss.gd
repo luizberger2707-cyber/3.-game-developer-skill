@@ -560,6 +560,8 @@ func _activate_attack() -> void:
 		copied_player_action_age = INF
 		if skill_copy_action == "jump":
 			velocity.y = -390.0
+	if boss_id == "capless_king" and current_move == "bounce_slam":
+		velocity = signature_vertical_impulse(velocity, boss_id, current_move)
 	if is_mirror_step_move(current_move) and target != null and is_instance_valid(target):
 		_spawn_mirror_afterimage()
 		global_position = mirror_step_destination(global_position, target.global_position, facing)
@@ -830,6 +832,11 @@ static func signature_attack_velocity(boss_identifier: String, move_name: String
 	if boss_identifier == "ashen_warden" and move_name == "wall_charge":
 		return direction * move_speed * 2.0
 	return 0.0
+
+static func signature_vertical_impulse(current_velocity: Vector2, boss_identifier: String, move_name: String, impulse: float = -420.0) -> Vector2:
+	if boss_identifier == "capless_king" and move_name == "bounce_slam":
+		return Vector2(current_velocity.x, minf(current_velocity.y, impulse))
+	return current_velocity
 
 static func polarity_pull_velocity(current_velocity: Vector2, target_x: float, boss_x: float, pull_strength: float = 260.0) -> Vector2:
 	var direction := signf(boss_x - target_x)
