@@ -8,11 +8,14 @@ func _run() -> void:
 	RegionProgression.defeated_bosses.erase(BOSS_ID)
 	var spawner := BossEncounterSpawner.new()
 	spawner.boss_id = BOSS_ID
-	var observed := {"health": 0, "maximum": 0, "health_events": 0, "defeated": false}
+	var observed := {"health": 0, "maximum": 0, "health_events": 0, "defeated": false, "phase_events": []}
 	spawner.boss_health_changed.connect(func(current: int, maximum: int) -> void:
 		observed.health = current
 		observed.maximum = maximum
 		observed.health_events += 1
+	)
+	spawner.boss_phase_changed.connect(func(current_phase: int) -> void:
+		observed.phase_events.append(current_phase)
 	)
 	spawner.boss_defeated.connect(func(id: String, _reward: String) -> void:
 		observed.defeated = id == BOSS_ID
@@ -23,6 +26,13 @@ func _run() -> void:
 	assert(observed.health_events > 0, "Spawner must forward the boss's initial health signal from _ready")
 	assert(observed.health == spawner.boss.max_health and observed.maximum == spawner.boss.max_health,
 		"Initial boss HUD values should match the guardian's starting health")
+	spawner.boss.definition["phases"] = 4
+	spawner.boss.health = int(spawner.boss.max_health * 0.5)
+	spawner.boss.take_damage(1, 1)
+	assert(observed.phase_events.size() == 1 and observed.phase_events[0] == spawner.boss.phase,
+		"Spawner should forward phase changes so the region HUD can announce boss escalation.")
+	assert(spawner.boss.get_node_or_null("PhaseTransitionRing") is Line2D,
+		"A phase transition should create a readable expanding visual ring.")
 	spawner.boss.health = 1
 	spawner.boss.take_damage(1, 1)
 	assert(observed.defeated, "Spawner should continue forwarding the boss defeat signal")
