@@ -7,13 +7,35 @@ const ACTIVE_COLOR := Color(0.35, 0.9, 0.78, 1)
 const INACTIVE_COLOR := Color(0.25, 0.55, 0.6, 1)
 
 var active: bool = false
+const HEAL_CHARGE_COST := 8
+var player_inside: VeyrController
 
 @onready var visual: Polygon2D = $Visual
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+	$Prompt.visible = false
 	active = matches_saved_checkpoint(global_position, RegionProgression.has_checkpoint, RegionProgression.checkpoint_position)
 	_update_visual()
+
+func _process(_delta: float) -> void:
+	if player_inside == null or not is_instance_valid(player_inside):
+		$Prompt.visible = false
+		return
+	$Prompt.visible = true
+	if player_inside.heal_charges >= player_inside.max_heal_charges:
+		$Prompt.text = "ESSÊNCIA COMPLETA"
+	elif QuestManager.currency < HEAL_CHARGE_COST:
+		$Prompt.text = "E — ESSÊNCIA (+1) • %d/%d FRAGMENTOS" % [QuestManager.currency, HEAL_CHARGE_COST]
+	else:
+		$Prompt.text = "E — COMPRAR ESSÊNCIA (+1) • %d FRAGMENTOS" % HEAL_CHARGE_COST
+		if Input.is_action_just_pressed("interact") and QuestManager.spend_currency(HEAL_CHARGE_COST):
+			player_inside.add_heal_charge()
+			$Prompt.text = "ESSÊNCIA RESTAURADA!"
+
+static func can_purchase_heal_charge(currency_total: int, current_charges: int, maximum_charges: int, cost: int = HEAL_CHARGE_COST) -> bool:
+	return cost > 0 and currency_total >= cost and maximum_charges > 0 and current_charges < maximum_charges
 
 static func matches_saved_checkpoint(shrine_position: Vector2, has_checkpoint: bool, saved_position: Vector2) -> bool:
 	return has_checkpoint and saved_position.distance_squared_to(shrine_position + SPAWN_OFFSET) <= 1.0
