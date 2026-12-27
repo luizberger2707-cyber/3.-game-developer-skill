@@ -4,6 +4,10 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	assert(VeyrController.combo_display_text(0).is_empty(), "Combo feedback should hide when the chain resets")
+	assert(VeyrController.combo_display_text(1) == "COMBO 1/3", "First strike should show the combo count")
+	assert(VeyrController.combo_display_text(2) == "COMBO 2/3", "Second strike should update the combo count")
+	assert(VeyrController.combo_display_text(3) == "FINALIZADOR!", "Third strike should announce the finisher")
 	assert(VeyrController.next_combo_step(0) == 1, "The melee chain should begin at its first strike")
 	assert(VeyrController.next_combo_step(1) == 2, "The second input should advance the combo")
 	assert(VeyrController.next_combo_step(2) == 3, "The third input should reach the finisher")
