@@ -541,6 +541,7 @@ func apply_dash_strike(attack_direction: int) -> void:
 	attack_state = AttackState.READY
 	attack_timer = 0.0
 	attack_lunges_remaining = 0
+	_update_attack_warning_visual()
 	attack_cooldown_timer = maxf(attack_cooldown_timer, knockback_timer)
 	hurt_flash_timer = 0.16
 	visual.modulate = Color(0.48, 0.78, 1.0, 1.0)
@@ -568,6 +569,7 @@ func apply_aerial_combo_finisher(attack_direction: int) -> void:
 	attack_state = AttackState.READY
 	attack_timer = 0.0
 	attack_lunges_remaining = 0
+	_update_attack_warning_visual()
 	attack_cooldown_timer = maxf(attack_cooldown_timer, knockback_timer)
 	hurt_flash_timer = 0.22
 	visual.modulate = Color(0.55, 0.88, 1.0, 1.0)
@@ -580,6 +582,7 @@ func apply_combo_finisher(attack_direction: int) -> void:
 	attack_state = AttackState.READY
 	attack_timer = 0.0
 	attack_lunges_remaining = 0
+	_update_attack_warning_visual()
 	attack_cooldown_timer = maxf(attack_cooldown_timer, knockback_timer)
 	hurt_flash_timer = 0.18
 	visual.modulate = Color(1.0, 0.82, 0.42, 1.0)
@@ -615,6 +618,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	attack_state = AttackState.READY
 	attack_timer = 0.0
 	attack_lunges_remaining = 0
+	_update_attack_warning_visual()
 	attack_cooldown_timer = maxf(attack_cooldown_timer, 0.25)
 	knockback_timer = knockback_recovery
 	velocity.x = attack_direction * 190.0
