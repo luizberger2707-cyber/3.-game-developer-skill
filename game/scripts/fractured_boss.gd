@@ -64,6 +64,16 @@ func _phase_visual_color() -> Color:
 static func phase_warning_scale(phase_number: int) -> float:
 	return 1.0 + float(maxi(0, phase_number - 1)) * 0.18
 
+static func attack_reach_scale_for_phase(phase_number: int) -> float:
+	match phase_number:
+		2: return 1.12
+		3: return 1.2
+		4: return 1.28
+		_: return 1.0
+
+static func attack_speed_scale_for_phase(phase_number: int) -> float:
+	return 1.0 + 0.12 * float(clampi(phase_number - 1, 0, 3))
+
 static func warning_offset_for_facing(direction: int) -> Vector2:
 	var sign_x := -1.0 if direction < 0 else 1.0
 	# The warning polygon spans roughly 205 px, so position it beyond the boss body.
@@ -425,7 +435,7 @@ func _physics_process(delta: float) -> void:
 				warning.scale = warning_scale_for_facing(facing, phase)
 			if timer <= 0.0: _activate_attack()
 		"attack":
-			var speed := float(definition.speed) * (1.0 + 0.12 * float(phase - 1))
+			var speed := float(definition.speed) * attack_speed_scale_for_phase(phase)
 			var family := move_family(current_move)
 			if current_move == "skill_copy" and skill_copy_action == "dash":
 				velocity.x = facing * speed * 1.85
@@ -554,7 +564,7 @@ func _activate_attack() -> void:
 			offset = 85.0
 	if str(definition.pattern) in ["roots", "pulse", "resonance", "tide", "shards", "spores"]:
 		timer = maxf(timer, 0.5)
-	if phase >= 2: attack_size *= 1.12
+	attack_size *= attack_reach_scale_for_phase(phase)
 	var rectangle := attack_shape.shape as RectangleShape2D
 	if rectangle != null: rectangle.size = attack_size
 	attack_area.position = Vector2(float(facing) * offset, -4.0)
