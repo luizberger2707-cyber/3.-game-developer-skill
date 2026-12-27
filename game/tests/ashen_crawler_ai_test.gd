@@ -276,6 +276,39 @@ func _run() -> void:
 	var ram_center_impact := AshenCrawler.frost_ram_impact_velocity(Vector2.ZERO, Vector2.ZERO, -1)
 	assert(ram_center_impact.x == -420.0, "Centered impacts should use the Ram's facing direction")
 
+	assert(AshenCrawler.committed_lunge_direction(1) == 1, "Enemy lunge should preserve a rightward telegraphed direction.")
+	assert(AshenCrawler.committed_lunge_direction(-1) == -1, "Enemy lunge should preserve a leftward telegraphed direction.")
+	assert(AshenCrawler.committed_lunge_direction(0) == 1, "Neutral enemy direction should use a stable rightward fallback.")
+	var committed_scene := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
+	var committed_enemy := committed_scene.instantiate() as AshenCrawler
+	root.add_child(committed_enemy)
+	await process_frame
+	committed_enemy.direction = 1
+	committed_enemy._start_attack()
+	committed_enemy._advance_attack_state(committed_enemy.attack_windup)
+	assert(committed_enemy.attack_state == AshenCrawler.AttackState.LUNGE and committed_enemy.attack_committed_direction == 1,
+		"Enemy should commit to the direction shown at the end of its warning.")
+	committed_enemy.direction = -1
+	committed_enemy._advance_attack_state(0.04)
+	assert(committed_enemy.velocity.x > 0.0,
+		"Enemy should not turn its active lunge into an unavoidable homing attack.")
+	committed_enemy.queue_free()
+	var double_scene := load("res://scenes/enemies/brine_stalker.tscn") as PackedScene
+	var double_enemy := double_scene.instantiate() as AshenCrawler
+	root.add_child(double_enemy)
+	await process_frame
+	double_enemy.direction = 1
+	double_enemy._start_attack()
+	double_enemy._advance_attack_state(double_enemy.attack_windup)
+	double_enemy._advance_attack_state(double_enemy.attack_lunge_duration)
+	assert(double_enemy.attack_state == AshenCrawler.AttackState.WINDUP, "Second lunge should receive its own warning window.")
+	double_enemy.direction = -1
+	double_enemy._advance_attack_state(double_enemy.attack_combo_pause)
+	assert(double_enemy.attack_committed_direction == -1, "Second lunge should commit to the updated direction after its warning.")
+	double_enemy._advance_attack_state(0.04)
+	assert(double_enemy.velocity.x < 0.0, "Second lunge should use its own committed direction.")
+	double_enemy.queue_free()
+
 	assert(AshenCrawler.combo_finisher_velocity(1) == Vector2(270.0, -155.0), "Right-facing combo finisher should launch enemies away and upward")
 	assert(AshenCrawler.combo_finisher_velocity(-1) == Vector2(-270.0, -155.0), "Left-facing combo finisher should mirror its impact")
 	assert(AshenCrawler.combo_finisher_velocity(0).x > 0.0, "Neutral finisher direction should use a stable fallback")
