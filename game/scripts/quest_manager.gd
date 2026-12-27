@@ -205,21 +205,31 @@ func claim_quest(quest_id: String) -> bool:
 	var definition := get_quest_definition(quest_id)
 	var reward: Dictionary = definition.get("reward", {})
 	currency += maxi(0, int(reward.get("currency", 0)))
-	for item_id in reward.get("items", []):
-		# Route quest rewards through the inventory API so the live HUD receives
-		# the same change signal as pickups and secret-cache rewards.
-		add_item(str(item_id), 1)
+	# Unlock abilities first (their progression data is stored separately), then
+	# commit currency, items, and the completed quest together in one journal save.
 	for ability_id in reward.get("abilities", []):
 		if is_instance_valid(RegionProgression):
 			RegionProgression.unlock_ability(str(ability_id))
+	var awarded_items: Array[Dictionary] = []
+	for item_id in reward.get("items", []):
+		var normalized_id := str(item_id).strip_edges()
+		if normalized_id.is_empty():
+			continue
+		var total := int(inventory.get(normalized_id, 0)) + 1
+		inventory[normalized_id] = total
+		awarded_items.append({"id": normalized_id, "total": total})
 	var state: Dictionary = quest_states.get(quest_id, {})
 	state["status"] = "completed"
 	quest_states[quest_id] = state
 	_sync_legacy_quest_flag(quest_id, definition)
+	# Do not call add_item() here: it saves immediately while the quest is still
+	# claimable, which could duplicate rewards if the game closes mid-claim.
+	save_progress()
+	for item in awarded_items:
+		inventory_changed.emit(str(item.id), 1, int(item.total))
 	currency_changed.emit(currency)
 	quest_updated.emit(quest_id, "completed")
 	reward_claimed.emit(quest_id, reward)
-	save_progress()
 	return true
 
 func _sync_legacy_quest_flag(quest_id: String, definition: Dictionary) -> void:

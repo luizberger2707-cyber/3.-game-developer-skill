@@ -39,8 +39,10 @@ func _run() -> void:
 
 	var inventory_events: Array[String] = []
 	var currency_events: Array[int] = []
+	var inventory_event_statuses: Array[String] = []
 	QuestManager.inventory_changed.connect(func(item_id: String, amount: int, total: int) -> void:
 		inventory_events.append("%s:%d:%d" % [item_id, amount, total])
+		inventory_event_statuses.append(QuestManager.get_quest_status(TEST_QUEST))
 	)
 	QuestManager.currency_changed.connect(func(total: int) -> void:
 		currency_events.append(total)
@@ -51,6 +53,18 @@ func _run() -> void:
 		"quest_relic_alpha:1:1",
 		"quest_relic_beta:1:1"
 	], "Every quest item reward must notify the live inventory UI.")
+	assert(inventory_event_statuses == ["completed", "completed"],
+		"Reward listeners must only run after the completed state and rewards are committed.")
+	var committed_save := ConfigFile.new()
+	assert(committed_save.load(QUEST_SAVE) == OK, "The claimed quest should be persisted.")
+	var committed_states: Dictionary = committed_save.get_value("quests", "states", {})
+	assert(str(committed_states.get(TEST_QUEST, {}).get("status", "")) == "completed",
+		"The journal save must atomically include the completed state.")
+	assert(int(committed_save.get_value("economy", "currency", 0)) == 17,
+		"The same journal save must include the currency reward.")
+	var committed_inventory: Dictionary = committed_save.get_value("economy", "inventory", {})
+	assert(int(committed_inventory.get("quest_relic_alpha", 0)) == 1,
+		"The same journal save must include item rewards.")
 	assert(QuestManager.currency == 17 and currency_events == [17],
 		"Quest currency should be awarded and announced exactly once.")
 	assert(RegionProgression.unlocked_abilities.has("Quest Test Traversal"),
