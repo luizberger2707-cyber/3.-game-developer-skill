@@ -8,16 +8,28 @@ var list: VBoxContainer
 var summary: Label
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 30
 	_build_ui()
 	visible = false
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(MAP_ACTION):
-		visible = not visible
-		if visible:
-			_refresh()
+	var toggle_requested := event.is_action_pressed(MAP_ACTION)
+	var close_requested := event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
+	if toggle_requested or (visible and close_requested):
+		_set_map_open(not visible)
 		get_viewport().set_input_as_handled()
+
+func _set_map_open(open: bool) -> void:
+	visible = open
+	get_tree().paused = open
+	if open:
+		_refresh()
+
+func _exit_tree() -> void:
+	# Never leave the game paused if a region changes while the map is open.
+	if is_inside_tree():
+		get_tree().paused = false
 
 func _build_ui() -> void:
 	backdrop = ColorRect.new()
@@ -55,7 +67,7 @@ func _build_ui() -> void:
 	scroll.add_child(list)
 
 	var footer := Label.new()
-	footer.text = "M — fechar mapa    •    Regiões desconhecidas aparecem como silhuetas"
+	footer.text = "M ou ESC — fechar mapa    •    Regiões ainda não visitadas permanecem não exploradas"
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	outer.add_child(footer)
 
