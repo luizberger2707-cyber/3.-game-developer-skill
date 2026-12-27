@@ -24,8 +24,14 @@ func _run() -> void:
 	assert(progression.region_exists("emerald_forest"))
 	assert(not progression.region_exists("not_a_region"))
 	assert(progression.current_region == "ashen")
+	var room_events: Array[String] = []
+	progression.room_discovered.connect(func(found_region: String, found_room: String) -> void:
+		room_events.append(found_region + ":" + found_room)
+	)
 	assert(not progression.is_room_discovered("ashen", "Pórtico do Despertar"))
 	assert(progression.discover_room("ashen", "Pórtico do Despertar"))
+	assert(room_events == ["ashen:Pórtico do Despertar"],
+		"A newly discovered room should emit one notification with its region and canonical name.")
 	assert(progression.is_room_discovered("ashen", "Pórtico do Despertar"))
 	assert(progression.discovered_rooms_for_region("ashen").size() == 1)
 	assert(progression.region_room_count("ashen") == 10)
@@ -35,6 +41,7 @@ func _run() -> void:
 	assert(progression.world_discovery_percentage() > 0)
 	assert(progression.world_discovery_percentage() < 100)
 	assert(not progression.discover_room("ashen", "Pórtico do Despertar"), "Room discovery must be idempotent")
+	assert(room_events.size() == 1, "Re-entering a discovered room must not repeat its discovery notification.")
 	assert(not progression.discover_room("ashen", "Sala inexistente"), "Unknown rooms must not be recorded")
 	assert(not progression.discover_room("unknown_region", "Pórtico do Despertar"), "Unknown regions must not be recorded")
 	assert(progression.can_travel("ashen", "emerald_forest"), "Starting Impulso should open the forest route")
