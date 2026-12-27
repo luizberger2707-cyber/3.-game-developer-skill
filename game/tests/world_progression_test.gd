@@ -48,6 +48,12 @@ func _run() -> void:
 		"Either listed traversal ability should open an alternate route.")
 	assert(RegionProgression.gate_requirements_met("Véu de Areia / Âncora Gravitacional", ["Âncora Gravitacional"]),
 		"The second listed traversal ability should also open the alternate route.")
+	assert(WorldMapOverlay.format_gate_hint("Véu de Areia / Âncora Gravitacional") == "um destes: Véu de Areia ou Âncora Gravitacional",
+		"Map shortcut hints should explain that slash-separated abilities are alternatives.")
+	assert(WorldMapOverlay.format_gate_hint("Impulso") == "Impulso",
+		"Single-ability map hints should remain concise.")
+	assert(WorldMapOverlay.format_gate_hint("") == "",
+		"Empty map gate hints should stay empty.")
 	assert(not RegionProgression.gate_requirements_met("Impulso", []),
 		"A single-ability gate must still require its named ability.")
 	assert(RegionProgression.gate_requirements_met("", []),
