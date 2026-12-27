@@ -21,5 +21,22 @@ func _run() -> void:
 		"Return Wing burst directions should be normalized.")
 	assert(center.is_equal_approx(Vector2.UP),
 		"The center feather should travel vertically upward.")
-	print("PASS: Return Wing grants exactly one mid-air jump and emits a symmetric feather burst.")
+
+	var player_scene := load("res://scenes/player.tscn") as PackedScene
+	assert(player_scene != null, "The player scene should load for the visual regression test.")
+	var player := player_scene.instantiate() as VeyrController
+	root.add_child(player)
+	await process_frame
+	player.call("_play_return_wing_burst")
+	var feathers := player.get_node("Body").get_children().filter(
+		func(child: Node) -> bool: return child.name == "ReturnWingFeather"
+	)
+	assert(feathers.size() == 5, "The unlocked mid-air jump should create five feather visuals.")
+	await create_timer(0.4).timeout
+	feathers = player.get_node("Body").get_children().filter(
+		func(child: Node) -> bool: return child.name == "ReturnWingFeather"
+	)
+	assert(feathers.is_empty(), "Return Wing feather visuals should clean themselves up.")
+	player.queue_free()
+	print("PASS: Return Wing allows one mid-air jump and its feather feedback cleans up.")
 	quit(0)
