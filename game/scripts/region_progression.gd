@@ -2,6 +2,7 @@ extends Node
 ## Persistent world progression. This service validates region links against the canonical manifest.
 signal region_changed(region_id: String)
 signal ability_unlocked(ability_id: String)
+signal room_discovered(region_id: String, room_name: String)
 
 const MANIFEST_PATH := "res://data/region_manifest.json"
 var save_path: String = "user://region_progress.cfg"
@@ -154,6 +155,7 @@ func discover_room(region_id: String, room_name: String) -> bool:
 	discovered.append(normalized_room)
 	discovered_rooms[region_id] = discovered
 	QuestManager.report_room_discovered(region_id, normalized_room)
+	room_discovered.emit(region_id, normalized_room)
 	save_progress()
 	return true
 
