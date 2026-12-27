@@ -1,0 +1,88 @@
+extends CanvasLayer
+## In-game world map. It displays only regions already present in the canonical manifest.
+const MAP_ACTION := "world_map"
+
+var backdrop: ColorRect
+var panel: PanelContainer
+var list: VBoxContainer
+var summary: Label
+
+func _ready() -> void:
+	layer = 30
+	_build_ui()
+	visible = false
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(MAP_ACTION):
+		visible = not visible
+		if visible:
+			_refresh()
+			get_viewport().set_input_as_handled()
+
+func _build_ui() -> void:
+	backdrop = ColorRect.new()
+	backdrop.color = Color(0.015, 0.025, 0.045, 0.88)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
+
+	panel = PanelContainer.new()
+	panel.anchor_left = 0.12
+	panel.anchor_top = 0.08
+	panel.anchor_right = 0.88
+	panel.anchor_bottom = 0.92
+	add_child(panel)
+
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 12)
+	panel.add_child(outer)
+
+	var heading := Label.new()
+	heading.text = "MAPA DE ELYNDRA"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 28)
+	outer.add_child(heading)
+
+	summary = Label.new()
+	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	outer.add_child(summary)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(scroll)
+	list = VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 7)
+	scroll.add_child(list)
+
+	var footer := Label.new()
+	footer.text = "M — fechar mapa    •    Regiões desconhecidas aparecem como silhuetas"
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	outer.add_child(footer)
+
+func _refresh() -> void:
+	for child in list.get_children():
+		child.queue_free()
+	var regions: Array = RegionProgression.manifest.get("regions", [])
+	var discovered_total := 0
+	var room_total := 0
+	for region: Dictionary in regions:
+		var region_id := str(region.get("id", ""))
+		var rooms := RegionProgression.region_room_count(region_id)
+		var found := RegionProgression.discovered_rooms_for_region(region_id).size()
+		discovered_total += found
+		room_total += rooms
+		var is_current := RegionProgression.current_region == region_id
+		var visited := RegionProgression.has_visited(region_id)
+		var row := HBoxContainer.new()
+		list.add_child(row)
+		var name_label := Label.new()
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.text = ("▶ " if is_current else "● " if visited else "◇ ") + str(region.get("name", region_id))
+		row.add_child(name_label)
+		var progress_label := Label.new()
+		progress_label.text = "%d/%d salas" % [found, rooms] if visited else "NÃO EXPLORADA"
+		progress_label.custom_minimum_size.x = 180
+		progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(progress_label)
+	var percent := roundi(float(discovered_total) * 100.0 / float(room_total)) if room_total > 0 else 0
+	summary.text = "%d de %d salas descobertas  •  %d%% do mapa" % [discovered_total, room_total, percent]
