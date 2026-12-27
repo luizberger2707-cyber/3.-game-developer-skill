@@ -997,6 +997,11 @@ static func crosswind_velocity(current_velocity: Vector2, target_x: float, boss_
 		return current_velocity
 	return Vector2(move_toward(current_velocity.x, direction * wind_speed, maxf(0.0, acceleration)), current_velocity.y)
 
+static func flank_damage_multiplier(boss_facing: int, attack_direction: int) -> float:
+	if boss_facing == 0 or attack_direction == 0:
+		return 1.0
+	return 1.22 if signi(boss_facing) == signi(attack_direction) else 1.0
+
 static func incoming_damage_multiplier(boss_identifier: String, move_name: String, boss_state: String) -> float:
 	if boss_state == "attack":
 		if boss_identifier == "cinder_sovereign" and move_name == "heated_armor":
@@ -1014,6 +1019,8 @@ static func incoming_damage_multiplier(boss_identifier: String, move_name: Strin
 func take_damage(amount: int, attack_direction: int) -> void:
 	if defeated_once or phase_transitioning or amount <= 0: return
 	var applied_damage := maxi(1, int(floor(float(amount) * incoming_damage_multiplier(boss_id, current_move, state))))
+	# The player's attack direction matching the boss facing means the hit came from behind.
+	applied_damage = maxi(1, int(ceil(float(applied_damage) * flank_damage_multiplier(facing, attack_direction))))
 	if vulnerability_timer > 0.0:
 		var damage_multiplier := vulnerability_damage_multiplier()
 		if parry_vulnerability_bonus:
