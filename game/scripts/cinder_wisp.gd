@@ -65,6 +65,8 @@ func _physics_process(delta: float) -> void:
 		desired = target.global_position + preferred_retreat_offset(global_position, target.global_position, preferred_distance)
 	if reposition_timer > 0.0:
 		desired += reposition_offset * reposition_weight(reposition_timer, post_shot_reposition_duration)
+	if attack_state == AttackState.WINDUP and not should_continue_ember_windup(has_target, target_distance, detection_range):
+		_cancel_ember_windup()
 	if attack_state == AttackState.WINDUP:
 		_update_aim_telegraph()
 		var charge_pulse := 1.0 + (sin(phase * 9.0) + 1.0) * 0.08
@@ -92,6 +94,14 @@ func _physics_process(delta: float) -> void:
 	if hurt_timer <= 0.0 and attack_state == AttackState.HOVER:
 		visual.modulate = Color.WHITE
 	core.rotation = sin(phase * 2.1) * 0.12
+
+func _cancel_ember_windup() -> void:
+	attack_state = AttackState.HOVER
+	attack_timer = 0.0
+	attack_cooldown_timer = maxf(attack_cooldown_timer, interrupted_attack_cooldown())
+	charge_halo.visible = false
+	aim_line.visible = false
+	visual.modulate = Color.WHITE
 
 func _update_aim_telegraph() -> void:
 	if not is_instance_valid(target):
@@ -140,6 +150,9 @@ func take_damage(amount: int, attack_direction: int) -> void:
 func _on_contact(body: Node2D) -> void:
 	if body.has_method("take_damage"):
 		body.take_damage(contact_damage, global_position)
+
+static func should_continue_ember_windup(has_target: bool, distance_to_target: float, maximum_range: float, grace_multiplier: float = 1.25) -> bool:
+	return has_target and distance_to_target <= maximum_range * maxf(grace_multiplier, 1.0)
 
 static func should_begin_ember_burst(distance_to_target: float, cooldown_remaining: float, minimum_distance: float = 125.0, maximum_distance: float = 310.0) -> bool:
 	return distance_to_target >= minimum_distance and distance_to_target <= maximum_distance and cooldown_remaining <= 0.0
