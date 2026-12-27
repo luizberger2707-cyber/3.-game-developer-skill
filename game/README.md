@@ -107,3 +107,5 @@ This repository contains a growing playable foundation and connected progression
 
 - Emerald Forest now hides a one-time collectible cache above the central canopy platform. Opening it permanently records the secret, awards 25 fragments and adds a Forest Seed relic to the inventory; revisiting cannot duplicate the reward.
 - Newly collected relics refresh an already-open inventory immediately, and the world map reports the total number of discovered secret caches.
+
+- Additional one-time caches now reward region-specific relics in the Bone Desert (Sandglass Fossil, 30 fragments), Frozen Mountains (Glacier Star, 35 fragments) and Lost Ocean (Drowned Pearl, 40 fragments). Their unique discovery IDs persist independently and cannot be farmed again.
