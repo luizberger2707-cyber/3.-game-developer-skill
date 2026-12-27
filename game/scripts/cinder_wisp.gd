@@ -71,7 +71,7 @@ func _physics_process(delta: float) -> void:
 			attack_state = AttackState.HOVER
 			visual.modulate = Color.WHITE
 	else:
-		velocity = (desired - global_position) * drift_speed * 0.035
+		velocity = hover_velocity(global_position, desired, drift_speed)
 	move_and_slide()
 	hurt_timer = maxf(hurt_timer - delta, 0.0)
 	if hurt_timer <= 0.0 and attack_state == AttackState.HOVER:
