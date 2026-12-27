@@ -200,6 +200,8 @@ static func has_phase_followup(boss_identifier: String, move_name: String, phase
 		return phase_number >= 2
 	if boss_identifier == "fourfold_sentinel" and move_name == "dash_trial":
 		return phase_number >= 3
+	if boss_identifier == "empty_regent" and move_name == "regional_motif":
+		return phase_number >= 2
 	return false
 
 static func signature_followup_facing(boss_identifier: String, current_facing: int) -> int:
@@ -212,6 +214,8 @@ static func signature_followup_delay(boss_identifier: String, phase_number: int)
 		return maxf(0.26, 0.38 - 0.04 * float(maxi(0, phase_number - 2)))
 	if boss_identifier == "fourfold_sentinel":
 		return maxf(0.22, 0.34 - 0.04 * float(maxi(0, phase_number - 3)))
+	if boss_identifier == "empty_regent":
+		return maxf(0.24, 0.4 - 0.05 * float(maxi(0, phase_number - 2)))
 	return echo_replay_delay(phase_number)
 
 static func echo_replay_delay(phase_number: int) -> float:
