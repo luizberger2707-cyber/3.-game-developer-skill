@@ -155,13 +155,10 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/celestial_updraft_test.gd --quit-after 5
 
-      - name: Run Ancient Throne seal gate regression test
+      - name: Run Ancient Throne safe reseal regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/ancient_seal_gate_test.gd --quit-after 5
 
-      - name: Run Ancient Throne player-safe reseal test
-        run: |
-          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/ancient_seal_gate_test.gd --quit-after 5
 
       - name: Run Fractured Dimension gravity rift regression test
         run: |
