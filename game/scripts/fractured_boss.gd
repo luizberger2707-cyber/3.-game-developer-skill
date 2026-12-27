@@ -850,6 +850,11 @@ static func hazard_offset_for_move(move_name: String, index: int, count: int, sp
 		return Vector2(centered_index * spacing, 0.0)
 	return Vector2(centered_index * spacing, 0.0)
 
+func _clear_active_boss_hazards() -> void:
+	for hazard_node in get_tree().get_nodes_in_group("boss_hazards"):
+		if is_instance_valid(hazard_node) and hazard_node.has_method("_finish_hazard"):
+			hazard_node._finish_hazard()
+
 func _spawn_area_hazards() -> void:
 	var hazard_count := hazard_count_for_move(current_move)
 	var fallback_anchor := global_position + Vector2(float(facing) * 100.0, 42.0)
@@ -1067,6 +1072,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	health_changed.emit(health, max_health)
 	if health <= 0:
 		defeated_once = true
+		_clear_active_boss_hazards()
 		_set_vulnerable(0.0)
 		attack_area.set_deferred("monitoring", false)
 		warning.visible = false
@@ -1078,6 +1084,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	var phase_count := int(definition.phases)
 	var next_phase := mini(phase_count, 1 + int((1.0 - float(health) / float(max_health)) * float(phase_count)))
 	if next_phase > phase:
+		_clear_active_boss_hazards()
 		phase = next_phase
 		phase_transitioning = true
 		_set_vulnerable(0.0)
