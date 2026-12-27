@@ -244,14 +244,14 @@ func _physics_process(delta: float) -> void:
 	if wall_collision != null:
 		var wall_collider := wall_collision.get_collider() as Node
 		var collider_is_player := is_instance_valid(wall_collider) and wall_collider.is_in_group("player")
-		if frost_ram_wall_impact_should_stagger(String(name), attack_state, wall_collision.get_normal(), direction, collider_is_player):
+		if heavy_attack_wall_impact_should_stagger(String(name), attack_state, wall_collision.get_normal(), direction, collider_is_player):
 			attack_state = AttackState.RECOVERY
-			attack_timer = frost_ram_wall_recovery_duration()
+			attack_timer = heavy_attack_wall_recovery_duration(String(name))
 			attack_cooldown_timer = maxf(attack_cooldown_timer, 1.4)
 			attack_lunges_remaining = 0
 			velocity.x = 0.0
 			hurt_flash_timer = 0.18
-			visual.modulate = Color(0.55, 0.88, 1.0, 1.0)
+			visual.modulate = Color(0.55, 0.88, 1.0, 1.0) if String(name) == "FrostRam" else Color(1.0, 0.68, 0.32, 1.0)
 	if is_on_wall() and is_instance_valid(target) and attack_state == AttackState.READY and requested_horizontal_direction != 0.0 and wall_recovery_timer <= 0.0:
 		wall_recovery_direction = requested_horizontal_direction
 		wall_recovery_timer = 0.32
@@ -638,11 +638,22 @@ static func vellum_phase_step_offset(incoming_attack_direction: int, distance: f
 		retreat_direction = -1
 	return Vector2(float(retreat_direction) * absf(distance), 0.0)
 
+static func heavy_attack_wall_impact_should_stagger(enemy_identifier: String, current_attack_state: AttackState, collision_normal: Vector2, facing_direction: int, collider_is_player: bool = false) -> bool:
+	var is_heavy_enemy := enemy_identifier == "FrostRam" or enemy_identifier == "SlagWalker"
+	return is_heavy_enemy and current_attack_state == AttackState.LUNGE and not collider_is_player and collision_normal.x * float(facing_direction) <= -0.7
+
+static func heavy_attack_wall_recovery_duration(enemy_identifier: String) -> float:
+	if enemy_identifier == "FrostRam":
+		return 0.85
+	if enemy_identifier == "SlagWalker":
+		return 0.58
+	return 0.0
+
 static func frost_ram_wall_impact_should_stagger(enemy_identifier: String, current_attack_state: AttackState, collision_normal: Vector2, facing_direction: int, collider_is_player: bool = false) -> bool:
-	return enemy_identifier == "FrostRam" and current_attack_state == AttackState.LUNGE and not collider_is_player and collision_normal.x * float(facing_direction) <= -0.7
+	return enemy_identifier == "FrostRam" and heavy_attack_wall_impact_should_stagger(enemy_identifier, current_attack_state, collision_normal, facing_direction, collider_is_player)
 
 static func frost_ram_wall_recovery_duration() -> float:
-	return 0.85
+	return heavy_attack_wall_recovery_duration("FrostRam")
 
 static func frost_ram_impact_velocity(player_position: Vector2, ram_position: Vector2, ram_facing: int) -> Vector2:
 	var horizontal_direction := signf(player_position.x - ram_position.x)
