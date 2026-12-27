@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="2_gate"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/polarity_drone.tscn" id="9_enemy"]
 
 [ext_resource type="Script" path="res://scripts/room_discovery_zone.gd" id="10_room_zone"]
+[ext_resource type="Script" path="res://scripts/polarity_field.gd" id="11_polarity"]
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2400, 100)
 [sub_resource type="RectangleShape2D" id="PlatformShape"]
@@ -18,6 +19,8 @@ size = Vector2(290, 26)
 
 [sub_resource type="RectangleShape2D" id="RoomDiscoveryShape1"]
 size = Vector2(240, 700)
+[sub_resource type="RectangleShape2D" id="PolarityFieldShape"]
+size = Vector2(420, 250)
 
 [node name="MechanicalEmpire" type="Node2D"]
 script = ExtResource("4_world")
@@ -71,6 +74,32 @@ color = Color(0.42, 0.62, 0.66, 1)
 shape = SubResource("PlatformShape")
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(-900, 250)
+[node name="PolarityField" type="Area2D" parent="."]
+position = Vector2(180, 265)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("11_polarity")
+push_speed = 265.0
+acceleration = 720.0
+phase_duration = 1.8
+
+[node name="FieldVisual" type="Polygon2D" parent="PolarityField"]
+polygon = PackedVector2Array(-210, -125, 210, -125, 210, 125, -210, 125)
+color = Color(0.2, 0.75, 0.85, 0.12)
+
+[node name="RailTop" type="Line2D" parent="PolarityField"]
+points = PackedVector2Array(-190, -90, 190, -90)
+width = 5.0
+default_color = Color(0.35, 0.88, 0.95, 0.8)
+
+[node name="RailBottom" type="Line2D" parent="PolarityField"]
+points = PackedVector2Array(-190, 90, 190, 90)
+width = 5.0
+default_color = Color(0.35, 0.88, 0.95, 0.8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PolarityField"]
+shape = SubResource("PolarityFieldShape")
+
 [node name="ReturnGate" parent="." instance=ExtResource("2_gate")]
 position = Vector2(-1080, 340)
 destination_region = "soul_garden"
