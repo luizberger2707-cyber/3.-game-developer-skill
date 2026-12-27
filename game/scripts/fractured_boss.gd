@@ -500,6 +500,8 @@ func _physics_process(delta: float) -> void:
 				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
 			elif family == "rush":
 				velocity.x = facing * speed * 1.65
+			elif boss_id == "mire_matron" and current_move == "slow_sweep":
+				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
 			elif family == "sweep" or family == "slam":
 				velocity.x = facing * speed * 0.35
 			elif boss_id == "drowned_bell" and current_move == "current_drift":
@@ -832,6 +834,9 @@ func _damage_overlapping_targets() -> void:
 		var damage := 2 if phase >= 2 and current_move.contains("slam") else 1
 		body.take_damage(damage, global_position)
 static func signature_attack_velocity(boss_identifier: String, move_name: String, facing_direction: int, move_speed: float) -> float:
+	if boss_identifier == "mire_matron" and move_name == "slow_sweep":
+		var direction := 1.0 if facing_direction >= 0 else -1.0
+		return direction * move_speed * 0.22
 	var direction := 1.0 if facing_direction >= 0 else -1.0
 	if boss_identifier == "dune_cartographer" and move_name == "marked_burrow":
 		return direction * move_speed * 2.35
