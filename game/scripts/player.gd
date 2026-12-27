@@ -34,6 +34,8 @@ signal charges_changed(current: int, maximum: int)
 @export var attack_damage: int = 1
 @export var damage_invulnerability: float = 0.85
 @export var knockback_force: float = 280.0
+@export var dash_strike_damage: int = 1
+@export var dash_strike_reach: float = 1.22
 
 var health: int = 6
 var heal_charges: int = 1
@@ -53,6 +55,7 @@ var combo_step: int = 0
 var combo_reset_timer: float = 0.0
 var active_attack_damage: int = 1
 var active_attack_airborne: bool = false
+var dash_strike_active: bool = false
 @export var combo_reset_window: float = 0.78
 @export var combo_finisher_reach: float = 1.18
 var invulnerability_timer: float = 0.0
@@ -300,6 +303,13 @@ func _update_timers(delta: float) -> void:
 		if attack_timer == 0.0:
 			attack_area.set_deferred("monitoring", false)
 			hit_targets.clear()
+			if dash_strike_active:
+				dash_strike_active = false
+				slash_visual.visible = false
+				attack_area.position.y = 0.0
+				var ended_shape := attack_shape.shape as RectangleShape2D
+				if ended_shape != null:
+					ended_shape.size = Vector2(66.0, 34.0)
 
 func _handle_movement(delta: float) -> void:
 	var input_axis := Input.get_axis("move_left", "move_right")
@@ -377,11 +387,32 @@ func set_gravity_multiplier(multiplier: float) -> void:
 
 func _handle_abilities() -> void:
 	if Input.is_action_just_pressed("dash") and dash_cooldown_timer <= 0.0:
-		dash_timer = dash_duration
-		dash_cooldown_timer = dash_cooldown
-		invulnerability_timer = maxf(invulnerability_timer, dash_duration)
+		_start_dash()
 	if Input.is_action_just_pressed("heal"):
 		_heal()
+
+static func dash_strike_reach_scale(base_scale: float = 1.22) -> float:
+	return clampf(base_scale, 1.0, 1.4)
+
+func _start_dash() -> void:
+	dash_timer = maxf(dash_duration, 0.05)
+	dash_cooldown_timer = maxf(dash_cooldown, 0.0)
+	invulnerability_timer = maxf(invulnerability_timer, dash_timer)
+	dash_strike_active = true
+	active_attack_damage = maxi(1, dash_strike_damage)
+	active_attack_airborne = false
+	attack_timer = dash_timer
+	hit_targets.clear()
+	var reach_scale := dash_strike_reach_scale(dash_strike_reach)
+	attack_area.position = Vector2(38.0 * float(facing), 0.0)
+	var dash_shape := attack_shape.shape as RectangleShape2D
+	if dash_shape != null:
+		dash_shape.size = Vector2(66.0 * reach_scale, 38.0)
+	attack_area.set_deferred("monitoring", true)
+	slash_visual.visible = true
+	slash_visual.modulate.a = 0.9
+	slash_visual.color = Color(0.48, 0.78, 1.0, 0.95)
+	slash_visual.scale = Vector2(float(facing) * reach_scale, 1.08)
 
 func _heal() -> void:
 	if heal_charges <= 0 or health >= max_health:
@@ -475,6 +506,11 @@ func _check_attack_hits() -> void:
 			continue
 		if target.has_method("take_damage"):
 			hit_targets.append(target)
+			if dash_strike_active:
+				target.take_damage(maxi(1, dash_strike_damage), facing)
+				if target.has_method("apply_dash_strike"):
+					target.apply_dash_strike(facing)
+				continue
 			target.take_damage(active_attack_damage, facing)
 			if combo_step == 3 and active_attack_airborne:
 				if target.has_method("apply_aerial_combo_finisher"):
