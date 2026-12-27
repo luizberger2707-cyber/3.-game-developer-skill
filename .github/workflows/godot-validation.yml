@@ -59,7 +59,7 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_encounter_spawner_test.gd --quit-after 5
 
-      - name: Run boss telegraph commitment and Drowned Bell undertow tests
+      - name: Run boss telegraph commitment and Drowned Bell undertow regression tests
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_telegraph_commit_test.gd --quit-after 5
 
@@ -170,10 +170,6 @@ jobs:
       - name: Run boss flank damage regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_flank_damage_test.gd --quit-after 5
-      - name: Run boss telegraph commitment regression test
-        run: |
-          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_telegraph_commit_test.gd --quit-after 5
-
       - name: Run boss area telegraph anchor regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_area_telegraph_anchor_test.gd --quit-after 5
