@@ -12,6 +12,7 @@ var manifest: Dictionary = {}
 var current_region: String = START_REGION
 var visited_regions: Array[String] = [START_REGION]
 var unlocked_abilities: Array[String] = []
+var defeated_bosses: Array[String] = []
 var discovered_rooms: Dictionary = {}
 var carried_health: int = 6
 var carried_heal_charges: int = 1
@@ -100,6 +101,17 @@ func unlock_ability(ability_id: String) -> bool:
 	save_progress()
 	return true
 
+func is_boss_defeated(boss_id: String) -> bool:
+	return defeated_bosses.has(boss_id)
+
+func mark_boss_defeated(boss_id: String) -> bool:
+	var normalized := boss_id.strip_edges()
+	if normalized.is_empty() or defeated_bosses.has(normalized):
+		return false
+	defeated_bosses.append(normalized)
+	save_progress()
+	return true
+
 func travel_to(region_id: String) -> bool:
 	if not can_travel(current_region, region_id):
 		return false
@@ -169,6 +181,7 @@ func save_progress() -> void:
 	config.set_value("world", "current_region", current_region)
 	config.set_value("world", "visited_regions", visited_regions)
 	config.set_value("world", "unlocked_abilities", unlocked_abilities)
+	config.set_value("world", "defeated_bosses", defeated_bosses)
 	config.set_value("world", "discovered_rooms", discovered_rooms)
 	config.set_value("player", "health", carried_health)
 	config.set_value("player", "heal_charges", carried_heal_charges)
@@ -203,6 +216,13 @@ func load_progress() -> void:
 		float(config.get_value("player", "pending_spawn_x", 0.0)),
 		float(config.get_value("player", "pending_spawn_y", 0.0))
 	)
+	var saved_bosses: Variant = config.get_value("world", "defeated_bosses", [])
+	defeated_bosses.clear()
+	if saved_bosses is Array:
+		for boss_id in saved_bosses:
+			var normalized_boss := str(boss_id).strip_edges()
+			if not normalized_boss.is_empty() and not defeated_bosses.has(normalized_boss):
+				defeated_bosses.append(normalized_boss)
 	var saved_discovered: Variant = config.get_value("world", "discovered_rooms", {})
 	discovered_rooms.clear()
 	if saved_discovered is Dictionary:
