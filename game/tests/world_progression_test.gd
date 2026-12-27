@@ -36,6 +36,8 @@ func _run() -> void:
 	assert(progression.discovered_rooms_for_region("ashen").size() == 1)
 	assert(progression.region_room_count("ashen") == 10)
 	assert(progression.room_discovery_percentage("ashen") == 10)
+	assert(progression.room_discovery_percentage("unknown_region") == 0,
+		"Unknown regions should report zero exploration progress without errors.")
 	assert(progression.total_room_count() > 100, "World manifest should contain a large map")
 	assert(progression.total_discovered_room_count() == 1)
 	assert(progression.world_discovery_percentage() > 0)
