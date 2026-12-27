@@ -228,6 +228,8 @@ func _run() -> void:
 	assert(anchor_guard.health == shielded_health, "Active Anchor Guard shield must block frontal hits")
 	anchor_guard.take_damage(1, -1)
 	assert(anchor_guard.health == shielded_health - 1, "Attacks from behind must bypass the shield")
+	assert(is_zero_approx(anchor_guard.anchor_guard_timer),
+		"A successful flank must break the active shield")
 	anchor_guard.queue_free()
 
 	player.queue_free()
