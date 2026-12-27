@@ -17,6 +17,8 @@ var discovered_rooms: Dictionary = {}
 var carried_health: int = 6
 var carried_heal_charges: int = 1
 var has_player_snapshot: bool = false
+var checkpoint_position: Vector2 = Vector2(-420.0, 250.0)
+var has_checkpoint: bool = false
 var pending_spawn_position: Vector2 = Vector2.ZERO
 var has_pending_spawn: bool = false
 
@@ -73,6 +75,8 @@ func capture_player_state(player: VeyrController, spawn_position: Vector2) -> vo
 	carried_health = clampi(player.health, 1, player.max_health)
 	carried_heal_charges = clampi(player.heal_charges, 0, player.max_heal_charges)
 	has_player_snapshot = true
+	checkpoint_position = spawn_position
+	has_checkpoint = true
 	pending_spawn_position = spawn_position
 	has_pending_spawn = true
 	save_progress()
@@ -82,11 +86,17 @@ func apply_player_state(player: VeyrController) -> void:
 		return
 	player.health = clampi(carried_health, 1, player.max_health)
 	player.heal_charges = clampi(carried_heal_charges, 0, player.max_heal_charges)
+	if has_checkpoint:
+		player.checkpoint_position = checkpoint_position
 	player.health_changed.emit(player.health, player.max_health)
 	player.charges_changed.emit(player.heal_charges, player.max_heal_charges)
 
 func consume_pending_spawn() -> Vector2:
 	var result := pending_spawn_position
+	if has_pending_spawn:
+		# A region entrance is a safe fallback checkpoint until its shrine is activated.
+		checkpoint_position = result
+		has_checkpoint = true
 	has_pending_spawn = false
 	pending_spawn_position = Vector2.ZERO
 	save_progress()
@@ -224,6 +234,9 @@ func save_progress() -> void:
 	config.set_value("player", "health", carried_health)
 	config.set_value("player", "heal_charges", carried_heal_charges)
 	config.set_value("player", "has_snapshot", has_player_snapshot)
+	config.set_value("player", "has_checkpoint", has_checkpoint)
+	config.set_value("player", "checkpoint_x", checkpoint_position.x)
+	config.set_value("player", "checkpoint_y", checkpoint_position.y)
 	config.set_value("player", "has_pending_spawn", has_pending_spawn)
 	config.set_value("player", "pending_spawn_x", pending_spawn_position.x)
 	config.set_value("player", "pending_spawn_y", pending_spawn_position.y)
@@ -249,7 +262,19 @@ func load_progress() -> void:
 	carried_health = int(config.get_value("player", "health", carried_health))
 	carried_heal_charges = int(config.get_value("player", "heal_charges", carried_heal_charges))
 	has_player_snapshot = bool(config.get_value("player", "has_snapshot", false))
+	has_checkpoint = bool(config.get_value("player", "has_checkpoint", false))
+	checkpoint_position = Vector2(
+		float(config.get_value("player", "checkpoint_x", -420.0)),
+		float(config.get_value("player", "checkpoint_y", 250.0))
+	)
 	has_pending_spawn = bool(config.get_value("player", "has_pending_spawn", false))
+	if not has_checkpoint and has_pending_spawn:
+		# Migrate older saves that only stored the one-time region-entry spawn.
+		checkpoint_position = Vector2(
+			float(config.get_value("player", "pending_spawn_x", 0.0)),
+			float(config.get_value("player", "pending_spawn_y", 0.0))
+		)
+		has_checkpoint = true
 	pending_spawn_position = Vector2(
 		float(config.get_value("player", "pending_spawn_x", 0.0)),
 		float(config.get_value("player", "pending_spawn_y", 0.0))
