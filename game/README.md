@@ -48,6 +48,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - Defeating regional bosses can unlock traversal abilities; the Return Wing grants a mid-air double jump.
 - Traversal abilities now also affect hazards: Thermal Core blocks lava-vent damage, Purifying Breath negates mire slowdown, Sand Veil weakens desert gusts, Gravitational Anchor stabilizes gravity rifts, Tide Pulse reduces both ordinary and cyclic ocean-current force, Reverse Tide reverses ordinary current fields as well as flood/ebb phases, Mycelial Step strengthens mushroom-spring launches, Resonance expands memory-shard pickup reach and displays a pulsing collection-field halo, and Phase Key shortens spirit-platform downtime.
 - Activating a Shrine restores all health and healing charges, grants a brief protection window, and saves a respawn point. Entering a new region also establishes its entrance as a fallback checkpoint until its Shrine is activated.
+- Shrine visuals remember which shrine matches the saved respawn point, so revisiting a region still shows the active checkpoint instead of resetting every shrine's appearance.
 - Checkpoint locations persist across scene changes and save/load; player state, region progression, quest progress and collected evidence are saved in separate `user://` configuration files.
 - HUD displays health, healing charges, quest status and boss health.
 - Boss encounter spawners subscribe to guardian signals before adding the boss to the scene tree, so the HUD receives the initial health value as soon as the encounter loads.
