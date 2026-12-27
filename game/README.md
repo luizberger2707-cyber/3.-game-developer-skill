@@ -24,6 +24,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - Melee attacks use a timed hit window, cooldown and one hit per target per swing.
 - Healing charges restore health; the Memory Shard grants an extra charge.
 - Ashen Crawlers patrol the ground.
+- Sky Sentinels can raise a brief, clearly telegraphed guard that blocks incoming hits; striking during its warning interrupts the defense.
 - Cinder Wisp is a flying enemy that drifts and approaches the player.
 - The Ashen Warden is the first boss, with a visible wind-up and charging attack.
 - NPC conversations can start and turn in persistent journal quests; 28 questlines are currently catalogued.
