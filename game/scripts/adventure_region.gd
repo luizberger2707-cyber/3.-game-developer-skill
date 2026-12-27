@@ -23,6 +23,7 @@ var map_overlay: CanvasLayer
 func _ready() -> void:
 	MusicDirector.play_region(region_id)
 	RegionProgression.room_discovered.connect(_on_room_discovered)
+	RegionProgression.secret_discovered.connect(_on_secret_discovered)
 	QuestManager.objective_updated.connect(_on_quest_objective_updated)
 	QuestManager.quest_updated.connect(_on_quest_updated)
 	var first_rooms: Variant = RegionProgression.region_data(region_id).get("rooms", [])
@@ -83,6 +84,10 @@ func _on_quest_updated(quest_id: String, status: String) -> void:
 			_show_message("OBJETIVOS CONCLUÍDOS: " + quest_title + ". Volte ao personagem!", 5.0)
 		"completed":
 			_show_message("MISSÃO CONCLUÍDA: " + quest_title, 5.0)
+
+func _on_secret_discovered(secret_id: String, fragments: int, item_id: String) -> void:
+	var relic_name := item_id.replace("_", " ").capitalize()
+	_show_message("SEGREDO DESCOBERTO: " + secret_id.replace("_", " ").capitalize() + "  •  +" + str(fragments) + " FRAGMENTOS  •  RELÍQUIA: " + relic_name, 5.5)
 
 func _on_room_discovered(discovered_region: String, room_name: String) -> void:
 	if discovered_region != region_id:
