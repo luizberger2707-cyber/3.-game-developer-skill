@@ -109,4 +109,4 @@ This repository contains a growing playable foundation and connected progression
 - Newly collected relics refresh an already-open inventory immediately, and the world map reports the total number of discovered secret caches.
 
 - Additional one-time caches now reward region-specific relics in the Bone Desert (Sandglass Fossil, 30 fragments), Frozen Mountains (Glacier Star, 35 fragments) and Lost Ocean (Drowned Pearl, 40 fragments). Their unique discovery IDs persist independently and cannot be farmed again.
-- Finding any of the three regional caches advances Nima's Cartografia do Desconhecido quest. The regional HUD now announces the discovered secret, fragment reward and relic name.
+- Finding the three regional caches unlocks Nima's follow-up quest, O Atlas das Coisas Perdidas, after her initial cartography quest. The regional HUD announces the discovered secret, fragment reward and relic name.
