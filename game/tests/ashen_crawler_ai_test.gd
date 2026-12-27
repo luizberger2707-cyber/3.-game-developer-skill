@@ -267,6 +267,14 @@ func _run() -> void:
 		"Floor or ceiling contacts should not trigger a horizontal crash punish")
 	assert(is_equal_approx(AshenCrawler.frost_ram_wall_recovery_duration(), 0.85),
 		"A wall crash should create a readable recovery window")
+	assert(AshenCrawler.heavy_attack_wall_impact_should_stagger("SlagWalker", AshenCrawler.AttackState.LUNGE, Vector2.LEFT, 1),
+		"Slag Walker should stagger after its heavy charge crashes head-on into arena geometry")
+	assert(not AshenCrawler.heavy_attack_wall_impact_should_stagger("SlagWalker", AshenCrawler.AttackState.LUNGE, Vector2.LEFT, 1, true),
+		"Slag Walker should not mistake player contact for a wall crash")
+	assert(is_equal_approx(AshenCrawler.heavy_attack_wall_recovery_duration("SlagWalker"), 0.58),
+		"Slag Walker should recover faster than Frost Ram after a wall crash")
+	assert(is_zero_approx(AshenCrawler.heavy_attack_wall_recovery_duration("BoneScuttler")),
+		"Non-heavy enemies should not receive a heavy wall-crash recovery profile")
 	var ram_impact_right := AshenCrawler.frost_ram_impact_velocity(Vector2(80, 0), Vector2.ZERO, 1)
 	var ram_impact_left := AshenCrawler.frost_ram_impact_velocity(Vector2(-80, 0), Vector2.ZERO, -1)
 	assert(ram_impact_right.x == 420.0 and ram_impact_right.y == -240.0,
