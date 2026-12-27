@@ -266,12 +266,13 @@ func on_parried_projectile_returned(projectile: Node) -> void:
 		return
 	velocity.x = 0.0
 	state = "recover"
-	timer = maxf(timer, 0.9)
-	attack_cooldown = maxf(attack_cooldown, 0.9)
+	var punish_duration := parry_vulnerability_duration()
+	timer = maxf(timer, punish_duration)
+	attack_cooldown = maxf(attack_cooldown, punish_duration)
 	attack_area.set_deferred("monitoring", false)
 	warning.visible = false
 	hit_targets.clear()
-	_set_vulnerable(parry_vulnerability_duration())
+	_set_vulnerable(punish_duration)
 	parry_vulnerability_bonus = true
 	visual.modulate = Color(0.32, 0.92, 1.0, 1.0)
 
@@ -283,12 +284,13 @@ func on_signature_projectile_returned(projectile: Node) -> void:
 	# Catching its own returning orb briefly disrupts the Archivist's focus.
 	velocity.x = 0.0
 	state = "recover"
-	timer = maxf(timer, 1.05)
-	attack_cooldown = maxf(attack_cooldown, 1.0)
+	var punish_duration := orb_return_vulnerability_duration()
+	timer = maxf(timer, punish_duration)
+	attack_cooldown = maxf(attack_cooldown, punish_duration)
 	attack_area.set_deferred("monitoring", false)
 	warning.visible = false
 	hit_targets.clear()
-	_set_vulnerable(orb_return_vulnerability_duration())
+	_set_vulnerable(punish_duration)
 	visual.modulate = Color(0.42, 0.88, 1.0, 1.0)
 
 static func signature_projectile_count(boss_identifier: String, move_name: String) -> int:
