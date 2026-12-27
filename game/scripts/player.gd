@@ -46,8 +46,6 @@ var dash_cooldown_timer: float = 0.0
 var hit_targets: Array[Node] = []
 var checkpoint_position: Vector2 = Vector2(-420, 250)
 var defeat_timer: float = 0.0
-var dialogue_panel: PanelContainer
-var dialogue_label: Label
 var quest_journal_panel: PanelContainer
 var quest_journal_label: Label
 @export var defeat_respawn_delay: float = 1.0
@@ -79,7 +77,6 @@ func _physics_process(delta: float) -> void:
 			charges_changed.emit(heal_charges, max_heal_charges)
 		return
 	_update_timers(delta)
-	_handle_npc_interaction()
 	_toggle_quest_journal()
 	if dash_timer > 0.0:
 		velocity.y = 0.0
@@ -97,23 +94,6 @@ func _build_gameplay_ui() -> void:
 	layer.name = "GameplayUI"
 	add_child(layer)
 
-	dialogue_panel = PanelContainer.new()
-	dialogue_panel.name = "DialoguePanel"
-	dialogue_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	dialogue_panel.offset_left = 36.0
-	dialogue_panel.offset_top = -142.0
-	dialogue_panel.offset_right = -36.0
-	dialogue_panel.offset_bottom = -24.0
-	dialogue_panel.visible = false
-	layer.add_child(dialogue_panel)
-
-	dialogue_label = Label.new()
-	dialogue_label.name = "DialogueText"
-	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_label.custom_minimum_size = Vector2(0.0, 76.0)
-	dialogue_label.add_theme_font_size_override("font_size", 22)
-	dialogue_panel.add_child(dialogue_label)
-
 	quest_journal_panel = PanelContainer.new()
 	quest_journal_panel.name = "QuestJournal"
 	quest_journal_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -130,30 +110,6 @@ func _build_gameplay_ui() -> void:
 	quest_journal_label.custom_minimum_size = Vector2(380.0, 260.0)
 	quest_journal_label.add_theme_font_size_override("font_size", 17)
 	quest_journal_panel.add_child(quest_journal_label)
-
-func _handle_npc_interaction() -> void:
-	if not Input.is_action_just_pressed("interact"):
-		return
-	var nearest: Node2D = null
-	var nearest_distance := 96.0 * 96.0
-	var candidates: Array[Node] = []
-	candidates.append_array(get_tree().get_nodes_in_group("story_npcs"))
-	candidates.append_array(get_tree().get_nodes_in_group("interactable"))
-	for candidate in candidates:
-		if not is_instance_valid(candidate) or not (candidate is Node2D) or not candidate.has_method("interact"):
-			continue
-		var distance := global_position.distance_squared_to((candidate as Node2D).global_position)
-		if distance <= nearest_distance:
-			nearest_distance = distance
-			nearest = candidate as Node2D
-	if nearest == null:
-		return
-	var dialogue := str(nearest.call("interact"))
-	if not dialogue.is_empty():
-		dialogue_label.text = dialogue
-		dialogue_panel.visible = true
-	if nearest.has_method("quest_status"):
-		_refresh_quest_journal()
 
 func _toggle_quest_journal() -> void:
 	if not Input.is_action_just_pressed("journal"):
