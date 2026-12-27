@@ -40,8 +40,8 @@
         {
           "id": "cinder_wisp_hunt",
           "event": "enemy:cinder_wisp",
-          "required": 2,
-          "description": "Dissipe 2 Fogos Errantes nas ruínas"
+          "required": 1,
+          "description": "Dissipe o Fogo Errante nas ruínas"
         },
         {
           "id": "archive_echo",
