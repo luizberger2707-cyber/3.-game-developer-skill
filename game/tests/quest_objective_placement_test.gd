@@ -30,20 +30,24 @@ func _run() -> void:
 
 	var expected_count := 0
 	var actual_count := 0
+	var occupied_positions: Array[Vector2] = []
 	for npc_id in DIALOGUE.ids_for_region("emerald_forest"):
-		if npc_id == "orun":
+		if npc_id == "orun" or npc_id == "aru":
 			continue
 		var definition: Dictionary = QUESTS.definition(npc_id)
 		expected_count += int(definition.get("target", 0))
 	for child in objective_spawner.get_children():
 		if child is StoryQuestObjective and not child.is_queued_for_deletion():
 			actual_count += 1
-			var owner: StoryNPC = npcs_by_id.get(child.npc_id)
-			assert(owner != null, "Objective has no matching NPC: " + child.npc_id)
-			assert(child.global_position.distance_to(owner.global_position) < 125.0,
-				"Objective must be placed beside its quest NPC: " + child.npc_id)
+			assert(npcs_by_id.has(child.npc_id), "Objective has no matching NPC: " + child.npc_id)
+			assert(child.global_position.x >= -900.0 and child.global_position.x <= 900.0,
+				"Quest evidence must stay inside the playable region bounds.")
+			for previous_position in occupied_positions:
+				assert(child.global_position.distance_to(previous_position) > 1.0,
+					"Quest evidence should not spawn on top of another pickup.")
+			occupied_positions.append(child.global_position)
 
 	assert(actual_count == expected_count,
-		"Expected %d nearby quest objectives, found %d" % [expected_count, actual_count])
-	print("PASS: quest pickups are grouped beside their matching NPCs in the region.")
+		"Expected %d collectible quest objectives, found %d" % [expected_count, actual_count])
+	print("PASS: NPC quest evidence is distributed across the playable region.")
 	quit(0)

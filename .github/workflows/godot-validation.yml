@@ -38,6 +38,14 @@ jobs:
 
       - name: Validate canonical 15-region world graph
         run: python tools/validate_world_manifest.py
+      - name: Validate region scene gates against canonical world graph
+        run: python tools/validate_region_scene_graph.py
+      - name: Validate regional boss roster and scene wiring
+        run: python tools/validate_region_boss_roster.py
+      - name: Validate guardian rewards against main-route ability requirements
+        run: python tools/validate_boss_ability_progression.py
+      - name: Validate quest catalog references and prerequisite graph
+        run: python tools/validate_quest_catalog.py
       - name: Validate playable room discovery coverage
         run: python tools/validate_room_discovery.py
       - name: Validate world map lifecycle integration
@@ -55,13 +63,69 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/platform_settings_smoke_test.gd --quit-after 5
 
+      - name: Run boss encounter spawner signal regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_encounter_spawner_test.gd --quit-after 5
+
+      - name: Run boss telegraph commitment and Drowned Bell undertow regression tests
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_telegraph_commit_test.gd --quit-after 5
+
+      - name: Run Unmade Veyr copied-action memory regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_copy_memory_test.gd --quit-after 5
+
       - name: Run boss and dialogue smoke tests
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_dialogue_smoke_test.gd
 
+      - name: Run quest reward inventory signal regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/quest_reward_inventory_signal_test.gd --quit-after 5
+
+      - name: Run quest mutation persistence signal regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/quest_mutation_persistence_test.gd --quit-after 5
+
       - name: Run quest objective persistence regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/quest_objective_persistence_test.gd --quit-after 5
+
+      - name: Run NPC quest summary regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/story_npc_quest_summary_test.gd --quit-after 5
+
+      - name: Run quest journal reward display test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/quest_journal_display_test.gd --quit-after 5
+
+      - name: Run inventory display regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/inventory_display_test.gd --quit-after 5
+
+      - name: Run checkpoint restoration gameplay test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/checkpoint_restoration_test.gd --quit-after 5
+
+      - name: Run checkpoint shrine visual persistence test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/checkpoint_shrine_feedback_test.gd --quit-after 5
+
+      - name: Run Frozen Hour boss mechanics test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/frozen_hour_boss_mechanics_test.gd --quit-after 5
+
+      - name: Run Salt Archivist orb return mechanics test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/salt_archivist_orb_return_test.gd --quit-after 5
+
+      - name: Run Ashen Warden wall impact mechanics test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/ashen_warden_wall_impact_test.gd --quit-after 5
+
+      - name: Run Fracture Twin echo mechanics test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/fracture_twin_echo_mechanics_test.gd --quit-after 5
 
       - name: Run quest objective placement regression test
         run: |
@@ -71,9 +135,21 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/world_progression_test.gd --quit-after 5
 
+      - name: Run exploration milestone reward test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/exploration_milestone_test.gd --quit-after 8
+
+      - name: Run interrupted exploration reward delivery regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/exploration_reward_outbox_test.gd --quit-after 8
+
       - name: Run playable region content smoke test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/region_content_smoke_test.gd --quit-after 8
+
+      - name: Run all 15 region scene coverage tests
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/region_scene_coverage_test.gd --quit-after 12
 
       - name: Run Sunken Abyss environmental current test
         run: |
@@ -111,21 +187,90 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/soul_phase_platform_test.gd --quit-after 5
 
+      - name: Run Resonance memory shard collection test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/memory_shard_resonance_test.gd --quit-after 5
+
       - name: Run Celestial City updraft regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/celestial_updraft_test.gd --quit-after 5
 
-      - name: Run Ancient Throne seal gate regression test
+      - name: Run Ancient Throne safe reseal regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/ancient_seal_gate_test.gd --quit-after 5
+
 
       - name: Run Fractured Dimension gravity rift regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/gravity_rift_test.gd --quit-after 5
 
+      - name: Run Cinder Wisp ranged attack regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/cinder_wisp_ranged_test.gd --quit-after 5
+
+      - name: Run boss flank damage regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_flank_damage_test.gd --quit-after 5
+      - name: Run boss area telegraph anchor regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_area_telegraph_anchor_test.gd --quit-after 5
+
+      - name: Run boss projectile aim commitment regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_projectile_aim_commit_test.gd --quit-after 5
+
+      - name: Run boss projectile spawn alignment regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_projectile_spawn_position_test.gd --quit-after 5
+
+      - name: Run boss projectile orientation regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_projectile_orientation_test.gd --quit-after 5
+
+      - name: Run boss projectile parry regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_projectile_parry_test.gd --quit-after 5
+
+      - name: Run boss hazard feedback regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_hazard_feedback_test.gd --quit-after 5
+
+      - name: Run environmental current exit momentum regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/environmental_current_exit_momentum_test.gd --quit-after 5
+
+
+      - name: Run Return Wing double-jump and feedback regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/return_wing_double_jump_test.gd --quit-after 5
+
+      - name: Run player wall traversal regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/player_wall_movement_test.gd --quit-after 5
+
+      - name: Run player melee combo regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/player_combo_test.gd --quit-after 5
+
+      - name: Run fragment economy pickup regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/fragment_pickup_test.gd --quit-after 5
+
       - name: Run common enemy pursuit AI regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/ashen_crawler_ai_test.gd --quit-after 5
+
+      - name: Run secret cache reward regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/secret_cache_test.gd --quit-after 8
+
+      - name: Run interrupted secret reward delivery regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/secret_reward_outbox_test.gd --quit-after 8
+
+      - name: Run regional secret cache content regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/secret_cache_region_content_test.gd --quit-after 8
 
       - name: Run expanded region progression smoke test
         run: |

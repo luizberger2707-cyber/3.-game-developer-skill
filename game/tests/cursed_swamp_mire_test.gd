@@ -22,6 +22,11 @@ func _run() -> void:
 	mire._on_body_exited(player)
 	assert(is_equal_approx(player.movement_speed_multiplier, 1.0),
 		"Leaving mire should restore player movement speed")
+	RegionProgression.unlocked_abilities.append("Sopro Purificador")
+	mire._on_body_entered(player)
+	assert(is_equal_approx(player.movement_speed_multiplier, 1.0),
+		"Purifying Breath must prevent mire slowdown")
+	RegionProgression.unlocked_abilities.erase("Sopro Purificador")
 
 	print("PASS: Cursed Swamp mire slows Veyr and restores normal movement on exit.")
 	quit(0)

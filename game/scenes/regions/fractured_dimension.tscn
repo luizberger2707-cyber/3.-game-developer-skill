@@ -298,3 +298,18 @@ room_name = "Escadaria dos Primeiros"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery10"]
 shape = SubResource("RoomDiscoveryShape1")
+
+[node name="ShortcutGateToSkyCity" parent="." instance=ExtResource("2_gate")]
+position = Vector2(-400, 340)
+destination_region = "sky_city"
+destination_scene = "res://scenes/regions/sky_city.tscn"
+destination_spawn = Vector2(0, 250)
+locked_hint = "Chave de Fase"
+
+[node name="ShortcutGateToSoulGarden" parent="." instance=ExtResource("2_gate")]
+position = Vector2(400, 340)
+destination_region = "soul_garden"
+destination_scene = "res://scenes/regions/soul_garden.tscn"
+destination_spawn = Vector2(400, 250)
+locked_hint = "Passagem Etérea"
+

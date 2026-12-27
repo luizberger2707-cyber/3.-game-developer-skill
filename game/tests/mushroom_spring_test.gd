@@ -28,6 +28,13 @@ func _run() -> void:
 	spring._on_body_entered(player)
 	assert(is_equal_approx(player.velocity.y, -240.0),
 		"Spring should not interrupt a player already moving upward")
+	spring._on_body_exited(player)
+	RegionProgression.unlocked_abilities.append("Passo Micelial")
+	player.velocity.y = 120.0
+	spring._on_body_entered(player)
+	assert(is_equal_approx(player.velocity.y, spring.bounce_velocity * 1.18),
+		"Mycelial Step must strengthen mushroom spring launches")
+	RegionProgression.unlocked_abilities.erase("Passo Micelial")
 
-	print("PASS: Mushroom spring launches falling Veyr and prevents repeat triggers.")
+	print("PASS: Mushroom spring launches Veyr and respects Mycelial Step.")
 	quit(0)

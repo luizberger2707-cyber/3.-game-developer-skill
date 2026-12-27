@@ -292,3 +292,11 @@ room_name = "Elevador do Brejo"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery09"]
 shape = SubResource("RoomDiscoveryShape1")
+
+[node name="ShortcutGateToMechanicalEmpire" parent="." instance=ExtResource("2_gate")]
+position = Vector2(0, 340)
+destination_region = "mechanical_empire"
+destination_scene = "res://scenes/regions/mechanical_empire.tscn"
+destination_spawn = Vector2(0, 250)
+locked_hint = "Núcleo Térmico"
+

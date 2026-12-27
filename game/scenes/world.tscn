@@ -178,7 +178,7 @@ offset_bottom = 100.0
 horizontal_alignment = 2
 autowrap_mode = 3
 theme_override_colors/font_color = Color(0.72, 0.76, 0.82, 1)
-text = "A/D: mover   ESPAÇO: pular\nJ: atacar   SHIFT: impulso\nQ: curar   E: interagir"
+text = "A/D: mover   ESPAÇO: pular\nJ: atacar   SHIFT: impulso\nQ: curar   E: falar   K: missões"
 
 [node name="RoomDiscovery01" type="Area2D" parent="."]
 position = Vector2(-990, 0)
@@ -289,4 +289,11 @@ room_name = "Arena do Guardião Cinéreo"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery10"]
 shape = SubResource("RoomDiscoveryShape")
+
+[node name="ShortcutGateToForgottenCathedral" parent="." instance=ExtResource("11_gate")]
+position = Vector2(0, 340)
+destination_region = "forgotten_cathedral"
+destination_scene = "res://scenes/regions/forgotten_cathedral.tscn"
+destination_spawn = Vector2(0, 250)
+locked_hint = "Ressonância"
 

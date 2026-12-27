@@ -33,6 +33,20 @@ func _run() -> void:
 	tide.set_phase_for_test(TidalSurge.TidePhase.FLOOD)
 	tide._apply_tide(other, 0.25)
 	assert(is_zero_approx(other.velocity.x), "Tide must only affect Veyr")
+	player.velocity = Vector2.ZERO
+	RegionProgression.unlocked_abilities.append("Pulso de Maré")
+	tide.set_phase_for_test(TidalSurge.TidePhase.FLOOD)
+	tide._apply_tide(player, 0.25)
+	assert(player.velocity.x > 0.0 and player.velocity.x < tide.flow_speed,
+		"Tide Pulse must reduce the force of ocean currents")
+	RegionProgression.unlocked_abilities.erase("Pulso de Maré")
+	player.velocity = Vector2.ZERO
+	RegionProgression.unlocked_abilities.append("Maré Reversa")
+	tide.set_phase_for_test(TidalSurge.TidePhase.FLOOD)
+	tide._apply_tide(player, 0.25)
+	assert(player.velocity.x < 0.0,
+		"Reverse Tide must invert the flood current")
+	RegionProgression.unlocked_abilities.erase("Maré Reversa")
 
-	print("PASS: Lost Ocean tide cycles between flood, slack and ebb for Veyr only.")
+	print("PASS: Lost Ocean tide cycles, respects Tide Pulse, and reverses with Reverse Tide.")
 	quit(0)

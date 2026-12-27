@@ -28,5 +28,17 @@ func _run() -> void:
 	assert(gate.collision_layer == 1 and not gate.collision.disabled,
 		"Sealed gate must block passage again")
 
+	var player := region.get_node("Player") as VeyrController
+	gate.set_phase_for_test(AncientSealGate.GatePhase.RESEALING)
+	gate._on_occupancy_body_entered(player)
+	gate.phase_timer = gate.transition_duration
+	await physics_frame
+	assert(gate.phase == AncientSealGate.GatePhase.RESEALING and gate.collision.disabled,
+		"Gate must remain passable while Veyr is occupying its doorway.")
+	gate._on_occupancy_body_exited(player)
+	await physics_frame
+	assert(gate.phase == AncientSealGate.GatePhase.SEALED and not gate.collision.disabled,
+		"Gate must reseal after Veyr safely leaves the doorway.")
+
 	print("PASS: Ancient Throne seal gate cycles between sealed and open safely.")
 	quit(0)

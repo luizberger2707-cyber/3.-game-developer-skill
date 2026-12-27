@@ -15,7 +15,13 @@ var phase_timer: float = 0.0
 @onready var collision: CollisionShape2D = $CollisionShape2D
 
 func _ready() -> void:
+	absent_duration = adjusted_absent_duration(absent_duration, RegionProgression.unlocked_abilities.has("Chave de Fase"))
 	_set_phase(Phase.PRESENT)
+
+static func adjusted_absent_duration(base_duration: float, has_phase_key: bool) -> float:
+	if not has_phase_key:
+		return base_duration
+	return maxf(base_duration * 0.4, 0.3)
 
 func _physics_process(delta: float) -> void:
 	phase_timer += delta

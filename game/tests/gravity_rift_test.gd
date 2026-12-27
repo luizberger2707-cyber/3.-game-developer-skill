@@ -27,6 +27,12 @@ func _run() -> void:
 	rift._on_body_exited(player)
 	assert(is_equal_approx(player.gravity_multiplier, 1.0),
 		"Leaving the rift should restore normal gravity")
+	RegionProgression.unlocked_abilities.append("Âncora Gravitacional")
+	rift._on_body_entered(player)
+	assert(is_equal_approx(player.gravity_multiplier, 1.0),
+		"Gravitational Anchor must stabilize gravity inside the rift")
+	RegionProgression.unlocked_abilities.erase("Âncora Gravitacional")
+	rift._on_body_exited(player)
 
 	print("PASS: Fracture rift lowers gravity for Veyr and restores it on exit.")
 	quit(0)

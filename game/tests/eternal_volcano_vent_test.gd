@@ -32,8 +32,14 @@ func _run() -> void:
 	var after_hit := player.health
 	vent._on_body_entered(player)
 	assert(player.health == after_hit, "One eruption must not hit the same player repeatedly")
+	player.health = initial_health
+	vent.damaged_targets.clear()
+	RegionProgression.unlocked_abilities.append("Núcleo Térmico")
+	vent._on_body_entered(player)
+	assert(player.health == initial_health, "Thermal Core must protect Veyr from lava vent damage")
+	RegionProgression.unlocked_abilities.erase("Núcleo Térmico")
 	vent._set_phase(LavaVent.VentPhase.DORMANT)
 	assert(not vent.armed, "Dormant phase must disarm the hitbox")
 
-	print("PASS: Eternal Volcano vent telegraphs, erupts, damages once, and returns to dormant.")
+	print("PASS: Eternal Volcano vent telegraphs, erupts, respects Thermal Core, and returns to dormant.")
 	quit(0)

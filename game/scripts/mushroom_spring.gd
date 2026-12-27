@@ -21,7 +21,8 @@ func _on_body_entered(body: Node2D) -> void:
 	if launched_bodies.has(body_id):
 		return
 	launched_bodies[body_id] = true
-	body.velocity.y = bounce_velocity
+	var bounce_multiplier := 1.18 if body.has_method("has_ability") and body.has_ability("Passo Micelial") else 1.0
+	body.velocity.y = bounce_velocity * bounce_multiplier
 
 func _on_body_exited(body: Node2D) -> void:
 	launched_bodies.erase(body.get_instance_id())

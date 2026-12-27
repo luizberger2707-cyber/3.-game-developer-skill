@@ -9,11 +9,14 @@ enum GatePhase { SEALED, UNSEALING, OPEN, RESEALING }
 
 var phase: GatePhase = GatePhase.SEALED
 var phase_timer: float = 0.0
+var occupants: Array[Node2D] = []
 
 @onready var visual: Polygon2D = $Visual
 @onready var collision: CollisionShape2D = $CollisionShape2D
 
 func _ready() -> void:
+	$OccupancyArea.body_entered.connect(_on_occupancy_body_entered)
+	$OccupancyArea.body_exited.connect(_on_occupancy_body_exited)
 	_set_phase(GatePhase.SEALED)
 
 func _physics_process(delta: float) -> void:
@@ -29,7 +32,7 @@ func _physics_process(delta: float) -> void:
 			if phase_timer >= open_duration:
 				_set_phase(GatePhase.RESEALING)
 		GatePhase.RESEALING:
-			if phase_timer >= transition_duration:
+			if phase_timer >= transition_duration and occupants.is_empty():
 				_set_phase(GatePhase.SEALED)
 
 func _set_phase(next_phase: GatePhase) -> void:
@@ -50,3 +53,10 @@ func _set_phase(next_phase: GatePhase) -> void:
 
 func set_phase_for_test(next_phase: GatePhase) -> void:
 	_set_phase(next_phase)
+
+func _on_occupancy_body_entered(body: Node2D) -> void:
+	if body is VeyrController and not occupants.has(body):
+		occupants.append(body)
+
+func _on_occupancy_body_exited(body: Node2D) -> void:
+	occupants.erase(body)

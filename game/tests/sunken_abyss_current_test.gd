@@ -32,5 +32,27 @@ func _run() -> void:
 	current.apply_current(neutral_body, 0.25)
 	assert(neutral_body.velocity == Vector2.ZERO, "Current must not affect non-player bodies")
 
-	print("PASS: Sunken Abyss current has a visible trigger and applies bounded movement only to Veyr.")
+	# Traversal abilities must also affect the ordinary regional current field.
+	assert(EnvironmentalCurrent.adjusted_direction(Vector2.RIGHT, false) == Vector2.RIGHT)
+	assert(EnvironmentalCurrent.adjusted_direction(Vector2.RIGHT, true) == Vector2.LEFT,
+		"Reverse Tide must reverse ordinary current fields.")
+	assert(is_equal_approx(EnvironmentalCurrent.adjusted_strength(185.0, false), 185.0))
+	assert(is_equal_approx(EnvironmentalCurrent.adjusted_strength(185.0, true), 74.0),
+		"Tide Pulse must reduce current speed to 40 percent.")
+	var veyr := region.get_node("Player") as VeyrController
+	assert(veyr != null, "The region must contain Veyr.")
+	veyr.velocity = Vector2.ZERO
+	RegionProgression.unlocked_abilities.append("Pulso de Maré")
+	current.apply_current(veyr, 0.25)
+	assert(veyr.velocity.x > 0.0 and veyr.velocity.x < current.current_speed,
+		"Tide Pulse must soften the Sunken Abyss current.")
+	RegionProgression.unlocked_abilities.erase("Pulso de Maré")
+	veyr.velocity = Vector2.ZERO
+	RegionProgression.unlocked_abilities.append("Maré Reversa")
+	current.apply_current(veyr, 0.25)
+	assert(veyr.velocity.x < 0.0,
+		"Reverse Tide must reverse the Sunken Abyss current.")
+	RegionProgression.unlocked_abilities.erase("Maré Reversa")
+
+	print("PASS: Sunken Abyss currents are bounded, affect only Veyr, and respond to Tide Pulse and Reverse Tide.")
 	quit(0)

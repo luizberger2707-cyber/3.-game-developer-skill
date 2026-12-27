@@ -16,11 +16,17 @@ var phase: int = 1
 var state: String = "idle"
 var timer: float = 1.0
 var facing: int = -1
+var attack_committed_facing: int = -1
+var attack_committed_target_position: Vector2 = Vector2.ZERO
+var has_attack_committed_target_position: bool = false
+var attack_committed_projectile_direction: Vector2 = Vector2.RIGHT
+var has_attack_committed_projectile_direction: bool = false
 var target: Node2D
 var defeated_once: bool = false
 var phase_transitioning: bool = false
 var attack_cooldown: float = 0.0
 var vulnerability_timer: float = 0.0
+var parry_vulnerability_bonus: bool = false
 var attack_index: int = 0
 var current_move: String = ""
 var previous_move: String = ""
@@ -58,6 +64,27 @@ static func phase_visual_tint(phase_number: int) -> Color:
 		4: return Color(0.48, 0.88, 1.0, 1.0)
 		_: return Color.WHITE
 
+func _play_phase_transition_effect() -> void:
+	var ring := Line2D.new()
+	ring.name = "PhaseTransitionRing"
+	ring.width = 4.0
+	ring.default_color = Color(0.68, 0.88, 1.0, 0.92)
+	ring.closed = true
+	ring.z_index = 3
+	var points := PackedVector2Array()
+	for index in range(25):
+		var angle := TAU * float(index) / 24.0
+		points.append(Vector2(cos(angle), sin(angle)) * 48.0)
+	ring.points = points
+	ring.scale = Vector2.ONE * 0.55
+	add_child(ring)
+	var effect := create_tween()
+	effect.set_parallel(true)
+	effect.tween_property(ring, "scale", Vector2.ONE * 2.35, 0.62).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	effect.tween_property(ring, "modulate:a", 0.0, 0.62)
+	effect.tween_property(ring, "width", 1.2, 0.62)
+	effect.chain().tween_callback(ring.queue_free)
+
 func _phase_visual_color() -> Color:
 	return base_visual_color * phase_visual_tint(phase)
 
@@ -82,6 +109,19 @@ static func warning_offset_for_facing(direction: int) -> Vector2:
 static func warning_scale_for_facing(direction: int, phase_number: int) -> Vector2:
 	var sign_x := -1.0 if direction < 0 else 1.0
 	return Vector2(sign_x * (1.0 + float(maxi(0, phase_number - 1)) * 0.2), 1.0)
+
+static func area_hazard_anchor(committed_target_position: Vector2, fallback_position: Vector2, has_committed_target: bool) -> Vector2:
+	return committed_target_position if has_committed_target else fallback_position
+
+static func projectile_aim_direction(origin: Vector2, target_position: Vector2, target_velocity: Vector2, projectile_speed: float) -> Vector2:
+	var predicted_position := predict_target_position(target_position - origin, target_velocity, projectile_speed)
+	return predicted_position.normalized() if predicted_position.length_squared() > 0.001 else Vector2.RIGHT
+
+static func projectile_spawn_position(boss_position: Vector2, aim_direction: Vector2, facing_direction: int, lane_offset: Vector2 = Vector2.ZERO, spawn_distance: float = 42.0) -> Vector2:
+	var safe_direction := aim_direction.normalized()
+	if safe_direction.length_squared() <= 0.001:
+		safe_direction = Vector2(-1.0 if facing_direction < 0 else 1.0, 0.0)
+	return boss_position + safe_direction * maxf(0.0, spawn_distance) + lane_offset
 
 static func move_index_for_phase(index: int, phase_number: int, move_count: int) -> int:
 	if move_count <= 0:
@@ -238,7 +278,7 @@ static func move_family(move_name: String) -> String:
 		return "sweep"
 	if _contains_any(move, ["slam", "stomp", "piston", "hammer", "toss"]):
 		return "slam"
-	if _contains_any(move, ["pulse", "ring", "wave", "lane", "column", "eruption", "vent", "root", "tendril", "spore", "gust", "shockwave"]):
+	if _contains_any(move, ["pulse", "ring", "wave", "lane", "column", "eruption", "vent", "root", "tendril", "spore", "gust", "shockwave", "crosswind"]):
 		return "area"
 	if _contains_any(move, ["mirror", "echo", "feint", "repeat", "swap", "shift", "current", "polarity", "silence", "sequence", "trial", "choice", "corridor", "window", "cleansing", "armor", "core", "drift", "tilt", "orientation", "projection", "memory", "skill_copy", "regional", "safe"]):
 		return "trick"
@@ -252,6 +292,45 @@ static func _contains_any(value: String, terms: Array) -> bool:
 
 static func signature_projectile_returns(boss_identifier: String, move_name: String) -> bool:
 	return boss_identifier == "salt_archivist" and move_name == "orb_return"
+
+static func can_open_orb_return_window(boss_identifier: String, move_name: String, boss_state: String, boss_defeated: bool) -> bool:
+	return boss_identifier == "salt_archivist" and move_name == "orb_return" and boss_state != "defeated" and not boss_defeated
+
+static func orb_return_vulnerability_duration() -> float:
+	return 1.35
+
+
+func on_parried_projectile_returned(projectile: Node) -> void:
+	if projectile == null or not is_instance_valid(projectile) or defeated_once or phase_transitioning:
+		return
+	velocity.x = 0.0
+	state = "recover"
+	var punish_duration := parry_vulnerability_duration()
+	timer = maxf(timer, punish_duration)
+	attack_cooldown = maxf(attack_cooldown, punish_duration)
+	attack_area.set_deferred("monitoring", false)
+	warning.visible = false
+	hit_targets.clear()
+	_set_vulnerable(punish_duration)
+	parry_vulnerability_bonus = true
+	visual.modulate = Color(0.32, 0.92, 1.0, 1.0)
+
+func on_signature_projectile_returned(projectile: Node) -> void:
+	if projectile == null or not is_instance_valid(projectile):
+		return
+	if not can_open_orb_return_window(boss_id, current_move, state, defeated_once):
+		return
+	# Catching its own returning orb briefly disrupts the Archivist's focus.
+	velocity.x = 0.0
+	state = "recover"
+	var punish_duration := orb_return_vulnerability_duration()
+	timer = maxf(timer, punish_duration)
+	attack_cooldown = maxf(attack_cooldown, punish_duration)
+	attack_area.set_deferred("monitoring", false)
+	warning.visible = false
+	hit_targets.clear()
+	_set_vulnerable(punish_duration)
+	visual.modulate = Color(0.42, 0.88, 1.0, 1.0)
 
 static func signature_projectile_count(boss_identifier: String, move_name: String) -> int:
 	if boss_identifier == "mycella_shared_crown" and move_name == "spore_orb":
@@ -302,6 +381,12 @@ static func projectile_speed_for_move(move_name: String) -> float:
 static func hazard_count_for_move(move_name: String) -> int:
 	var move := move_name.to_lower()
 	if move == "high_pulse":
+		return 2
+	if move == "ice_sweep":
+		return 3
+	if move == "current_drift":
+		return 2
+	if move == "delayed_mirror":
 		return 2
 	if move == "shockwave":
 		return 3
@@ -418,9 +503,17 @@ static func vulnerability_duration_for_move(move_name: String, pattern: String) 
 static func vulnerability_damage_multiplier() -> float:
 	return 1.5
 
+static func parry_damage_multiplier() -> float:
+	return 1.2
+
+static func parry_vulnerability_duration() -> float:
+	return 0.95
+
 func _set_vulnerable(duration: float) -> void:
 	var was_vulnerable := vulnerability_timer > 0.0
 	vulnerability_timer = maxf(duration, 0.0)
+	if vulnerability_timer <= 0.0:
+		parry_vulnerability_bonus = false
 	if was_vulnerable != (vulnerability_timer > 0.0):
 		vulnerability_changed.emit(vulnerability_timer > 0.0)
 
@@ -447,6 +540,7 @@ func _physics_process(delta: float) -> void:
 	if vulnerability_timer > 0.0:
 		vulnerability_timer = maxf(vulnerability_timer - delta, 0.0)
 		if vulnerability_timer == 0.0:
+			parry_vulnerability_bonus = false
 			vulnerability_changed.emit(false)
 	if echo_replay_timer >= 0.0:
 		echo_replay_timer -= delta
@@ -481,11 +575,7 @@ func _physics_process(delta: float) -> void:
 					_begin_telegraph()
 		"tell":
 			velocity.x = move_toward(velocity.x, 0.0, 1200.0 * delta)
-			if target and is_instance_valid(target):
-				facing = 1 if target.global_position.x > global_position.x else -1
-				visual.scale.x = float(facing)
-				warning.position = warning_offset_for_facing(facing)
-				warning.scale = warning_scale_for_facing(facing, phase)
+			_update_telegraph_warning()
 			if timer <= 0.0: _activate_attack()
 		"attack":
 			var speed := float(definition.speed) * attack_speed_scale_for_phase(phase)
@@ -520,10 +610,19 @@ func _physics_process(delta: float) -> void:
 				var pull_target := target as CharacterBody2D
 				if pull_target.global_position.distance_to(global_position) <= 360.0:
 					pull_target.velocity = polarity_pull_velocity(pull_target.velocity, pull_target.global_position.x, global_position.x)
+			if boss_id == "drowned_bell" and current_move == "current_drift" and target is CharacterBody2D:
+				var undertow_target := target as CharacterBody2D
+				if undertow_target.global_position.distance_to(global_position) <= 400.0:
+					var tide_resistance := 0.4 if RegionProgression.unlocked_abilities.has("Tide Pulse") else 1.0
+					undertow_target.velocity = drowned_bell_undertow_velocity(undertow_target.velocity, undertow_target.global_position.x, global_position.x, delta, phase, tide_resistance)
 			if boss_id == "tide_without_shore" and current_move == "current_reverse" and target is CharacterBody2D:
 				var current_target := target as CharacterBody2D
 				if current_target.global_position.distance_to(global_position) <= 420.0:
 					current_target.velocity = reverse_current_velocity(current_target.velocity, current_target.global_position.x, global_position.x)
+			if boss_id == "seraph_broken_lift" and current_move == "crosswind" and target is CharacterBody2D:
+				var wind_target := target as CharacterBody2D
+				if wind_target.global_position.distance_to(global_position) <= 460.0:
+					wind_target.velocity = crosswind_velocity(wind_target.velocity, wind_target.global_position.x, global_position.x, 360.0 * delta)
 			_damage_overlapping_targets()
 			if timer <= 0.0:
 				attack_area.set_deferred("monitoring", false)
@@ -544,23 +643,78 @@ func _physics_process(delta: float) -> void:
 				if not echo_replay_active:
 					attack_area.set_deferred("monitoring", false)
 	move_and_slide()
+	_handle_signature_wall_impact()
+
+static func wall_impact_should_stagger(boss_identifier: String, move_name: String, collision_normal: Vector2, facing_direction: int, collider_is_player: bool = false) -> bool:
+	if boss_identifier != "ashen_warden" or move_name != "wall_charge" or collider_is_player:
+		return false
+	var direction := 1.0 if facing_direction >= 0 else -1.0
+	return collision_normal.x * direction <= -0.7
+
+static func wall_impact_vulnerability_duration() -> float:
+	return 1.55
+
+static func wall_impact_recovery_duration() -> float:
+	return 1.65
+
+func _handle_signature_wall_impact() -> void:
+	if state != "attack" or boss_id != "ashen_warden" or current_move != "wall_charge":
+		return
+	for collision_index in range(get_slide_collision_count()):
+		var collision := get_slide_collision(collision_index)
+		var collider := collision.get_collider()
+		var collider_is_player := collider is Node and (collider as Node).is_in_group("player")
+		if not wall_impact_should_stagger(boss_id, current_move, collision.get_normal(), facing, collider_is_player):
+			continue
+		# A missed charge into arena geometry leaves the Warden open to a punish.
+		velocity.x = 0.0
+		state = "recover"
+		timer = wall_impact_recovery_duration()
+		attack_cooldown = maxf(attack_cooldown, 0.85)
+		_set_vulnerable(wall_impact_vulnerability_duration())
+		attack_area.set_deferred("monitoring", false)
+		warning.visible = false
+		hit_targets.clear()
+		visual.modulate = Color(0.45, 0.88, 1.0, 1.0)
+		return
+
 func _begin_telegraph() -> void:
 	state = "tell"
+	has_attack_committed_target_position = false
+	has_attack_committed_projectile_direction = false
 	if target != null and is_instance_valid(target):
 		facing = 1 if target.global_position.x > global_position.x else -1
-		visual.scale.x = float(facing)
+		attack_committed_target_position = target.global_position
+		has_attack_committed_target_position = true
+	attack_committed_facing = 1 if facing >= 0 else -1
+	visual.scale.x = float(attack_committed_facing)
 	var moves: Array = definition.get("moves", [])
 	var pattern := str(definition.pattern)
 	var target_distance := global_position.distance_to(target.global_position) if target != null and is_instance_valid(target) else 0.0
 	var chosen_index := choose_move_index(moves, phase, attack_index, target_distance, previous_move, previous_family)
 	current_move = str(moves[chosen_index]) if not moves.is_empty() else pattern
+	if target != null and is_instance_valid(target) and move_family(current_move) == "ranged":
+		var target_velocity := Vector2.ZERO
+		if target is CharacterBody2D:
+			target_velocity = (target as CharacterBody2D).velocity
+		attack_committed_projectile_direction = projectile_aim_direction(global_position, target.global_position, target_velocity, projectile_speed_for_move(current_move))
+		has_attack_committed_projectile_direction = true
 	previous_move = current_move
 	previous_family = move_family(current_move)
 	timer = telegraph_duration_for_boss_pattern(pattern, current_move, phase)
 	warning.visible = true
 	warning.position = warning_offset_for_facing(facing)
-	warning.scale = warning_scale_for_facing(facing, phase)
+	warning.scale = warning_scale_for_facing(attack_committed_facing, phase)
 	visual.modulate = Color(1.0, 0.55, 0.25, 1.0)
+
+func _update_telegraph_warning() -> void:
+	# The wind-up is a readable commitment: movement after the warning begins
+	# must not rotate the hitbox or make the attack track the player for free.
+	facing = attack_committed_facing
+	visual.scale.x = float(attack_committed_facing)
+	warning.position = warning_offset_for_facing(attack_committed_facing)
+	warning.scale = warning_scale_for_facing(attack_committed_facing, phase)
+
 func _activate_attack() -> void:
 	hit_targets.clear()
 	if current_move == "skill_copy":
@@ -621,8 +775,8 @@ func _activate_attack() -> void:
 		"spore_orb", "true_echo", "decoy_echo", "memory_echo":
 			attack_size = Vector2(120, 120)
 			offset = 110.0
-		"polarity_pull", "current_surge", "current_reverse", "cloud_gap":
-			attack_size = Vector2(320, 125)
+		"polarity_pull", "current_surge", "current_reverse", "cloud_gap", "crosswind":
+			attack_size = Vector2(420, 155)
 			offset = 0.0
 		"trial_strike", "origin_melee", "measured_melee", "basic_melee":
 			attack_size = Vector2(175, 100)
@@ -660,6 +814,9 @@ func _activate_attack() -> void:
 			_spawn_area_hazards()
 			attack_area.set_deferred("monitoring", false)
 		_:
+			# Signature follow-ups keep the boss's main attack while adding readable arena pressure.
+			if (boss_id == "frozen_hour" and current_move == "ice_sweep") or (boss_id == "drowned_bell" and current_move == "current_drift"):
+				_spawn_area_hazards()
 			attack_area.set_deferred("monitoring", true)
 	if (is_echo_repeat_move(current_move) or has_phase_followup(boss_id, current_move, phase)) and move_family(current_move) not in ["ranged", "area"]:
 		var followup_delay := signature_followup_delay(boss_id, phase) if has_phase_followup(boss_id, current_move, phase) else echo_replay_delay(phase)
@@ -696,6 +853,10 @@ static func signature_hazard_offset(boss_identifier: String, move_name: String, 
 		var centered_pillar := float(index) - float(count - 1) * 0.5
 		var vertical_stagger := 54.0 if index % 2 == 0 else -54.0
 		return Vector2(centered_pillar * spacing * 0.55, vertical_stagger)
+	if boss_identifier == "fracture_twin" and move_name == "delayed_mirror" and count > 1:
+		var centered_echo := float(index) - float(count - 1) * 0.5
+		var vertical_echo := -38.0 if index % 2 == 0 else 38.0
+		return Vector2(centered_echo * spacing * 0.72, vertical_echo)
 	return hazard_offset_for_move(move_name, index, count, spacing)
 
 static func hazard_offset_for_move(move_name: String, index: int, count: int, spacing: float) -> Vector2:
@@ -715,13 +876,33 @@ static func hazard_offset_for_move(move_name: String, index: int, count: int, sp
 		return Vector2(centered_index * spacing, 0.0)
 	return Vector2(centered_index * spacing, 0.0)
 
+func _clear_active_boss_hazards() -> void:
+	# Temporary combat objects are tagged with their owning boss. Keep cleanup
+	# scoped to this encounter so simultaneous/adjacent encounters cannot cancel
+	# each other's attacks.
+	for hazard_node in get_tree().get_nodes_in_group("boss_hazards"):
+		if is_instance_valid(hazard_node) and hazard_node.get("encounter_owner") == self and hazard_node.has_method("_finish_hazard"):
+			hazard_node._finish_hazard()
+	for echo_clone in get_tree().get_nodes_in_group("boss_echo_clones"):
+		if is_instance_valid(echo_clone) and int(echo_clone.get_meta("boss_owner_instance_id", -1)) == get_instance_id():
+			echo_clone.queue_free()
+	for echo_effect in get_tree().get_nodes_in_group("boss_echo_effects"):
+		if is_instance_valid(echo_effect) and int(echo_effect.get_meta("boss_owner_instance_id", -1)) == get_instance_id():
+			echo_effect.queue_free()
+	for projectile_node in get_tree().get_nodes_in_group("boss_projectiles"):
+		if is_instance_valid(projectile_node) and projectile_node.get("source_boss") == self and projectile_node.has_method("_consume"):
+			projectile_node._consume()
+
 func _spawn_area_hazards() -> void:
 	var hazard_count := hazard_count_for_move(current_move)
-	var center_x := global_position.x + float(facing) * 100.0
-	var center_y := global_position.y + 42.0
+	var fallback_anchor := global_position + Vector2(float(facing) * 100.0, 42.0)
 	if target != null and is_instance_valid(target):
-		center_x = target.global_position.x
-		center_y = target.global_position.y + 42.0
+		fallback_anchor = target.global_position + Vector2(0.0, 42.0)
+	# Area attacks target the location shown when the warning began, not the
+	# player's later position. Moving during the tell is a real dodge option.
+	var hazard_anchor := area_hazard_anchor(attack_committed_target_position, fallback_anchor, has_attack_committed_target_position)
+	var center_x := hazard_anchor.x
+	var center_y := hazard_anchor.y
 	var parent := get_tree().current_scene
 	if parent == null:
 		parent = get_tree().root
@@ -730,6 +911,7 @@ func _spawn_area_hazards() -> void:
 		if hazard == null:
 			continue
 		hazard.configure_for_move(current_move)
+		hazard.configure_encounter_owner(self)
 		hazard.configure_for_phase(phase)
 		hazard.configure_sequence(current_move, index)
 		parent.add_child(hazard)
@@ -741,13 +923,13 @@ func _spawn_area_hazards() -> void:
 func _spawn_projectiles() -> void:
 	var projectile_count := signature_projectile_count(boss_id, current_move)
 	var base_direction := Vector2(float(facing), 0.0)
-	if target != null and is_instance_valid(target):
+	if has_attack_committed_projectile_direction:
+		base_direction = attack_committed_projectile_direction
+	elif target != null and is_instance_valid(target):
 		var target_velocity := Vector2.ZERO
 		if target is CharacterBody2D:
 			target_velocity = (target as CharacterBody2D).velocity
-		var predicted_position := predict_target_position(target.global_position - global_position, target_velocity, projectile_speed_for_move(current_move))
-		if predicted_position.length_squared() > 0.001:
-			base_direction = predicted_position.normalized()
+		base_direction = projectile_aim_direction(global_position, target.global_position, target_velocity, projectile_speed_for_move(current_move))
 	var parent := get_tree().current_scene
 	if parent == null:
 		parent = get_tree().root
@@ -758,9 +940,10 @@ func _spawn_projectiles() -> void:
 		var spread_index := float(index) - float(projectile_count - 1) * 0.5
 		projectile.direction = base_direction.rotated(spread_index * signature_projectile_spread(boss_id, current_move))
 		projectile.speed = projectile_speed_for_move(current_move)
+		projectile.configure_source(self)
 		parent.add_child(projectile)
 		var lane_offset := signature_projectile_offset(boss_id, current_move, index, projectile_count)
-		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0) + lane_offset
+		projectile.global_position = projectile_spawn_position(global_position + Vector2(0.0, -18.0), base_direction, attack_committed_facing, lane_offset)
 		if signature_projectile_returns(boss_id, current_move):
 			projectile.configure_return_to(self, 1.05)
 
@@ -772,6 +955,8 @@ func _spawn_veyr_clones() -> void:
 	var clone_positions := veyr_clone_positions(target_position, 2)
 	for index in range(clone_positions.size()):
 		var clone := Node2D.new()
+		clone.add_to_group("boss_echo_clones")
+		clone.set_meta("boss_owner_instance_id", get_instance_id())
 		clone.z_index = 1
 		parent.add_child(clone)
 		clone.global_position = clone_positions[index]
@@ -807,16 +992,33 @@ func _spawn_veyr_clones() -> void:
 		tween.tween_callback(clone.queue_free)
 
 func _spawn_mirror_afterimage() -> void:
+	var parent := get_tree().current_scene
+	if parent == null:
+		parent = get_tree().root
+	# The Fracture Twin leaves two delayed strike zones at its original position.
+	# Veyr can dodge the teleport and then punish the echo's clearly marked burst.
+	if boss_id == "fracture_twin" and current_move == "delayed_mirror":
+		var hazard_count := hazard_count_for_move(current_move)
+		for index in range(hazard_count):
+			var hazard := BOSS_HAZARD_SCENE.instantiate() as BossHazard
+			if hazard == null:
+				continue
+			hazard.configure_for_move(current_move)
+			hazard.configure_encounter_owner(self)
+			hazard.configure_for_phase(phase)
+			hazard.configure_sequence(current_move, index)
+			parent.add_child(hazard)
+			var offset := signature_hazard_offset(boss_id, current_move, index, hazard_count, 125.0)
+			hazard.global_position = global_position + offset
 	var echo := Polygon2D.new()
+	echo.add_to_group("boss_echo_effects")
+	echo.set_meta("boss_owner_instance_id", get_instance_id())
 	echo.polygon = visual.polygon
 	echo.color = visual.color
 	echo.color.a = 0.48
 	echo.position = visual.position
 	echo.rotation = visual.rotation
 	echo.scale = visual.scale
-	var parent := get_tree().current_scene
-	if parent == null:
-		parent = get_tree().root
 	parent.add_child(echo)
 	echo.global_position = global_position + visual.position
 	var tween := create_tween()
@@ -863,6 +1065,18 @@ static func signature_swap_destination(boss_identifier: String, move_name: Strin
 	var distance := 135.0 + 20.0 * float(clampi(phase_number - 1, 0, 3))
 	return target_position + Vector2(direction * distance, 0.0)
 
+static func drowned_bell_undertow_strength(phase_number: int) -> float:
+	return 170.0 + 55.0 * float(clampi(phase_number - 1, 0, 2))
+
+static func drowned_bell_undertow_velocity(current_velocity: Vector2, target_x: float, boss_x: float, delta: float, phase_number: int = 1, resistance: float = 1.0) -> Vector2:
+	var direction := signf(boss_x - target_x)
+	if is_zero_approx(direction):
+		return current_velocity
+	var safe_resistance := clampf(resistance, 0.0, 1.0)
+	var acceleration := (480.0 + 80.0 * float(clampi(phase_number - 1, 0, 2))) * safe_resistance
+	var horizontal := move_toward(current_velocity.x, direction * drowned_bell_undertow_strength(phase_number) * safe_resistance, acceleration * maxf(delta, 0.0))
+	return Vector2(horizontal, current_velocity.y)
+
 static func reverse_current_velocity(current_velocity: Vector2, target_x: float, boss_x: float, current_strength: float = 220.0) -> Vector2:
 	var direction := signf(target_x - boss_x)
 	if is_zero_approx(direction):
@@ -874,6 +1088,17 @@ static func polarity_pull_velocity(current_velocity: Vector2, target_x: float, b
 	if is_zero_approx(direction):
 		return current_velocity
 	return Vector2(move_toward(current_velocity.x, direction * pull_strength, pull_strength), current_velocity.y)
+
+static func crosswind_velocity(current_velocity: Vector2, target_x: float, boss_x: float, acceleration: float = 18.0, wind_speed: float = 300.0) -> Vector2:
+	var direction := signf(target_x - boss_x)
+	if is_zero_approx(direction):
+		return current_velocity
+	return Vector2(move_toward(current_velocity.x, direction * wind_speed, maxf(0.0, acceleration)), current_velocity.y)
+
+static func flank_damage_multiplier(boss_facing: int, attack_direction: int) -> float:
+	if boss_facing == 0 or attack_direction == 0:
+		return 1.0
+	return 1.22 if signi(boss_facing) == signi(attack_direction) else 1.0
 
 static func incoming_damage_multiplier(boss_identifier: String, move_name: String, boss_state: String) -> float:
 	if boss_state == "attack":
@@ -889,24 +1114,66 @@ static func incoming_damage_multiplier(boss_identifier: String, move_name: Strin
 			return 0.35
 	return 1.0
 
+func _spawn_victory_memory_shard() -> void:
+	var drop_parent := get_parent()
+	if drop_parent == null:
+		return
+	var shard_scene := load("res://scenes/memory_shard.tscn") as PackedScene
+	if shard_scene == null:
+		push_warning("Memory Shard scene could not be loaded for boss victory reward.")
+		return
+	var shard := shard_scene.instantiate() as MemoryShard
+	if shard == null:
+		return
+	drop_parent.add_child(shard)
+	shard.global_position = global_position
+
+func _spawn_victory_fragment_drop() -> void:
+	if get_parent() == null:
+		return
+	var pickup_scene := load("res://scenes/fragment_pickup.tscn") as PackedScene
+	if pickup_scene == null:
+		push_warning("Fragment pickup scene could not be loaded for boss reward.")
+		return
+	var pickup := pickup_scene.instantiate() as FragmentPickup
+	if pickup == null:
+		return
+	pickup.amount = 12
+	get_parent().add_child(pickup)
+	pickup.global_position = global_position
+
 func take_damage(amount: int, attack_direction: int) -> void:
 	if defeated_once or phase_transitioning or amount <= 0: return
 	var applied_damage := maxi(1, int(floor(float(amount) * incoming_damage_multiplier(boss_id, current_move, state))))
+	# The player's attack direction matching the boss facing means the hit came from behind.
+	applied_damage = maxi(1, int(ceil(float(applied_damage) * flank_damage_multiplier(facing, attack_direction))))
 	if vulnerability_timer > 0.0:
-		applied_damage = maxi(1, int(ceil(float(applied_damage) * vulnerability_damage_multiplier())))
+		var damage_multiplier := vulnerability_damage_multiplier()
+		if parry_vulnerability_bonus:
+			damage_multiplier *= parry_damage_multiplier()
+		applied_damage = maxi(1, int(ceil(float(applied_damage) * damage_multiplier)))
 	health = maxi(0, health - applied_damage)
 	health_changed.emit(health, max_health)
 	if health <= 0:
 		defeated_once = true
+		_clear_active_boss_hazards()
 		_set_vulnerable(0.0)
 		attack_area.set_deferred("monitoring", false)
 		warning.visible = false
+		# Persist the encounter completion before notifying region listeners.
+		# If the game closes during the reward callback, loading the region will
+		# still suppress this boss and restore its traversal ability.
+		RegionProgression.mark_boss_defeated(boss_id)
 		defeated.emit(boss_id, str(definition.reward))
+		QuestManager.report_boss_defeated(boss_id)
+		_spawn_victory_memory_shard()
+		_spawn_victory_fragment_drop()
 		queue_free()
 		return
 	var phase_count := int(definition.phases)
 	var next_phase := mini(phase_count, 1 + int((1.0 - float(health) / float(max_health)) * float(phase_count)))
 	if next_phase > phase:
+		_clear_active_boss_hazards()
 		phase = next_phase
 		phase_transitioning = true
 		_set_vulnerable(0.0)
@@ -915,6 +1182,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		previous_family = ""
 		hit_targets.clear()
 		phase_changed.emit(phase)
+		_play_phase_transition_effect()
 		state = "recover"
 		timer = 1.35
 		attack_area.set_deferred("monitoring", false)

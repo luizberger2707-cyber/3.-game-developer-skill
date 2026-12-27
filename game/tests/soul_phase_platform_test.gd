@@ -27,6 +27,9 @@ func _run() -> void:
 	await physics_frame
 	assert(platform.collision_layer == 1 and not platform.collision.disabled,
 		"Present platform must restore collision")
+	assert(is_equal_approx(SoulPhasePlatform.adjusted_absent_duration(1.1, false), 1.1))
+	assert(SoulPhasePlatform.adjusted_absent_duration(1.1, true) < 0.5,
+		"Phase Key must shorten the platform's absent window")
 
-	print("PASS: Soul Garden spirit platform cycles visibility and collision safely.")
+	print("PASS: Soul Garden spirit platform cycles safely and responds to Phase Key.")
 	quit(0)

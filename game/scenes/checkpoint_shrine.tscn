@@ -18,5 +18,15 @@ color = Color(0.25, 0.55, 0.6, 1)
 polygon = PackedVector2Array(0, -24, 11, -4, 0, 17, -11, -4)
 color = Color(0.7, 1, 0.9, 1)
 
+[node name="Prompt" type="Label" parent="."]
+visible = false
+offset_left = -145.0
+offset_top = -88.0
+offset_right = 145.0
+offset_bottom = -62.0
+text = "E — COMPRAR ESSÊNCIA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("ShrineShape")

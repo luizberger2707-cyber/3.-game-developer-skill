@@ -34,12 +34,19 @@ func _ready() -> void:
 	quest_label.text = "MISSÃO: encontre a Memória Cristalina"
 	message_label.text = "Fale com o Ancião usando E."
 	_load_progress()
+	if RegionProgression.is_boss_defeated("ashen_warden") and not boss_defeated:
+		boss_defeated = true
+		if is_instance_valid(boss):
+			boss.queue_free()
+		boss = null
+		boss_label.text = "GUARDIÃO DAS CINZAS — DERROTADO"
+		quest_label.text = "MISSÃO CONCLUÍDA: o caminho adiante está aberto"
 	var first_rooms: Variant = RegionProgression.region_data("ashen").get("rooms", [])
 	if first_rooms is Array and not first_rooms.is_empty():
 		RegionProgression.discover_room("ashen", str(first_rooms[0]))
 	if RegionProgression.has_pending_spawn:
-		RegionProgression.apply_player_state(player)
 		player.global_position = RegionProgression.consume_pending_spawn()
+		RegionProgression.apply_player_state(player)
 	if RegionProgression.current_region == "emerald_forest":
 		call_deferred("_resume_forest")
 
@@ -47,7 +54,7 @@ func _process(delta: float) -> void:
 	if message_timer > 0.0:
 		message_timer -= delta
 		if message_timer <= 0.0:
-			message_label.text = "E: conversar     Q: curar     SHIFT: impulso"
+			message_label.text = "E: conversar     Q: curar     SHIFT: impulso     K: missões   I: inventário"
 	if Input.is_action_just_pressed("interact"):
 		if elder.overlaps_body(player):
 			_show_message(elder.interact(), 6.0)
@@ -76,7 +83,8 @@ func _on_boss_health_changed(current: int, maximum: int) -> void:
 
 func _on_checkpoint_activated(spawn_position: Vector2) -> void:
 	player.restore_at_checkpoint(spawn_position)
-	_show_message("Santuário despertado. Seu progresso foi salvo.", 3.5)
+	RegionProgression.capture_player_state(player, spawn_position)
+	_show_message("Santuário despertado. Vida e essência restauradas; ponto de retorno salvo.", 3.5)
 	_save_progress()
 
 func _on_memory_collected() -> void:
