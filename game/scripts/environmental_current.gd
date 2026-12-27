@@ -19,23 +19,34 @@ func _physics_process(delta: float) -> void:
 		if body is CharacterBody2D and body.is_in_group("player"):
 			apply_current(body, delta)
 
+static func adjusted_direction(base_direction: Vector2, reverse_current: bool) -> Vector2:
+	var direction := base_direction.normalized()
+	return -direction if reverse_current else direction
+
+static func adjusted_strength(base_strength: float, has_tide_pulse: bool) -> float:
+	return maxf(0.0, base_strength) * (0.4 if has_tide_pulse else 1.0)
+
 func apply_current(body: CharacterBody2D, delta: float) -> void:
 	if body == null or not body.is_in_group("player"):
 		return
-	var direction := current_direction.normalized()
+	var reverse_current := body.has_method("has_ability") and body.has_ability("Maré Reversa")
+	var has_tide_pulse := body.has_method("has_ability") and body.has_ability("Pulso de Maré")
+	var direction := adjusted_direction(current_direction, reverse_current)
 	if direction == Vector2.ZERO:
 		return
+	var strength := adjusted_strength(current_speed, has_tide_pulse)
+	var acceleration := adjusted_strength(current_acceleration, has_tide_pulse)
 	body.velocity.x = move_toward(
 		body.velocity.x,
-		direction.x * current_speed,
-		current_acceleration * delta
+		direction.x * strength,
+		acceleration * delta
 	)
 	# A gentle vertical flow adds a readable underwater drift without taking
 	# control away from the player's jump input.
 	body.velocity.y = move_toward(
 		body.velocity.y,
-		direction.y * current_speed,
-		current_acceleration * delta
+		direction.y * strength,
+		acceleration * delta
 	)
 
 func _on_body_entered(body: Node2D) -> void:
