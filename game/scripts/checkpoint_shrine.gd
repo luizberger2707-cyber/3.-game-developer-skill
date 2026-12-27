@@ -51,7 +51,7 @@ func _update_visual() -> void:
 	visual.color = ACTIVE_COLOR if active else INACTIVE_COLOR
 
 func _on_body_entered(body: Node2D) -> void:
-	if not body.is_in_group("player") or not body is VeyrController:
+	if not body.is_in_group("player") or not (body is VeyrController):
 		return
 	player_inside = body
 	if active:
