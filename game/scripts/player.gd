@@ -41,6 +41,11 @@ var movement_speed_multiplier: float = 1.0
 var gravity_multiplier: float = 1.0
 var attack_timer: float = 0.0
 var attack_cooldown_timer: float = 0.0
+var combo_step: int = 0
+var combo_reset_timer: float = 0.0
+var active_attack_damage: int = 1
+@export var combo_reset_window: float = 0.78
+@export var combo_finisher_reach: float = 1.18
 var invulnerability_timer: float = 0.0
 var dash_timer: float = 0.0
 var dash_cooldown_timer: float = 0.0
@@ -57,12 +62,14 @@ var inventory_key_was_down: bool = false
 @onready var attack_area: Area2D = $AttackArea
 @onready var body_visual: Polygon2D = $Body
 @onready var slash_visual: Polygon2D = $AttackArea/SlashVisual
+@onready var attack_shape: CollisionShape2D = $AttackArea/CollisionShape2D
 
 func _ready() -> void:
 	add_to_group("player")
 	health = max_health
 	RegionProgression.apply_player_state(self)
 	attack_area.monitoring = false
+	attack_shape.shape = attack_shape.shape.duplicate()
 	slash_visual.visible = false
 	health_changed.emit(health, max_health)
 	charges_changed.emit(heal_charges, max_heal_charges)
@@ -245,6 +252,9 @@ func _update_timers(delta: float) -> void:
 	coyote_timer = coyote_time if is_on_floor() else maxf(coyote_timer - delta, 0.0)
 	jump_buffer_timer = maxf(jump_buffer_timer - delta, 0.0)
 	attack_cooldown_timer = maxf(attack_cooldown_timer - delta, 0.0)
+	combo_reset_timer = maxf(combo_reset_timer - delta, 0.0)
+	if combo_reset_timer <= 0.0:
+		combo_step = 0
 	invulnerability_timer = maxf(invulnerability_timer - delta, 0.0)
 	dash_cooldown_timer = maxf(dash_cooldown_timer - delta, 0.0)
 	if dash_timer > 0.0:
@@ -336,12 +346,29 @@ func _handle_combat() -> void:
 	if Input.is_action_just_pressed("attack") and attack_cooldown_timer <= 0.0 and dash_timer <= 0.0:
 		_start_attack()
 
+static func next_combo_step(current_step: int) -> int:
+	return posmod(current_step, 3) + 1
+
+static func combo_damage(base_damage: int, step: int) -> int:
+	return maxi(1, base_damage) + (1 if step >= 3 else 0)
+
+static func combo_reach_scale(step: int, finisher_reach: float = 1.18) -> float:
+	return clampf(finisher_reach, 1.0, 1.35) if step >= 3 else 1.0
+
 func _start_attack() -> void:
+	combo_step = next_combo_step(combo_step)
+	combo_reset_timer = combo_reset_window
+	var reach_scale := combo_reach_scale(combo_step, combo_finisher_reach)
+	active_attack_damage = combo_damage(attack_damage, combo_step)
 	attack_cooldown_timer = attack_cooldown
 	attack_timer = attack_duration
 	hit_targets.clear()
-	attack_area.position.x = 38.0 * facing
-	slash_visual.scale.x = float(facing)
+	attack_area.position.x = 38.0 * float(facing) * reach_scale
+	var rectangle := attack_shape.shape as RectangleShape2D
+	if rectangle != null:
+		rectangle.size = Vector2(66.0 * reach_scale, 34.0)
+	slash_visual.scale = Vector2(float(facing) * reach_scale, reach_scale)
+	slash_visual.color = Color(1.0, 0.78, 0.38, 0.92) if combo_step == 3 else Color(0.48, 0.96, 0.88, 0.78)
 	attack_area.set_deferred("monitoring", true)
 	slash_visual.visible = true
 	slash_visual.modulate.a = 1.0
@@ -350,6 +377,11 @@ func _start_attack() -> void:
 	tween.finished.connect(func() -> void:
 		if is_instance_valid(slash_visual):
 			slash_visual.visible = false
+			slash_visual.color = Color(0.48, 0.96, 0.88, 0.78)
+			slash_visual.scale = Vector2(float(facing), 1.0)
+		var current_shape := attack_shape.shape as RectangleShape2D
+		if current_shape != null:
+			current_shape.size = Vector2(66.0, 34.0)
 	)
 
 func _check_attack_hits() -> void:
@@ -360,7 +392,7 @@ func _check_attack_hits() -> void:
 			continue
 		if target.has_method("take_damage"):
 			hit_targets.append(target)
-			target.take_damage(attack_damage, facing)
+			target.take_damage(active_attack_damage, facing)
 	for area in attack_area.get_overlapping_areas():
 		if area.has_method("parry_from_player"):
 			area.parry_from_player(global_position, facing)
