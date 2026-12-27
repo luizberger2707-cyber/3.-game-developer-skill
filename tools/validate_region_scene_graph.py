@@ -42,7 +42,7 @@ def main() -> None:
         path = scene_path(region_id)
         assert path.is_file(), f"{region_id}: missing scene {path}"
         text = path.read_text(encoding="utf-8")
-        assert re.search(r'^\[node name="[^"]+" type="Node2D"\], text, re.MULTILINE), (
+        assert re.search(r'^\[node name="[^"]+" type="Node2D"\]$', text, re.MULTILINE), (
             f"{region_id}: scene root must be Node2D"
         )
         targets: set[str] = set()
