@@ -2,10 +2,36 @@ extends Area2D
 class_name StoryNPC
 @export var npc_id: String = "orun"
 var dialogue_state: int = 0
+var quest_marker: Polygon2D
 const SAVE_PATH := "user://elyndra_npc_flags.cfg"
 func _ready() -> void:
 	add_to_group("story_npcs")
 	_load_state()
+	quest_marker = Polygon2D.new()
+	quest_marker.name = "QuestMarker"
+	quest_marker.polygon = PackedVector2Array(0, -10, 8, 0, 0, 10, -8, 0)
+	quest_marker.position = Vector2(0, -60)
+	quest_marker.z_index = 20
+	add_child(quest_marker)
+	QuestManager.quest_updated.connect(_on_quest_marker_update)
+	_refresh_quest_marker()
+func _on_quest_marker_update(_quest_id: String, _status: String) -> void:
+	_refresh_quest_marker()
+
+func _refresh_quest_marker() -> void:
+	if not is_instance_valid(quest_marker):
+		return
+	var ready_to_claim := QuestManager.has_ready_to_claim_for_npc(npc_id)
+	var available := QuestManager.has_available_for_npc(npc_id)
+	var active := QuestManager.has_active_for_npc(npc_id)
+	quest_marker.visible = ready_to_claim or available or active
+	if ready_to_claim:
+		quest_marker.color = Color(1.0, 0.78, 0.22, 1.0)
+	elif available:
+		quest_marker.color = Color(0.35, 0.95, 0.68, 1.0)
+	else:
+		quest_marker.color = Color(0.42, 0.72, 1.0, 1.0)
+
 func display_name() -> String:
 	return NPCDialogueCatalog.display_name(npc_id)
 func interact() -> String:
