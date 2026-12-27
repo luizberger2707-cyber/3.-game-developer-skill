@@ -174,6 +174,10 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_projectile_spawn_position_test.gd --quit-after 5
 
+      - name: Run boss projectile orientation regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_projectile_orientation_test.gd --quit-after 5
+
       - name: Run boss projectile parry regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_projectile_parry_test.gd --quit-after 5
