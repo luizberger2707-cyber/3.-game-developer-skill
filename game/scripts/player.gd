@@ -108,6 +108,8 @@ func _physics_process(delta: float) -> void:
 			global_position = checkpoint_position
 			velocity = Vector2.ZERO
 			invulnerability_timer = 1.0
+			frost_slow_timer = 0.0
+			frost_slow_multiplier = 1.0
 			health_changed.emit(health, max_health)
 			charges_changed.emit(heal_charges, max_heal_charges)
 		return
