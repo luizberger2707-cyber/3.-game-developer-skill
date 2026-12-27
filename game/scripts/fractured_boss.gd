@@ -64,6 +64,27 @@ static func phase_visual_tint(phase_number: int) -> Color:
 		4: return Color(0.48, 0.88, 1.0, 1.0)
 		_: return Color.WHITE
 
+func _play_phase_transition_effect() -> void:
+	var ring := Line2D.new()
+	ring.name = "PhaseTransitionRing"
+	ring.width = 4.0
+	ring.default_color = Color(0.68, 0.88, 1.0, 0.92)
+	ring.closed = true
+	ring.z_index = 3
+	var points := PackedVector2Array()
+	for index in range(25):
+		var angle := TAU * float(index) / 24.0
+		points.append(Vector2(cos(angle), sin(angle)) * 48.0)
+	ring.points = points
+	ring.scale = Vector2.ONE * 0.55
+	add_child(ring)
+	var effect := create_tween()
+	effect.set_parallel(true)
+	effect.tween_property(ring, "scale", Vector2.ONE * 2.35, 0.62).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	effect.tween_property(ring, "modulate:a", 0.0, 0.62)
+	effect.tween_property(ring, "width", 1.2, 0.62)
+	effect.chain().tween_callback(ring.queue_free)
+
 func _phase_visual_color() -> Color:
 	return base_visual_color * phase_visual_tint(phase)
 
@@ -1140,6 +1161,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		previous_family = ""
 		hit_targets.clear()
 		phase_changed.emit(phase)
+		_play_phase_transition_effect()
 		state = "recover"
 		timer = 1.35
 		attack_area.set_deferred("monitoring", false)
