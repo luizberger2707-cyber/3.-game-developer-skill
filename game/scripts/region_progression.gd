@@ -3,11 +3,13 @@ extends Node
 signal region_changed(region_id: String)
 signal ability_unlocked(ability_id: String)
 signal room_discovered(region_id: String, room_name: String)
+signal exploration_rewarded(region_id: String, room_name: String, fragments: int)
 
 const MANIFEST_PATH := "res://data/region_manifest.json"
 var save_path: String = "user://region_progress.cfg"
 const START_REGION := "ashen"
 const START_ABILITIES := ["Impulso"]
+const ROOM_DISCOVERY_FRAGMENT_REWARD := 2
 
 var manifest: Dictionary = {}
 var current_region: String = START_REGION
@@ -155,6 +157,8 @@ func discover_room(region_id: String, room_name: String) -> bool:
 	discovered.append(normalized_room)
 	discovered_rooms[region_id] = discovered
 	QuestManager.report_room_discovered(region_id, normalized_room)
+	QuestManager.add_currency(ROOM_DISCOVERY_FRAGMENT_REWARD)
+	exploration_rewarded.emit(region_id, normalized_room, ROOM_DISCOVERY_FRAGMENT_REWARD)
 	room_discovered.emit(region_id, normalized_room)
 	save_progress()
 	return true
