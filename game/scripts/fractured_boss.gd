@@ -16,6 +16,7 @@ var phase: int = 1
 var state: String = "idle"
 var timer: float = 1.0
 var facing: int = -1
+var attack_committed_facing: int = -1
 var target: Node2D
 var defeated_once: bool = false
 var phase_transitioning: bool = false
@@ -536,11 +537,7 @@ func _physics_process(delta: float) -> void:
 					_begin_telegraph()
 		"tell":
 			velocity.x = move_toward(velocity.x, 0.0, 1200.0 * delta)
-			if target and is_instance_valid(target):
-				facing = 1 if target.global_position.x > global_position.x else -1
-				visual.scale.x = float(facing)
-				warning.position = warning_offset_for_facing(facing)
-				warning.scale = warning_scale_for_facing(facing, phase)
+			_update_telegraph_warning()
 			if timer <= 0.0: _activate_attack()
 		"attack":
 			var speed := float(definition.speed) * attack_speed_scale_for_phase(phase)
@@ -642,7 +639,8 @@ func _begin_telegraph() -> void:
 	state = "tell"
 	if target != null and is_instance_valid(target):
 		facing = 1 if target.global_position.x > global_position.x else -1
-		visual.scale.x = float(facing)
+	attack_committed_facing = 1 if facing >= 0 else -1
+	visual.scale.x = float(attack_committed_facing)
 	var moves: Array = definition.get("moves", [])
 	var pattern := str(definition.pattern)
 	var target_distance := global_position.distance_to(target.global_position) if target != null and is_instance_valid(target) else 0.0
@@ -653,8 +651,17 @@ func _begin_telegraph() -> void:
 	timer = telegraph_duration_for_boss_pattern(pattern, current_move, phase)
 	warning.visible = true
 	warning.position = warning_offset_for_facing(facing)
-	warning.scale = warning_scale_for_facing(facing, phase)
+	warning.scale = warning_scale_for_facing(attack_committed_facing, phase)
 	visual.modulate = Color(1.0, 0.55, 0.25, 1.0)
+
+func _update_telegraph_warning() -> void:
+	# The wind-up is a readable commitment: movement after the warning begins
+	# must not rotate the hitbox or make the attack track the player for free.
+	facing = attack_committed_facing
+	visual.scale.x = float(attack_committed_facing)
+	warning.position = warning_offset_for_facing(attack_committed_facing)
+	warning.scale = warning_scale_for_facing(attack_committed_facing, phase)
+
 func _activate_attack() -> void:
 	hit_targets.clear()
 	if current_move == "skill_copy":
