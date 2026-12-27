@@ -7,6 +7,8 @@ signal boss_defeated(boss_id: String, reward: String)
 @export var spawn_offset: Vector2 = Vector2.ZERO
 var boss: FracturedBoss
 func _ready() -> void:
+	if RegionProgression.is_boss_defeated(boss_id):
+		return
 	var path := "res://scenes/bosses/%s.tscn" % boss_id
 	var packed := load(path) as PackedScene
 	if packed == null:
