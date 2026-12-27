@@ -254,3 +254,5 @@ All 15 canonical regions now have a scene file in the repository (Ashen Kingdom 
 - [x] Consume the M key consistently whether opening or closing the map.
 - [x] List canonical main routes and shortcuts in the map, showing whether their ability requirements are currently satisfied.
 - [ ] Build spatially accurate room boundaries and reveal triggers after the level layouts are authored; the current two playable regions are still continuous prototype spaces.
+
+- [x] Extend progression smoke coverage to reload a second service instance and verify region, visited-room, discovery, and ability persistence round-trip.
