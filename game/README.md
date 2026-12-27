@@ -10,13 +10,15 @@ A 2D action Metroidvania built with Godot 4.3+.
 
 ## Controls
 - **A / D** or **Left / Right**: move
-- **Space**: jump
+- **Space**: jump; after unlocking the Return Wing in Sky City, press again in mid-air for a double jump
 - **J**: melee attack
 - **Shift**: dash
 - **Q**: spend a healing charge
-- **E**: interact with nearby characters and the shrine
+- **E**: interact with nearby characters, quest givers and the shrine
+- **K**: open/close the quest journal
+- **M**: open/close the world map
 
-## Current playable chapter: Kingdom of Ash
+## Implemented gameplay systems
 - Veyr has responsive movement, variable jump, coyote time and jump buffering.
 - Dash gives a short burst of movement and brief protection.
 - Melee attacks use a timed hit window, cooldown and one hit per target per swing.
@@ -24,13 +26,17 @@ A 2D action Metroidvania built with Godot 4.3+.
 - Ashen Crawlers patrol the ground.
 - Cinder Wisp is a flying enemy that drifts and approaches the player.
 - The Ashen Warden is the first boss, with a visible wind-up and charging attack.
-- The Elder provides dialogue and the Memory Shard quest.
+- NPC conversations can start and turn in persistent journal quests; 28 questlines are currently catalogued.
+- Quest progress can come from enemy defeats, boss victories, room discovery and collectible evidence.
+- NPC markers show available, active and reward-ready quests. The journal displays objectives and rewards.
+- The world map shows visited regions, discovered rooms and unlocked routes.
+- Defeating regional bosses can unlock traversal abilities; the Return Wing grants a mid-air double jump.
 - The Shrine activates a checkpoint and restores health.
-- Quest flags, boss defeat, checkpoint and player position are saved to `user://elyndra_save.cfg`.
+- Player state, region progression, quest progress and collected evidence are saved in separate `user://` configuration files.
 - HUD displays health, healing charges, quest status and boss health.
 
 ## Automated validation
 GitHub Actions runs Godot 4.3 headlessly to import the project and launch the main scene. Check the Actions tab for the latest run. A successful headless run checks project loading and startup; it does not replace hands-on testing of controls, timing, balance, and level traversal.
 
 ## Current scope and honest status
-This repository now contains a playable first-chapter foundation, not the finished 15-region game. The remaining major production work includes the rest of Elyndra's regions, bosses, enemy families, NPC questlines, secrets, endings, original art/animation/audio, world map, accessibility, balancing and release builds. Visuals in the current chapter are procedural placeholder shapes and should be replaced with a cohesive original art set before release.
+This repository contains a growing playable foundation and connected progression systems, not the finished 15-region game. The remaining major production work includes completing and balancing region layouts, connecting and polishing all boss encounters, expanding enemy variety, secrets and endings, original art/animation/audio, accessibility, and release builds. Visuals in the current chapter are procedural placeholder shapes and should be replaced with a cohesive original art set before release.
