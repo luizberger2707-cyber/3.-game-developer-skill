@@ -200,7 +200,14 @@ func _physics_process(delta: float) -> void:
 
 	var requested_horizontal_direction := signf(velocity.x)
 	move_and_slide()
-	if is_on_wall() and is_instance_valid(target) and attack_state == AttackState.READY and requested_horizontal_direction != 0.0 and wall_recovery_timer <= 0.0:
+	if frost_ram_wall_impact_should_stagger(String(name), attack_state, is_on_wall()):
+		attack_state = AttackState.RECOVERY
+		attack_timer = frost_ram_wall_recovery_duration()
+		attack_cooldown_timer = maxf(attack_cooldown_timer, 1.4)
+		attack_lunges_remaining = 0
+		velocity.x = 0.0
+		visual.modulate = Color(0.55, 0.88, 1.0, 1.0)
+	elif is_on_wall() and is_instance_valid(target) and attack_state == AttackState.READY and requested_horizontal_direction != 0.0 and wall_recovery_timer <= 0.0:
 		wall_recovery_direction = requested_horizontal_direction
 		wall_recovery_timer = 0.32
 	hurt_flash_timer = maxf(hurt_flash_timer - delta, 0.0)
@@ -499,6 +506,12 @@ static func vellum_phase_step_offset(incoming_attack_direction: int, distance: f
 	if retreat_direction == 0:
 		retreat_direction = -1
 	return Vector2(float(retreat_direction) * absf(distance), 0.0)
+
+static func frost_ram_wall_impact_should_stagger(enemy_identifier: String, current_attack_state: AttackState, collided_with_wall: bool) -> bool:
+	return enemy_identifier == "FrostRam" and current_attack_state == AttackState.LUNGE and collided_with_wall
+
+static func frost_ram_wall_recovery_duration() -> float:
+	return 0.85
 
 static func frost_ram_impact_velocity(player_position: Vector2, ram_position: Vector2, ram_facing: int) -> Vector2:
 	var horizontal_direction := signf(player_position.x - ram_position.x)
