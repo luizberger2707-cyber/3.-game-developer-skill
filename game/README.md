@@ -74,3 +74,4 @@ This repository contains a growing playable foundation and connected progression
 - Boss wind-ups now commit to the direction shown when the warning begins; crossing behind the boss during the tell can dodge the attack instead of having its hitbox turn at the last moment.
 - Boss area attacks now lock their target location when the warning begins; moving away during the tell avoids the delayed hazard pattern instead of having it silently follow Veyr.
 - Ranged boss attacks also commit to their predicted aim when the warning begins; changing direction during the tell can evade the shot instead of making it turn at launch.
+- Boss projectiles now spawn ahead along their committed aim vector, including upward and diagonal shots, rather than always appearing at the boss's horizontal side.
