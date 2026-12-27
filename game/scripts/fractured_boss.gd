@@ -199,6 +199,11 @@ static func has_phase_followup(boss_identifier: String, move_name: String, phase
 		return phase_number >= 3
 	return false
 
+static func signature_followup_facing(boss_identifier: String, current_facing: int) -> int:
+	if boss_identifier == "fourfold_sentinel":
+		return -1 if current_facing >= 0 else 1
+	return 1 if current_facing >= 0 else -1
+
 static func signature_followup_delay(boss_identifier: String, phase_number: int) -> float:
 	if boss_identifier == "origin_regent":
 		return maxf(0.26, 0.38 - 0.04 * float(maxi(0, phase_number - 2)))
@@ -422,6 +427,10 @@ func _physics_process(delta: float) -> void:
 				echo_replay_timer = -1.0
 			else:
 				hit_targets.clear()
+				if has_phase_followup(boss_id, current_move, phase):
+					facing = signature_followup_facing(boss_id, facing)
+					visual.scale.x = float(facing)
+					attack_area.position.x = absf(attack_area.position.x) * float(facing)
 				attack_area.set_deferred("monitoring", true)
 				echo_replay_active = true
 				echo_replay_timer = echo_replay_duration(phase)
