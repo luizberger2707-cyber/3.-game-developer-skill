@@ -417,6 +417,7 @@ func _advance_attack_state(delta: float) -> bool:
 			if attack_timer <= 0.0:
 				attack_state = AttackState.READY
 				visual.modulate = Color.WHITE
+	_update_attack_warning_visual()
 	return true
 
 static func wall_recovery_velocity(chase_direction: float, recovery_speed: float) -> float:
