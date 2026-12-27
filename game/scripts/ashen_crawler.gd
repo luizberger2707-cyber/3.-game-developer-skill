@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 	_update_target_state(get_tree().get_first_node_in_group("player") as Node2D)
 	attack_cooldown_timer = maxf(attack_cooldown_timer - delta, 0.0)
 	if is_instance_valid(target) and knockback_timer <= 0.0 and attack_state == AttackState.READY and attack_cooldown_timer <= 0.0:
-		if is_target_in_attack_lane(global_position, target.global_position, attack_range):
+		if is_target_in_attack_lane(global_position, target.global_position, attack_range) and _has_group_attack_priority():
 			_start_attack()
 	if knockback_timer > 0.0 or not is_on_floor():
 		velocity.y = minf(velocity.y + gravity * delta, 900.0)
@@ -83,7 +83,7 @@ func _physics_process(delta: float) -> void:
 			pass
 		elif is_instance_valid(target):
 			direction = 1 if target.global_position.x > global_position.x else -1
-			velocity.x = _chase_velocity(target.global_position)
+			velocity.x = _chase_velocity(target.global_position) + _group_spacing_velocity()
 		else:
 			if global_position.x < start_x - patrol_range:
 				direction = 1
@@ -151,6 +151,25 @@ static func group_attack_is_blocked(enemy_position: Vector2, active_attacker_pos
 		if enemy_position.distance_to(attacker_position) <= coordination_radius:
 			return true
 	return false
+
+static func group_spacing_velocity(enemy_position: Vector2, other_positions: Array[Vector2], minimum_distance: float = 76.0, strength: float = 0.7) -> float:
+	var push := 0.0
+	for other_position in other_positions:
+		var horizontal_delta := enemy_position.x - other_position.x
+		var distance := enemy_position.distance_to(other_position)
+		if distance < minimum_distance and absf(horizontal_delta) > 0.01:
+			var weight := 1.0 - distance / minimum_distance
+			push += signf(horizontal_delta) * weight * strength
+	return clampf(push, -1.0, 1.0)
+
+func _group_spacing_velocity() -> float:
+	var nearby_positions: Array[Vector2] = []
+	for node in get_tree().get_nodes_in_group("common_enemies"):
+		if node == self or not is_instance_valid(node):
+			continue
+		if node is AshenCrawler and global_position.distance_to(node.global_position) < 100.0:
+			nearby_positions.append(node.global_position)
+	return group_spacing_velocity(global_position, nearby_positions) * chase_speed
 
 func _has_group_attack_priority() -> bool:
 	var active_positions: Array[Vector2] = []
