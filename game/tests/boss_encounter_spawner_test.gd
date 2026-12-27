@@ -26,6 +26,11 @@ func _run() -> void:
 	spawner.boss.health = 1
 	spawner.boss.take_damage(1, 1)
 	assert(observed.defeated, "Spawner should continue forwarding the boss defeat signal")
+	var victory_shards := spawner.get_children().filter(func(node: Node) -> bool: return node is MemoryShard)
+	assert(victory_shards.size() == 1,
+		"Defeating a regional boss should always create one Memory Shard reward")
+	assert((victory_shards[0] as Node2D).global_position == spawner.boss.global_position,
+		"Boss victory Memory Shard should appear at the guardian's arena position")
 	spawner.queue_free()
 	print("PASS: Boss encounter spawner forwards initial health and defeat signals.")
 	quit(0)
