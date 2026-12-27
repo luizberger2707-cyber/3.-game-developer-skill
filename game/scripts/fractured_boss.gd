@@ -592,7 +592,8 @@ func _physics_process(delta: float) -> void:
 			if boss_id == "drowned_bell" and current_move == "current_drift" and target is CharacterBody2D:
 				var undertow_target := target as CharacterBody2D
 				if undertow_target.global_position.distance_to(global_position) <= 400.0:
-					undertow_target.velocity = drowned_bell_undertow_velocity(undertow_target.velocity, undertow_target.global_position.x, global_position.x, delta, phase)
+					var tide_resistance := 0.4 if RegionProgression.unlocked_abilities.has("Tide Pulse") else 1.0
+					undertow_target.velocity = drowned_bell_undertow_velocity(undertow_target.velocity, undertow_target.global_position.x, global_position.x, delta, phase, tide_resistance)
 			if boss_id == "tide_without_shore" and current_move == "current_reverse" and target is CharacterBody2D:
 				var current_target := target as CharacterBody2D
 				if current_target.global_position.distance_to(global_position) <= 420.0:
@@ -1028,12 +1029,13 @@ static func signature_swap_destination(boss_identifier: String, move_name: Strin
 static func drowned_bell_undertow_strength(phase_number: int) -> float:
 	return 170.0 + 55.0 * float(clampi(phase_number - 1, 0, 2))
 
-static func drowned_bell_undertow_velocity(current_velocity: Vector2, target_x: float, boss_x: float, delta: float, phase_number: int = 1) -> Vector2:
+static func drowned_bell_undertow_velocity(current_velocity: Vector2, target_x: float, boss_x: float, delta: float, phase_number: int = 1, resistance: float = 1.0) -> Vector2:
 	var direction := signf(boss_x - target_x)
 	if is_zero_approx(direction):
 		return current_velocity
-	var acceleration := 480.0 + 80.0 * float(clampi(phase_number - 1, 0, 2))
-	var horizontal := move_toward(current_velocity.x, direction * drowned_bell_undertow_strength(phase_number), acceleration * maxf(delta, 0.0))
+	var safe_resistance := clampf(resistance, 0.0, 1.0)
+	var acceleration := (480.0 + 80.0 * float(clampi(phase_number - 1, 0, 2))) * safe_resistance
+	var horizontal := move_toward(current_velocity.x, direction * drowned_bell_undertow_strength(phase_number) * safe_resistance, acceleration * maxf(delta, 0.0))
 	return Vector2(horizontal, current_velocity.y)
 
 static func reverse_current_velocity(current_velocity: Vector2, target_x: float, boss_x: float, current_strength: float = 220.0) -> Vector2:
