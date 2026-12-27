@@ -63,6 +63,8 @@ func _run() -> void:
 	var returned_projectile := Node2D.new()
 	root.add_child(returned_projectile)
 	boss.on_parried_projectile_returned(returned_projectile)
+	assert(boss.state == "recover" and boss.timer >= FracturedBoss.parry_vulnerability_duration(),
+		"The boss recovery must last for the full parry punish window.")
 	assert(boss.parry_vulnerability_bonus, "A returned parry projectile should activate the stronger punish bonus")
 	assert(boss.vulnerability_timer > 0.8, "The boss should remain vulnerable after the parry callback")
 	boss._set_vulnerable(0.0)
