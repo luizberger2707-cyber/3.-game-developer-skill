@@ -9,7 +9,12 @@ func _run() -> void:
 	var previous_defeated_bosses: Array[String] = RegionProgression.defeated_bosses.duplicate()
 	var previous_abilities: Array[String] = RegionProgression.unlocked_abilities.duplicate()
 	var previous_currency := QuestManager.currency
-	RegionProgression.save_path = "user://boss_encounter_spawner_test_progress.cfg"
+	var previous_quest_save_path := QuestManager.save_path
+	var previous_quest_states: Dictionary = QuestManager.quest_states.duplicate(true)
+	var previous_inventory: Dictionary = QuestManager.inventory.duplicate(true)
+	const TEST_SAVE_PATH := "user://boss_encounter_spawner_test_progress.cfg"
+	RegionProgression.save_path = TEST_SAVE_PATH
+	QuestManager.save_path = "user://boss_encounter_spawner_test_quests.cfg"
 	assert(AdventureRegion.boss_health_label_text("Thornmother Vire", 8, 10) == "Thornmother Vire  " + "■ ".repeat(8) + "□ ".repeat(2),
 		"Boss HUD text should show the full starting health before the first damage event.")
 	assert(AdventureRegion.boss_health_label_text("Guardian", 12, 10) == "Guardian  " + "■ ".repeat(10),
@@ -128,7 +133,14 @@ func _run() -> void:
 	RegionProgression.defeated_bosses = previous_defeated_bosses
 	RegionProgression.unlocked_abilities = previous_abilities
 	RegionProgression.save_path = previous_save_path
+	QuestManager.quest_states = previous_quest_states
+	QuestManager.inventory = previous_inventory
 	QuestManager.currency = previous_currency
+	# Flush only to the temporary test file; never overwrite the player's real save.
 	QuestManager.save_progress()
-	print("PASS: boss HUD initializes correctly and completed guardian states persist in both region controllers.")
+	QuestManager.save_path = previous_quest_save_path
+	for test_path in [TEST_SAVE_PATH, "user://boss_encounter_spawner_test_quests.cfg"]:
+		if FileAccess.file_exists(test_path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path))
+	print("PASS: boss HUD initializes correctly, defeated guardian states persist, and test saves remain isolated.")
 	quit(0)
