@@ -14,6 +14,7 @@ var base_telegraph_duration: float = 0.68
 var base_warning_color: Color = Color(1.0, 0.35, 0.12, 0.42)
 var active_elapsed: float = 0.0
 var warning_pulse_strength: float = 0.075
+var configured_move_name: String = ""
 
 static func telegraph_duration_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
@@ -139,6 +140,7 @@ static func active_color_for_move(move_name: String) -> Color:
 	return Color(color.r, color.g, color.b, 0.9)
 
 func configure_for_move(move_name: String) -> void:
+	configured_move_name = move_name
 	move_width_scale = width_for_move(move_name)
 	active_duration = active_duration_for_move(move_name)
 	base_telegraph_duration = telegraph_duration_for_move(move_name)
@@ -179,7 +181,7 @@ func _physics_process(delta: float) -> void:
 			armed = true
 			active_elapsed = 0.0
 			monitoring = true
-			visual.modulate = active_color_for_move(str(name))
+			visual.modulate = active_color_for_move(configured_move_name)
 	else:
 		active_elapsed += delta
 		var active_color := visual.modulate
