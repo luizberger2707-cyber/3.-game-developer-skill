@@ -9,7 +9,7 @@ func _run() -> void:
 		push_error("Could not load region progression service.")
 		quit(1)
 		return
-	var progression: Node = progression_script.new()
+	var progression: Variant = progression_script.new()
 	progression.save_path = "user://world_progression_test.cfg"
 	var test_save_path := ProjectSettings.globalize_path(progression.save_path)
 	if FileAccess.file_exists(progression.save_path):
@@ -40,7 +40,16 @@ func _run() -> void:
 	assert(progression.has_visited("ashen"))
 	assert(progression.has_visited("emerald_forest"))
 	assert(not progression.travel_to("ancient_throne"), "Locked or non-adjacent travel must fail")
-	print("PASS: region manifest lookup, ability gates, explicit adjacency, room discovery metrics and persistent progression API.")
+	progression.save_progress()
+	var restored: Variant = progression_script.new()
+	restored.save_path = progression.save_path
+	root.add_child(restored)
+	await process_frame
+	assert(restored.current_region == "emerald_forest", "Current region must survive a save/load cycle")
+	assert(restored.has_visited("emerald_forest"), "Visited regions must survive a save/load cycle")
+	assert(restored.is_room_discovered("ashen", "Pórtico do Despertar"), "Discovered rooms must survive a save/load cycle")
+	assert(restored.unlocked_abilities.has("Gancho de Esporos"), "Unlocked abilities must survive a save/load cycle")
+	print("PASS: region graph, ability gates, room metrics, persistence round-trip and isolated save data.")
 	if FileAccess.file_exists(progression.save_path):
 		DirAccess.remove_absolute(test_save_path)
 	quit(0)
