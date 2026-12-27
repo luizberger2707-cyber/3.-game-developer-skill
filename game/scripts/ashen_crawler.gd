@@ -272,6 +272,16 @@ static func group_attack_is_blocked(enemy_position: Vector2, active_attacker_pos
 			return true
 	return false
 
+static func is_closest_attack_candidate(enemy_position: Vector2, target_position: Vector2, other_enemy_positions: Array[Vector2]) -> bool:
+	var own_distance := enemy_position.distance_to(target_position)
+	for other_position in other_enemy_positions:
+		var other_distance := other_position.distance_to(target_position)
+		if other_distance < own_distance - 0.01:
+			return false
+		if is_equal_approx(other_distance, own_distance) and other_position.x < enemy_position.x:
+			return false
+	return true
+
 static func group_spacing_velocity(enemy_position: Vector2, other_positions: Array[Vector2], minimum_distance: float = 76.0, strength: float = 0.7) -> float:
 	var push := 0.0
 	for other_position in other_positions:
@@ -293,14 +303,20 @@ func _group_spacing_velocity() -> float:
 
 func _has_group_attack_priority() -> bool:
 	var active_positions: Array[Vector2] = []
+	var ready_candidates: Array[Vector2] = []
 	for node in get_tree().get_nodes_in_group("common_enemies"):
-		if node == self or not is_instance_valid(node):
+		if node == self or not is_instance_valid(node) or not node is AshenCrawler:
 			continue
-		if node is AshenCrawler:
-			var other := node as AshenCrawler
-			if other.attack_state == AttackState.WINDUP or other.attack_state == AttackState.LUNGE:
-				active_positions.append(other.global_position)
-	return not group_attack_is_blocked(global_position, active_positions)
+		var other := node as AshenCrawler
+		if other.target != target:
+			continue
+		if other.attack_state == AttackState.WINDUP or other.attack_state == AttackState.LUNGE:
+			active_positions.append(other.global_position)
+		elif other.attack_state == AttackState.READY and other.attack_cooldown_timer <= 0.0:
+			ready_candidates.append(other.global_position)
+	if group_attack_is_blocked(global_position, active_positions):
+		return false
+	return is_closest_attack_candidate(global_position, target.global_position, ready_candidates)
 
 func _chase_velocity(target_position: Vector2) -> float:
 	var goal_x := target_position.x
