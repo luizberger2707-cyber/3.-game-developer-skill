@@ -140,7 +140,7 @@ func _handle_npc_interaction() -> void:
 	candidates.append_array(get_tree().get_nodes_in_group("story_npcs"))
 	candidates.append_array(get_tree().get_nodes_in_group("interactable"))
 	for candidate in candidates:
-		if not is_instance_valid(candidate) or not candidate is Node2D or not candidate.has_method("interact"):
+		if not is_instance_valid(candidate) or not (candidate is Node2D) or not candidate.has_method("interact"):
 			continue
 		var distance := global_position.distance_squared_to((candidate as Node2D).global_position)
 		if distance <= nearest_distance:
@@ -163,7 +163,7 @@ func _toggle_quest_journal() -> void:
 		_refresh_quest_journal()
 
 func _refresh_quest_journal() -> void:
-	var lines: PackedStringArray = ["DIÁRIO DE MISSÕES", "K: fechar"]
+	var lines: PackedStringArray = ["DIÁRIO DE MISSÕES", "K: fechar", "Fragmentos: %d" % QuestManager.currency]
 	var active_quests: Array[String] = QuestManager.get_active_quests()
 	if active_quests.is_empty():
 		lines.append("")
@@ -173,6 +173,8 @@ func _refresh_quest_journal() -> void:
 		var state: Dictionary = QuestManager.get_quest_state(quest_id)
 		lines.append("")
 		lines.append(str(definition.get("name", quest_id)))
+		if str(state.get("status", "")) == "ready_to_claim":
+			lines.append("Objetivos concluídos — volte ao NPC para receber a recompensa.")
 		var objectives: Dictionary = state.get("objectives", {})
 		for objective in objectives.values():
 			var current := int(objective.get("current", 0))
