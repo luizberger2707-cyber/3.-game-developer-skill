@@ -542,8 +542,12 @@ func apply_combo_finisher(attack_direction: int) -> void:
 	hurt_flash_timer = 0.18
 	visual.modulate = Color(1.0, 0.82, 0.42, 1.0)
 
+static func normalized_damage_amount(amount: int) -> int:
+	return maxi(amount, 0)
+
 func take_damage(amount: int, attack_direction: int) -> void:
-	if health <= 0:
+	var safe_amount := normalized_damage_amount(amount)
+	if health <= 0 or safe_amount <= 0:
 		return
 	if sentinel_guard_windup_timer > 0.0:
 		sentinel_guard_windup_timer = 0.0
@@ -565,7 +569,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 			return
 		# A successful flank breaks the shield for the rest of its active window.
 		anchor_guard_timer = 0.0
-	health = maxi(health - amount, 0)
+	health = maxi(health - safe_amount, 0)
 	attack_state = AttackState.READY
 	attack_timer = 0.0
 	attack_lunges_remaining = 0
