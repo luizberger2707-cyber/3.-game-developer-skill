@@ -3,6 +3,7 @@ extends Node
 signal quest_updated(quest_id: String, status: String)
 signal objective_updated(quest_id: String, objective_id: String, current: int, required: int)
 signal currency_changed(total: int)
+signal inventory_changed(item_id: String, amount: int, total: int)
 signal reward_claimed(quest_id: String, reward: Dictionary)
 
 const CATALOG_PATH := "res://data/quest_catalog.json"
@@ -178,6 +179,16 @@ func spend_currency(amount: int) -> bool:
 	currency_changed.emit(currency)
 	save_progress()
 	return true
+
+func add_item(item_id: String, amount: int = 1) -> int:
+	var normalized_id := item_id.strip_edges()
+	if normalized_id.is_empty() or amount <= 0:
+		return int(inventory.get(normalized_id, 0))
+	var total := int(inventory.get(normalized_id, 0)) + amount
+	inventory[normalized_id] = total
+	inventory_changed.emit(normalized_id, amount, total)
+	save_progress()
+	return total
 
 func add_currency(amount: int) -> int:
 	var safe_amount := maxi(0, amount)
