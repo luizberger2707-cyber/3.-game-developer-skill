@@ -64,3 +64,5 @@ This repository contains a growing playable foundation and connected progression
 - Bosses take 22% more damage from rear strikes, rewarding players who reposition around an enemy; frontal hits remain unchanged.
 
 - Common-enemy lunges now commit to the direction shown at the end of their warning; double-lunge enemies re-aim only during the second warning, giving Veyr a fair dodge window instead of mid-charge homing.
+
+- Common enemies ignore zero or negative damage values, preventing invalid hit events from healing targets or interrupting their attack state.
