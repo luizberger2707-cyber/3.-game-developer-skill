@@ -46,10 +46,11 @@ func _apply_tide(body: CharacterBody2D, delta: float) -> void:
 		direction = -1.0
 	elif phase == TidePhase.SLACK:
 		direction = 0.0
+	var resistance := 0.4 if body.has_method("has_ability") and body.has_ability("Mergulho de Pressão") else 1.0
 	body.velocity.x = move_toward(
 		body.velocity.x,
-		direction * flow_speed,
-		flow_acceleration * delta
+		direction * flow_speed * resistance,
+		flow_acceleration * resistance * delta
 	)
 
 func set_phase_for_test(next_phase: TidePhase) -> void:
