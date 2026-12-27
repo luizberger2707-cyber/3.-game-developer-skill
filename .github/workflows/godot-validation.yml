@@ -75,6 +75,10 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/frozen_hour_boss_mechanics_test.gd --quit-after 5
 
+      - name: Run Ashen Warden wall impact mechanics test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/ashen_warden_wall_impact_test.gd --quit-after 5
+
       - name: Run Fracture Twin echo mechanics test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/fracture_twin_echo_mechanics_test.gd --quit-after 5
