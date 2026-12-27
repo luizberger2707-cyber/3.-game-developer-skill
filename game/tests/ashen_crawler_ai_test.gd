@@ -276,6 +276,30 @@ func _run() -> void:
 	var ram_center_impact := AshenCrawler.frost_ram_impact_velocity(Vector2.ZERO, Vector2.ZERO, -1)
 	assert(ram_center_impact.x == -420.0, "Centered impacts should use the Ram's facing direction")
 
+	var slag_impact_right := AshenCrawler.heavy_attack_impact_velocity(Vector2(80, 0), Vector2.ZERO, "SlagWalker", 1)
+	var slag_impact_left := AshenCrawler.heavy_attack_impact_velocity(Vector2(-80, 0), Vector2.ZERO, "SlagWalker", -1)
+	assert(slag_impact_right == Vector2(350.0, -195.0) and slag_impact_left == Vector2(-350.0, -195.0),
+		"Slag Walker heavy charge should launch Veyr away and upward from either side")
+	var slag_scene := load("res://scenes/enemies/slag_walker.tscn") as PackedScene
+	var slag := slag_scene.instantiate() as AshenCrawler
+	slag._apply_attack_profile()
+	assert(slag.attack_pattern == AshenCrawler.AttackPattern.HEAVY, "Slag Walker should use the heavy attack profile")
+	slag.attack_state = AshenCrawler.AttackState.LUNGE
+	slag.direction = 1
+	slag.global_position = Vector2.ZERO
+	var player_scene := load("res://scenes/player.tscn") as PackedScene
+	var heavy_target := player_scene.instantiate() as CharacterBody2D
+	root.add_child(slag)
+	root.add_child(heavy_target)
+	await process_frame
+	heavy_target.global_position = Vector2(80, 0)
+	slag._on_contact_body_entered(heavy_target)
+	assert(heavy_target.velocity == Vector2(350.0, -195.0),
+		"Slag Walker's active heavy lunge should apply its distinct impact launch")
+	slag.queue_free()
+	heavy_target.queue_free()
+	await process_frame
+
 	assert(AshenCrawler.normalized_damage_amount(3) == 3, "Positive enemy damage should remain unchanged.")
 	assert(AshenCrawler.normalized_damage_amount(0) == 0, "Zero enemy damage should remain zero.")
 	assert(AshenCrawler.normalized_damage_amount(-4) == 0, "Negative enemy damage must never become healing.")
