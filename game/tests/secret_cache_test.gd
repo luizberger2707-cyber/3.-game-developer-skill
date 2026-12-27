@@ -23,7 +23,8 @@ func _run() -> void:
 	QuestManager.save_progress()
 	RegionProgression.save_progress()
 
-	assert(QuestManager.start_quest("nima"), "Nima's secret cartography quest should start before collecting caches.")
+	QuestManager.quest_states["nima"] = {"status": "completed", "objectives": {}}
+	assert(QuestManager.start_quest("mapa_dos_escondidos"), "Nima's hidden atlas quest should start after her first cartography quest.")
 	var inventory_events: Array[String] = []
 	QuestManager.inventory_changed.connect(func(item_id: String, amount: int, total: int) -> void:
 		inventory_events.append("%s:%d:%d" % [item_id, amount, total])
@@ -67,15 +68,15 @@ func _run() -> void:
 
 	assert(secret_events == ["secret_cache_test_unique:25:forest_seed_test"],
 		"A newly discovered cache should emit one HUD-ready reward event.")
-	assert(int(QuestManager.get_quest_state("nima").objectives.field_evidence.current) == 1,
+	assert(int(QuestManager.get_quest_state("mapa_dos_escondidos").objectives.secret_caches.current) == 1,
 		"Finding the first cache must advance Nima's secret cartography quest.")
 	assert(RegionProgression.discover_secret("secret_cache_test_second", 0, ""),
 		"A second unique secret cache should be recorded.")
 	assert(RegionProgression.discover_secret("secret_cache_test_third", 0, ""),
 		"A third unique secret cache should be recorded.")
-	assert(int(QuestManager.get_quest_state("nima").objectives.field_evidence.current) == 3,
+	assert(int(QuestManager.get_quest_state("mapa_dos_escondidos").objectives.secret_caches.current) == 3,
 		"Three unique cache discoveries must complete Nima's evidence objective.")
-	assert(QuestManager.get_quest_status("nima") == "ready_to_claim",
+	assert(QuestManager.get_quest_status("mapa_dos_escondidos") == "ready_to_claim",
 		"Finding all three caches must make Nima's quest ready to claim.")
 
 	var progression_script := load("res://scripts/region_progression.gd")
