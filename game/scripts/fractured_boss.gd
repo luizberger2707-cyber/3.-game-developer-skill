@@ -752,11 +752,16 @@ func _damage_overlapping_targets() -> void:
 			continue
 		var damage := 2 if phase >= 2 and current_move.contains("slam") else 1
 		body.take_damage(damage, global_position)
+static func incoming_damage_multiplier(boss_identifier: String, move_name: String, boss_state: String) -> float:
+	if boss_identifier == "cinder_sovereign" and move_name == "heated_armor" and boss_state == "attack":
+		return 0.6
+	return 1.0
+
 func take_damage(amount: int, attack_direction: int) -> void:
 	if defeated_once or phase_transitioning or amount <= 0: return
-	var applied_damage := amount
+	var applied_damage := maxi(1, int(floor(float(amount) * incoming_damage_multiplier(boss_id, current_move, state))))
 	if vulnerability_timer > 0.0:
-		applied_damage = maxi(1, int(ceil(float(amount) * vulnerability_damage_multiplier())))
+		applied_damage = maxi(1, int(ceil(float(applied_damage) * vulnerability_damage_multiplier())))
 	health = maxi(0, health - applied_damage)
 	health_changed.emit(health, max_health)
 	if health <= 0:
