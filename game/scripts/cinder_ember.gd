@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 func _on_body_entered(body: Node2D) -> void:
-	if spent:
+	if not should_consume_on_collision(spent):
 		return
 	spent = true
 	if should_damage_body(body.is_in_group("player"), body.has_method("take_damage")):
@@ -43,6 +43,9 @@ func _on_body_entered(body: Node2D) -> void:
 
 static func should_damage_body(is_player: bool, can_take_damage: bool) -> bool:
 	return is_player and can_take_damage
+
+static func should_consume_on_collision(already_spent: bool) -> bool:
+	return not already_spent
 
 static func aim_direction(origin: Vector2, target_position: Vector2) -> Vector2:
 	var offset := target_position - origin
