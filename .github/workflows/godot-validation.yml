@@ -37,6 +37,8 @@ jobs:
 
       - name: Validate canonical 15-region world graph
         run: python tools/validate_world_manifest.py
+      - name: Validate playable room discovery coverage
+        run: python tools/validate_room_discovery.py
 
       - name: Import project and validate scripts
         run: |
