@@ -466,6 +466,27 @@ func receive_alert(alert_position: Vector2) -> bool:
 	investigate_timer = maxf(investigate_timer, investigate_duration)
 	return true
 
+static func combo_finisher_velocity(attack_direction: int, horizontal_force: float = 270.0, vertical_force: float = -155.0) -> Vector2:
+	var direction_sign := signi(attack_direction)
+	if direction_sign == 0:
+		direction_sign = 1
+	return Vector2(float(direction_sign) * clampf(absf(horizontal_force), 190.0, 320.0), clampf(vertical_force, -210.0, -110.0))
+
+static func combo_finisher_stagger(base_duration: float, multiplier: float = 1.35) -> float:
+	return clampf(base_duration * clampf(multiplier, 1.0, 1.6), 0.1, 1.4)
+
+func apply_combo_finisher(attack_direction: int) -> void:
+	if health <= 0:
+		return
+	velocity = combo_finisher_velocity(attack_direction)
+	knockback_timer = combo_finisher_stagger(knockback_recovery)
+	attack_state = AttackState.READY
+	attack_timer = 0.0
+	attack_lunges_remaining = 0
+	attack_cooldown_timer = maxf(attack_cooldown_timer, knockback_timer)
+	hurt_flash_timer = 0.18
+	visual.modulate = Color(1.0, 0.82, 0.42, 1.0)
+
 func take_damage(amount: int, attack_direction: int) -> void:
 	if health <= 0:
 		return
