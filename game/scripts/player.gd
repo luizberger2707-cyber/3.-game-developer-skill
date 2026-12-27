@@ -393,6 +393,8 @@ func _check_attack_hits() -> void:
 		if target.has_method("take_damage"):
 			hit_targets.append(target)
 			target.take_damage(active_attack_damage, facing)
+			if combo_step == 3 and target.has_method("apply_combo_finisher"):
+				target.apply_combo_finisher(facing)
 	for area in attack_area.get_overlapping_areas():
 		if area.has_method("parry_from_player"):
 			area.parry_from_player(global_position, facing)
