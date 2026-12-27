@@ -60,11 +60,14 @@ func _ready() -> void:
 	_apply_attack_profile()
 	$ContactArea.body_entered.connect(_on_contact_body_entered)
 
+static func is_target_in_attack_lane(enemy_position: Vector2, target_position: Vector2, horizontal_range: float, vertical_tolerance: float = 54.0) -> bool:
+	return absf(target_position.x - enemy_position.x) <= horizontal_range and absf(target_position.y - enemy_position.y) <= vertical_tolerance
+
 func _physics_process(delta: float) -> void:
 	_update_target_state(get_tree().get_first_node_in_group("player") as Node2D)
 	attack_cooldown_timer = maxf(attack_cooldown_timer - delta, 0.0)
 	if is_instance_valid(target) and knockback_timer <= 0.0 and attack_state == AttackState.READY and attack_cooldown_timer <= 0.0:
-		if global_position.distance_to(target.global_position) <= attack_range:
+		if is_target_in_attack_lane(global_position, target.global_position, attack_range):
 			_start_attack()
 	if knockback_timer > 0.0 or not is_on_floor():
 		velocity.y = minf(velocity.y + gravity * delta, 900.0)
