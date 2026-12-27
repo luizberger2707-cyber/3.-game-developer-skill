@@ -238,7 +238,7 @@ static func move_family(move_name: String) -> String:
 		return "sweep"
 	if _contains_any(move, ["slam", "stomp", "piston", "hammer", "toss"]):
 		return "slam"
-	if _contains_any(move, ["pulse", "ring", "wave", "lane", "column", "eruption", "vent", "root", "tendril", "spore", "gust", "shockwave"]):
+	if _contains_any(move, ["pulse", "ring", "wave", "lane", "column", "eruption", "vent", "root", "tendril", "spore", "gust", "shockwave", "crosswind"]):
 		return "area"
 	if _contains_any(move, ["mirror", "echo", "feint", "repeat", "swap", "shift", "current", "polarity", "silence", "sequence", "trial", "choice", "corridor", "window", "cleansing", "armor", "core", "drift", "tilt", "orientation", "projection", "memory", "skill_copy", "regional", "safe"]):
 		return "trick"
@@ -625,8 +625,8 @@ func _activate_attack() -> void:
 		"spore_orb", "true_echo", "decoy_echo", "memory_echo":
 			attack_size = Vector2(120, 120)
 			offset = 110.0
-		"polarity_pull", "current_surge", "current_reverse", "cloud_gap":
-			attack_size = Vector2(320, 125)
+		"polarity_pull", "current_surge", "current_reverse", "cloud_gap", "crosswind":
+			attack_size = Vector2(420, 155)
 			offset = 0.0
 		"trial_strike", "origin_melee", "measured_melee", "basic_melee":
 			attack_size = Vector2(175, 100)
