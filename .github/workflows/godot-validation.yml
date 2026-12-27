@@ -75,6 +75,10 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/checkpoint_restoration_test.gd --quit-after 5
 
+      - name: Run checkpoint shrine visual persistence test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/checkpoint_shrine_feedback_test.gd --quit-after 5
+
       - name: Run Frozen Hour boss mechanics test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/frozen_hour_boss_mechanics_test.gd --quit-after 5
