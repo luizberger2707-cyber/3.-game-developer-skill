@@ -101,6 +101,7 @@ var attack_state: AttackState = AttackState.READY
 var attack_timer: float = 0.0
 var attack_cooldown_timer: float = 0.0
 var attack_lunges_remaining: int = 0
+var attack_committed_direction: int = 1
 var attack_combo_pause: float = 0.10
 var wall_recovery_timer: float = 0.0
 var wall_recovery_direction: float = 0.0
@@ -339,6 +340,10 @@ func _apply_polarity_pull(delta: float) -> void:
 		return
 	player_body.velocity.x = move_toward(player_body.velocity.x, pull_direction * 220.0, 520.0 * delta)
 
+static func committed_lunge_direction(attack_direction: int) -> int:
+	var safe_direction := signi(attack_direction)
+	return 1 if safe_direction == 0 else safe_direction
+
 func _advance_attack_state(delta: float) -> bool:
 	if attack_state == AttackState.READY:
 		return false
@@ -347,12 +352,14 @@ func _advance_attack_state(delta: float) -> bool:
 		AttackState.WINDUP:
 			velocity.x = 0.0
 			if attack_timer <= 0.0:
+				# Lock the telegraphed direction for this lunge so it can be dodged.
+				attack_committed_direction = committed_lunge_direction(direction)
 				attack_state = AttackState.LUNGE
 				attack_timer = attack_lunge_duration
 				if String(name) == "FrostRam":
 					visual.modulate = Color(0.78, 0.96, 1.0, 1.0)
 		AttackState.LUNGE:
-			velocity.x = float(direction) * attack_lunge_speed
+			velocity.x = float(attack_committed_direction) * attack_lunge_speed
 			_apply_polarity_pull(delta)
 			if attack_timer <= 0.0:
 				attack_lunges_remaining -= 1
