@@ -9,6 +9,33 @@ var phase_number: int = 1
 var elapsed: float = 0.0
 var armed: bool = false
 var damaged_targets: Dictionary = {}
+var move_width_scale: float = 1.0
+
+static func width_for_move(move_name: String) -> float:
+	var move := move_name.to_lower()
+	if move.contains("lane") or move.contains("tendril") or move.contains("eruption"):
+		return 1.65
+	if move.contains("column") or move.contains("bubble"):
+		return 0.72
+	if move.contains("ring") or move.contains("pulse") or move.contains("wave"):
+		return 1.35
+	if move.contains("root") or move.contains("spore"):
+		return 1.15
+	return 1.0
+
+static func active_duration_for_move(move_name: String) -> float:
+	var move := move_name.to_lower()
+	if move.contains("lane") or move.contains("column") or move.contains("bubble"):
+		return 0.58
+	if move.contains("pulse") or move.contains("ring") or move.contains("wave"):
+		return 0.34
+	if move.contains("root") or move.contains("tendril") or move.contains("eruption"):
+		return 0.5
+	return 0.42
+
+func configure_for_move(move_name: String) -> void:
+	move_width_scale = width_for_move(move_name)
+	active_duration = active_duration_for_move(move_name)
 
 @onready var visual: Polygon2D = $Visual
 
@@ -21,7 +48,7 @@ static func width_scale_for_phase(phase_value: int) -> float:
 func configure_for_phase(phase_value: int) -> void:
 	phase_number = maxi(1, phase_value)
 	telegraph_duration = telegraph_for_phase(0.68, phase_number)
-	scale = Vector2(width_scale_for_phase(phase_number), 1.0)
+	scale = Vector2(width_scale_for_phase(phase_number) * move_width_scale, 1.0)
 
 func _ready() -> void:
 	monitoring = false
