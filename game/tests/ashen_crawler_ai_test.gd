@@ -282,6 +282,11 @@ func _run() -> void:
 	assert(AshenCrawler.committed_lunge_direction(1) == 1, "Enemy lunge should preserve a rightward telegraphed direction.")
 	assert(AshenCrawler.committed_lunge_direction(-1) == -1, "Enemy lunge should preserve a leftward telegraphed direction.")
 	assert(AshenCrawler.committed_lunge_direction(0) == 1, "Neutral enemy direction should use a stable rightward fallback.")
+	var warning_shape := AshenCrawler.attack_warning_polygon(70.0)
+	assert(warning_shape.size() == 7 and warning_shape[3].x > warning_shape[0].x,
+		"Enemy attack warning should form a forward-pointing direction marker.")
+	assert(AshenCrawler.attack_warning_color("PolarityDrone").b > AshenCrawler.attack_warning_color("BoneScuttler").b,
+		"Polarity Drone warning should use a distinct cool color.")
 	var committed_scene := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
 	var committed_enemy := committed_scene.instantiate() as AshenCrawler
 	root.add_child(committed_enemy)
@@ -291,11 +296,16 @@ func _run() -> void:
 	assert(committed_enemy.health == safe_health, "Negative incoming damage must not heal an enemy.")
 	committed_enemy.take_damage(0, 1)
 	assert(committed_enemy.health == safe_health, "Zero incoming damage must not alter enemy health.")
+	assert(is_instance_valid(committed_enemy.attack_warning), "Enemy should create a dedicated attack direction warning.")
+	assert(not committed_enemy.attack_warning.visible, "Attack warning should stay hidden outside a wind-up.")
 	committed_enemy.direction = 1
 	committed_enemy._start_attack()
+	assert(committed_enemy.attack_warning.visible, "Starting an attack should immediately show its directional warning.")
+	assert(committed_enemy.attack_warning.scale.x > 0.0, "Right-facing enemy warning should point right.")	
 	committed_enemy._advance_attack_state(committed_enemy.attack_windup)
 	assert(committed_enemy.attack_state == AshenCrawler.AttackState.LUNGE and committed_enemy.attack_committed_direction == 1,
 		"Enemy should commit to the direction shown at the end of its warning.")
+	assert(not committed_enemy.attack_warning.visible, "Directional warning should disappear when the lunge begins.")
 	committed_enemy.direction = -1
 	committed_enemy._advance_attack_state(0.04)
 	assert(committed_enemy.velocity.x > 0.0,
