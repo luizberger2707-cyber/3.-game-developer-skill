@@ -5,6 +5,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var progression_script := load("res://scripts/region_progression.gd")
+	var room_zone_script := load("res://scripts/room_discovery_zone.gd")
+	assert(room_zone_script != null, "Room discovery trigger script must load")
+	var map_script := load("res://scripts/world_map_overlay.gd")
+	assert(map_script != null, "World map overlay script must load")
 	if progression_script == null:
 		push_error("Could not load region progression service.")
 		quit(1)
