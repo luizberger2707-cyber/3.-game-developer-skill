@@ -176,6 +176,23 @@ func world_discovery_percentage() -> int:
 		return 0
 	return roundi(float(total_discovered_room_count()) * 100.0 / float(total))
 
+func total_region_count() -> int:
+	var regions: Variant = manifest.get("regions", [])
+	return regions.size() if regions is Array else 0
+
+func total_visited_region_count() -> int:
+	var total := 0
+	for region: Dictionary in manifest.get("regions", []):
+		if has_visited(str(region.get("id", ""))):
+			total += 1
+	return total
+
+func region_visit_percentage() -> int:
+	var total := total_region_count()
+	if total <= 0:
+		return 0
+	return roundi(float(total_visited_region_count()) * 100.0 / float(total))
+
 func total_boss_count() -> int:
 	var total := 0
 	for region: Dictionary in manifest.get("regions", []):
