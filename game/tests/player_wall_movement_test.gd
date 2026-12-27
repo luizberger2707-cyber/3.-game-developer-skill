@@ -18,6 +18,8 @@ func _run() -> void:
 		"The wall-jump grace window must expire cleanly.")
 	assert(not VeyrController.wall_jump_is_available(0.08, Vector2.UP),
 		"A floor or ceiling normal must not qualify as a wall jump.")
+	assert(not VeyrController.wall_jump_is_available(0.08, Vector2.LEFT, true),
+		"Grounded jump input must take priority over a nearby wall.")
 	var right_wall_jump := VeyrController.wall_jump_velocity(Vector2.LEFT)
 	assert(right_wall_jump.x < 0.0 and right_wall_jump.y < 0.0,
 		"A wall on the player's right must launch the player up and left.")
