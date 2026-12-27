@@ -247,6 +247,9 @@ static func _contains_any(value: String, terms: Array) -> bool:
 			return true
 	return false
 
+static func signature_projectile_returns(boss_identifier: String, move_name: String) -> bool:
+	return boss_identifier == "salt_archivist" and move_name == "orb_return"
+
 static func signature_projectile_count(boss_identifier: String, move_name: String) -> int:
 	if boss_identifier == "mycella_shared_crown" and move_name == "spore_orb":
 		return 3
@@ -715,6 +718,8 @@ func _spawn_projectiles() -> void:
 		projectile.speed = projectile_speed_for_move(current_move)
 		parent.add_child(projectile)
 		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0)
+		if signature_projectile_returns(boss_id, current_move):
+			projectile.configure_return_to(self, 1.05)
 
 func _spawn_veyr_clones() -> void:
 	var parent := get_tree().current_scene
