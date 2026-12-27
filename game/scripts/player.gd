@@ -100,6 +100,7 @@ func _physics_process(delta: float) -> void:
 		defeat_timer -= delta
 		if defeat_timer <= 0.0:
 			health = max_health
+			body_visual.modulate = Color.WHITE
 			heal_charges = max_heal_charges
 			global_position = checkpoint_position
 			velocity = Vector2.ZERO
@@ -289,6 +290,7 @@ func _update_timers(delta: float) -> void:
 		combo_label.visible = combo_step > 0
 		combo_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.38, 1.0) if combo_step == 3 else Color(0.55, 1.0, 0.9, 1.0))
 	invulnerability_timer = maxf(invulnerability_timer - delta, 0.0)
+	body_visual.modulate.a = invulnerability_flash_alpha(invulnerability_timer) if invulnerability_timer > 0.0 else 1.0
 	dash_cooldown_timer = maxf(dash_cooldown_timer - delta, 0.0)
 	if dash_timer > 0.0:
 		dash_timer = maxf(dash_timer - delta, 0.0)
@@ -449,6 +451,17 @@ static func aerial_finisher_rebound_velocity(current_velocity: Vector2, attack_f
 	var boost := clampf(horizontal_boost, 0.0, 100.0)
 	return Vector2(clampf(current_velocity.x + float(safe_facing) * boost, -520.0, 520.0), minf(current_velocity.y, upward_speed))
 
+
+static func remaining_health(current_health: int, incoming_damage: int) -> int:
+	return maxi(current_health - maxi(incoming_damage, 0), 0)
+
+static func invulnerability_flash_alpha(time_remaining: float, interval: float = 0.09) -> float:
+	if time_remaining <= 0.0:
+		return 1.0
+	var safe_interval := maxf(interval, 0.02)
+	var flash_step := int(floor(maxf(time_remaining, 0.0) / safe_interval))
+	return 0.42 if flash_step % 2 == 0 else 1.0
+
 static func combo_display_text(step: int) -> String:
 	if step <= 0:
 		return ""
@@ -531,7 +544,7 @@ func _check_attack_hits() -> void:
 func take_damage(amount: int, source_position: Vector2) -> void:
 	if invulnerability_timer > 0.0 or health <= 0:
 		return
-	health = maxi(health - amount, 0)
+	health = remaining_health(health, amount)
 	invulnerability_timer = damage_invulnerability
 	var direction := signf(global_position.x - source_position.x)
 	if direction == 0.0:
