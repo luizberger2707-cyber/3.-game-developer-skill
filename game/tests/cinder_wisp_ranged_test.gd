@@ -15,6 +15,7 @@ func _run() -> void:
 	assert(CinderWisp.hover_velocity(Vector2.ZERO, Vector2(100, 0), 42.0) == Vector2(42, 0), "Wisp drift should never exceed its configured movement speed")
 	assert(CinderWisp.hover_velocity(Vector2.ZERO, Vector2(10, 0), 42.0) == Vector2(10, 0), "Wisp should slow down as it reaches its hover point")
 	assert(CinderWisp.hover_velocity(Vector2.ZERO, Vector2.ZERO, 42.0) == Vector2.ZERO, "Wisp should remain still at its hover point")
+	assert(CinderWisp.hover_velocity(Vector2.ZERO, Vector2(1000, 0), 42.0).length() <= 42.001, "Wisp steering must cap movement speed even when its target point is far away")
 	assert(CinderWisp.preferred_retreat_offset(Vector2(200, 0), Vector2.ZERO) == Vector2(190, -58), "Wisp should hold a readable ranged spacing on the right")
 	assert(CinderWisp.preferred_retreat_offset(Vector2(-200, 0), Vector2.ZERO) == Vector2(-190, -58), "Wisp should hold a readable ranged spacing on the left")
 	assert(CinderEmber.aim_direction(Vector2.ZERO, Vector2(0, 100)) == Vector2.DOWN, "Ember should aim toward the target")
