@@ -877,20 +877,17 @@ static func hazard_offset_for_move(move_name: String, index: int, count: int, sp
 	return Vector2(centered_index * spacing, 0.0)
 
 func _clear_active_boss_hazards() -> void:
+	# Temporary combat objects are tagged with their owning boss. Keep cleanup
+	# scoped to this encounter so simultaneous/adjacent encounters cannot cancel
+	# each other's attacks.
 	for hazard_node in get_tree().get_nodes_in_group("boss_hazards"):
-		if is_instance_valid(hazard_node) and hazard_node.has_method("_finish_hazard"):
+		if is_instance_valid(hazard_node) and hazard_node.get("encounter_owner") == self and hazard_node.has_method("_finish_hazard"):
 			hazard_node._finish_hazard()
-	# Echo clones are animated attack actors rather than BossHazard nodes. They
-	# must also disappear when the encounter ends, or their delayed hitboxes can
-	# still damage the player after the boss has been defeated.
 	for echo_clone in get_tree().get_nodes_in_group("boss_echo_clones"):
-		if is_instance_valid(echo_clone):
+		if is_instance_valid(echo_clone) and int(echo_clone.get_meta("boss_owner_instance_id", -1)) == get_instance_id():
 			echo_clone.queue_free()
-	# Outbound and returning shots belong to the encounter too. Without this,
-	# a projectile can outlive its owner and still hit the player after victory
-	# or during a phase transition.
 	for projectile_node in get_tree().get_nodes_in_group("boss_projectiles"):
-		if is_instance_valid(projectile_node) and projectile_node.has_method("_consume"):
+		if is_instance_valid(projectile_node) and projectile_node.get("source_boss") == self and projectile_node.has_method("_consume"):
 			projectile_node._consume()
 
 func _spawn_area_hazards() -> void:
@@ -911,6 +908,7 @@ func _spawn_area_hazards() -> void:
 		if hazard == null:
 			continue
 		hazard.configure_for_move(current_move)
+		hazard.configure_encounter_owner(self)
 		hazard.configure_for_phase(phase)
 		hazard.configure_sequence(current_move, index)
 		parent.add_child(hazard)
@@ -955,6 +953,7 @@ func _spawn_veyr_clones() -> void:
 	for index in range(clone_positions.size()):
 		var clone := Node2D.new()
 		clone.add_to_group("boss_echo_clones")
+		clone.set_meta("boss_owner_instance_id", get_instance_id())
 		clone.z_index = 1
 		parent.add_child(clone)
 		clone.global_position = clone_positions[index]

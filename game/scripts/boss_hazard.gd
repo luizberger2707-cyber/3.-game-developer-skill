@@ -16,6 +16,7 @@ var base_warning_color: Color = Color(1.0, 0.35, 0.12, 0.42)
 var active_elapsed: float = 0.0
 var warning_pulse_strength: float = 0.075
 var configured_move_name: String = ""
+var encounter_owner: Node2D
 
 static func telegraph_duration_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
@@ -145,6 +146,9 @@ static func active_warning_alpha(active_time: float, duration: float) -> float:
 static func active_color_for_move(move_name: String) -> Color:
 	var color := warning_color_for_move(move_name)
 	return Color(color.r, color.g, color.b, 0.9)
+
+func configure_encounter_owner(owner_node: Node2D) -> void:
+	encounter_owner = owner_node
 
 func configure_for_move(move_name: String) -> void:
 	configured_move_name = move_name
