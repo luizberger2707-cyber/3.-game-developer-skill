@@ -26,6 +26,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - Ashen Crawlers patrol the ground.
 - Sky Sentinels can raise a brief, clearly telegraphed guard that blocks incoming hits; striking during its warning interrupts the defense.
 - Anchor Guards periodically raise a directional shield after a visible wind-up. It blocks frontal strikes during the short guard window; a successful strike from behind breaks the shield and opens a punish window.
+- Frost Rams commit to a slow, heavy charge; a direct collision during the lunge launches Veyr away and upward, rewarding a well-timed jump or dodge.
 - Polarity Drones telegraph a magnetic lunge that pulls Veyr toward them at close range, changing how the player should time a dodge.
 - Cinder Wisp is a flying enemy that drifts and approaches the player.
 - The Ashen Warden is the first boss, with a visible wind-up and charging attack.
