@@ -48,6 +48,10 @@ func _run() -> void:
 		"Collected evidence must be persisted.")
 	assert(objective.taken, "Collected evidence should enter its one-shot feedback state.")
 	assert(not objective.monitoring, "Collected evidence must disable further overlap events.")
+	assert(objective.visual.color == StoryQuestObjective.evidence_color_for_npc("maera"),
+		"Each NPC evidence pickup should use its assigned identity color.")
+	assert(objective.glow.color.a > 0.0 and objective.glow.color.a < objective.visual.color.a,
+		"Evidence glow should remain translucent behind the collectible.")
 	assert(objective.has_node("CollectionFeedback"), "Collection should identify whose evidence was found.")
 
 	var duplicate: StoryQuestObjective = ObjectiveScene.instantiate()
