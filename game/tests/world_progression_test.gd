@@ -72,6 +72,18 @@ func _run() -> void:
 	assert(progression.unlock_ability("Gancho de Esporos"))
 	assert(progression.can_travel("emerald_forest", "sunken_abyss"))
 	assert(not progression.unlock_ability("Gancho de Esporos"), "Abilities must not be duplicated")
+
+	# Ability listeners must never observe a reward before it reaches the save.
+	var ability_signal_saw_persisted_state := false
+	progression.ability_unlocked.connect(func(ability_id: String) -> void:
+		var saved_abilities := ConfigFile.new()
+		assert(saved_abilities.load(progression.save_path) == OK,
+			"Ability reward must be written before its notification.")
+		ability_signal_saw_persisted_state = saved_abilities.get_value("world", "unlocked_abilities", []).has(ability_id)
+	)
+	assert(progression.unlock_ability("Pulso de Maré"))
+	assert(ability_signal_saw_persisted_state,
+		"Ability notification must only fire after the unlock is persisted.")
 	assert(not RegionProgression.gate_requirements_met("Véu de Areia / Âncora Gravitacional", []),
 		"An alternate gate remains closed when neither traversal ability is unlocked.")
 	assert(RegionProgression.gate_requirements_met("Véu de Areia / Âncora Gravitacional", ["Véu de Areia"]),
@@ -145,6 +157,16 @@ func _run() -> void:
 	assert(progression.current_region == "emerald_forest")
 	assert(progression.has_visited("ashen"))
 	assert(progression.has_visited("emerald_forest"))
+
+	# If loading the destination scene fails, the old scene remains active.
+	# Roll back both the current region and a first-time visit entry.
+	progression.rollback_failed_travel("ashen", "sunken_abyss", false)
+	assert(progression.current_region == "ashen",
+		"Failed scene changes must restore the region matching the active scene.")
+	assert(not progression.has_visited("sunken_abyss"),
+		"Failed scene changes must not count the destination as visited.")
+	assert(progression.has_visited("emerald_forest"),
+		"Rollback must preserve regions visited before the failed transition.")
 	assert(not progression.travel_to("ancient_throne"), "Locked or non-adjacent travel must fail")
 	progression.save_progress()
 	var restored: Variant = progression_script.new()

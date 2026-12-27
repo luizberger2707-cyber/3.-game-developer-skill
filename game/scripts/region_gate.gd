@@ -46,11 +46,15 @@ func _travel() -> void:
 		prompt.text = "CAMINHO AINDA NÃO DISPONÍVEL"
 		push_warning("Region scene is not built yet: " + destination_scene)
 		return
+	var previous_region := RegionProgression.current_region
+	var destination_was_visited := RegionProgression.has_visited(destination_region)
 	RegionProgression.capture_player_state(player_inside, destination_spawn)
 	if not RegionProgression.travel_to(destination_region):
 		return
 	var error := get_tree().change_scene_to_file(destination_scene)
 	if error != OK:
+		RegionProgression.rollback_failed_travel(previous_region, destination_region, destination_was_visited)
+		prompt.text = "NÃO FOI POSSÍVEL ABRIR A PASSAGEM"
 		push_error("Could not enter region %s (error %s)." % [destination_region, error])
 
 func _on_body_entered(body: Node2D) -> void:

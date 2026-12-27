@@ -135,8 +135,10 @@ func unlock_ability(ability_id: String) -> bool:
 	if normalized.is_empty() or unlocked_abilities.has(normalized):
 		return false
 	unlocked_abilities.append(normalized)
-	ability_unlocked.emit(normalized)
+	# Persist the traversal reward before notifying listeners. A listener may
+	# immediately change scenes or trigger UI that assumes the ability is saved.
 	save_progress()
+	ability_unlocked.emit(normalized)
 	return true
 
 func is_boss_defeated(boss_id: String) -> bool:
@@ -162,6 +164,20 @@ func travel_to(region_id: String) -> bool:
 
 func has_visited(region_id: String) -> bool:
 	return visited_regions.has(region_id)
+
+func rollback_failed_travel(previous_region: String, destination_region: String, was_destination_visited: bool) -> void:
+	# SceneTree.change_scene_to_file() can fail after travel_to() has updated
+	# the canonical region. Restore the old route state so gates, music and
+	# future travel checks cannot disagree with the scene that is still loaded.
+	if not region_exists(previous_region):
+		return
+	current_region = previous_region
+	if not was_destination_visited:
+		visited_regions.erase(destination_region)
+	if not visited_regions.has(previous_region):
+		visited_regions.append(previous_region)
+	region_changed.emit(previous_region)
+	save_progress()
 
 static func milestone_threshold_reached(discovered_count: int, total_count: int, threshold_percent: int) -> bool:
 	return total_count > 0 and threshold_percent > 0 and discovered_count * 100 >= total_count * threshold_percent
