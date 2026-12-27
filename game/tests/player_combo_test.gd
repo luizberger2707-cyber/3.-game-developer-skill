@@ -16,6 +16,13 @@ func _run() -> void:
 	var rebound_preserves_ascent := VeyrController.aerial_finisher_rebound_velocity(Vector2.ZERO, 1, -300.0)
 	assert(rebound_preserves_ascent.y <= -300.0,
 		"Aerial rebound should provide at least its configured upward launch.")
+	assert(VeyrController.remaining_health(5, 2) == 3, "Damage should reduce health by its positive amount")
+	assert(VeyrController.remaining_health(5, 0) == 5, "Zero damage should preserve health")
+	assert(VeyrController.remaining_health(5, -4) == 5, "Negative damage must not heal beyond the current health")
+	assert(VeyrController.remaining_health(2, 9) == 0, "Damage should never reduce health below zero")
+	assert(VeyrController.invulnerability_flash_alpha(0.0) == 1.0, "Expired invulnerability should restore full visibility")
+	assert(VeyrController.invulnerability_flash_alpha(0.05) < 1.0, "Invulnerability should provide a visible flash phase")
+	assert(VeyrController.invulnerability_flash_alpha(0.14) == 1.0, "Invulnerability flash should alternate visibility")
 	assert(VeyrController.combo_display_text(0).is_empty(), "Combo feedback should hide when the chain resets")
 	assert(VeyrController.combo_display_text(1) == "COMBO 1/3", "First strike should show the combo count")
 	assert(VeyrController.combo_display_text(2) == "COMBO 2/3", "Second strike should update the combo count")
