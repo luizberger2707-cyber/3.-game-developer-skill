@@ -875,6 +875,8 @@ static func incoming_damage_multiplier(boss_identifier: String, move_name: Strin
 			return 0.5
 		if boss_identifier == "mask_collector" and move_name == "short_dash":
 			return 0.45
+		if boss_identifier == "furnace_remembers" and move_name == "cooled_core":
+			return 0.35
 	return 1.0
 
 func take_damage(amount: int, attack_direction: int) -> void:
