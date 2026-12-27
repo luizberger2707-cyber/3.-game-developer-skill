@@ -96,6 +96,12 @@ static func projectile_aim_direction(origin: Vector2, target_position: Vector2, 
 	var predicted_position := predict_target_position(target_position - origin, target_velocity, projectile_speed)
 	return predicted_position.normalized() if predicted_position.length_squared() > 0.001 else Vector2.RIGHT
 
+static func projectile_spawn_position(boss_position: Vector2, aim_direction: Vector2, facing_direction: int, lane_offset: Vector2 = Vector2.ZERO, spawn_distance: float = 42.0) -> Vector2:
+	var safe_direction := aim_direction.normalized()
+	if safe_direction.length_squared() <= 0.001:
+		safe_direction = Vector2(-1.0 if facing_direction < 0 else 1.0, 0.0)
+	return boss_position + safe_direction * maxf(0.0, spawn_distance) + lane_offset
+
 static func move_index_for_phase(index: int, phase_number: int, move_count: int) -> int:
 	if move_count <= 0:
 		return 0
@@ -893,7 +899,7 @@ func _spawn_projectiles() -> void:
 		projectile.configure_source(self)
 		parent.add_child(projectile)
 		var lane_offset := signature_projectile_offset(boss_id, current_move, index, projectile_count)
-		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0) + lane_offset
+		projectile.global_position = projectile_spawn_position(global_position + Vector2(0.0, -18.0), base_direction, attack_committed_facing, lane_offset)
 		if signature_projectile_returns(boss_id, current_move):
 			projectile.configure_return_to(self, 1.05)
 
