@@ -48,6 +48,8 @@ var last_wall_normal: Vector2 = Vector2.LEFT
 var facing: int = 1
 var surface_friction_multiplier: float = 1.0
 var movement_speed_multiplier: float = 1.0
+var frost_slow_timer: float = 0.0
+var frost_slow_multiplier: float = 1.0
 var gravity_multiplier: float = 1.0
 var attack_timer: float = 0.0
 var attack_cooldown_timer: float = 0.0
@@ -295,6 +297,9 @@ func _update_timers(delta: float) -> void:
 		combo_label.visible = combo_step > 0
 		combo_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.38, 1.0) if combo_step == 3 else Color(0.55, 1.0, 0.9, 1.0))
 	invulnerability_timer = maxf(invulnerability_timer - delta, 0.0)
+	frost_slow_timer = maxf(frost_slow_timer - delta, 0.0)
+	if frost_slow_timer <= 0.0:
+		frost_slow_multiplier = 1.0
 	body_visual.modulate.a = invulnerability_flash_alpha(invulnerability_timer) if invulnerability_timer > 0.0 else 1.0
 	dash_cooldown_timer = maxf(dash_cooldown_timer - delta, 0.0)
 	if dash_timer > 0.0:
@@ -324,7 +329,7 @@ func _handle_movement(delta: float) -> void:
 		if input_axis != 0.0:
 			facing = 1 if input_axis > 0.0 else -1
 			body_visual.scale.x = float(facing)
-			velocity.x = move_toward(velocity.x, input_axis * move_speed * movement_speed_multiplier, (ground_acceleration * surface_friction_multiplier if is_on_floor() else air_acceleration) * delta)
+			velocity.x = move_toward(velocity.x, input_axis * move_speed * movement_speed_multiplier * frost_slow_multiplier, (ground_acceleration * surface_friction_multiplier if is_on_floor() else air_acceleration) * delta)
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, (ground_friction * surface_friction_multiplier if is_on_floor() else air_acceleration * 0.35) * delta)
 	if is_on_floor():
@@ -545,6 +550,13 @@ func _check_attack_hits() -> void:
 	for area in attack_area.get_overlapping_areas():
 		if area.has_method("parry_from_player"):
 			area.parry_from_player(global_position, facing)
+
+func apply_frost_slow(duration: float = 1.25, speed_multiplier: float = 0.72) -> bool:
+	if health <= 0 or invulnerability_timer > 0.0 or dash_timer > 0.0:
+		return false
+	frost_slow_timer = maxf(frost_slow_timer, maxf(0.0, duration))
+	frost_slow_multiplier = minf(frost_slow_multiplier, clampf(speed_multiplier, 0.5, 1.0))
+	return frost_slow_timer > 0.0
 
 func take_damage(amount: int, source_position: Vector2) -> void:
 	if invulnerability_timer > 0.0 or health <= 0:
