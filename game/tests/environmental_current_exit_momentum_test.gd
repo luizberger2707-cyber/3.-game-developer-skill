@@ -7,6 +7,9 @@ class CurrentTestPlayer extends CharacterBody2D:
 		return abilities.has(ability_id)
 
 func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
 	var normal := EnvironmentalCurrent.exit_momentum(Vector2.RIGHT, 200.0, false, false, 0.35)
 	assert(is_equal_approx(normal.x, 70.0) and is_zero_approx(normal.y),
 		"Leaving a current should preserve a portion of its direction as momentum.")
