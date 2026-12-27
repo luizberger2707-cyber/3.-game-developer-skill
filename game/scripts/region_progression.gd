@@ -70,16 +70,25 @@ static func gate_requirements_met(gate: String, available_abilities: Array) -> b
 			return true
 	return false
 
-func can_travel(from_region: String, to_region: String) -> bool:
+func gate_for_route(from_region: String, to_region: String) -> String:
 	if not region_exists(from_region) or not region_exists(to_region):
-		return false
+		return ""
 	for link: Dictionary in manifest.get("links", []):
 		var forward := str(link.get("from", "")) == from_region and str(link.get("to", "")) == to_region
 		var backward := str(link.get("to", "")) == from_region and str(link.get("from", "")) == to_region
-		if not forward and not backward:
-			continue
-		var gate := str(link.get("gate", ""))
-		return gate_requirements_met(gate, unlocked_abilities)
+		if forward or backward:
+			return str(link.get("gate", "")).strip_edges()
+	return ""
+
+func can_travel(from_region: String, to_region: String) -> bool:
+	if not region_exists(from_region) or not region_exists(to_region):
+		return false
+	var gate := gate_for_route(from_region, to_region)
+	for link: Dictionary in manifest.get("links", []):
+		var forward := str(link.get("from", "")) == from_region and str(link.get("to", "")) == to_region
+		var backward := str(link.get("to", "")) == from_region and str(link.get("from", "")) == to_region
+		if forward or backward:
+			return gate_requirements_met(gate, unlocked_abilities)
 	return false
 
 func capture_player_state(player: VeyrController, spawn_position: Vector2) -> void:
