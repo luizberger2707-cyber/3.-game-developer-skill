@@ -30,9 +30,16 @@ func _process(_delta: float) -> void:
 		$Prompt.text = "E — ESSÊNCIA (+1) • %d/%d FRAGMENTOS" % [QuestManager.currency, HEAL_CHARGE_COST]
 	else:
 		$Prompt.text = "E — COMPRAR ESSÊNCIA (+1) • %d FRAGMENTOS" % HEAL_CHARGE_COST
-		if Input.is_action_just_pressed("interact") and QuestManager.spend_currency(HEAL_CHARGE_COST):
-			player_inside.add_heal_charge()
+		if Input.is_action_just_pressed("interact") and purchase_heal_charge(player_inside):
 			$Prompt.text = "ESSÊNCIA RESTAURADA!"
+
+func purchase_heal_charge(player: VeyrController) -> bool:
+	if player == null or not can_purchase_heal_charge(QuestManager.currency, player.heal_charges, player.max_heal_charges):
+		return false
+	if not QuestManager.spend_currency(HEAL_CHARGE_COST):
+		return false
+	player.add_heal_charge()
+	return true
 
 static func can_purchase_heal_charge(currency_total: int, current_charges: int, maximum_charges: int, cost: int = HEAL_CHARGE_COST) -> bool:
 	return cost > 0 and currency_total >= cost and maximum_charges > 0 and current_charges < maximum_charges
