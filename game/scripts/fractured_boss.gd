@@ -247,6 +247,16 @@ static func _contains_any(value: String, terms: Array) -> bool:
 			return true
 	return false
 
+static func signature_projectile_count(boss_identifier: String, move_name: String) -> int:
+	if boss_identifier == "mycella_shared_crown" and move_name == "spore_orb":
+		return 3
+	return projectile_count_for_move(move_name)
+
+static func signature_projectile_spread(boss_identifier: String, move_name: String) -> float:
+	if boss_identifier == "mycella_shared_crown" and move_name == "spore_orb":
+		return 0.42
+	return projectile_spread_for_move(move_name)
+
 static func projectile_count_for_move(move_name: String) -> int:
 	var move := move_name.to_lower()
 	if _contains_any(move, ["fan", "grid", "shards"]):
@@ -678,7 +688,7 @@ func _spawn_area_hazards() -> void:
 		hazard.global_position = Vector2(center_x, center_y) + arena_offset
 
 func _spawn_projectiles() -> void:
-	var projectile_count := projectile_count_for_move(current_move)
+	var projectile_count := signature_projectile_count(boss_id, current_move)
 	var base_direction := Vector2(float(facing), 0.0)
 	if target != null and is_instance_valid(target):
 		var target_velocity := Vector2.ZERO
@@ -695,7 +705,7 @@ func _spawn_projectiles() -> void:
 		if projectile == null:
 			continue
 		var spread_index := float(index) - float(projectile_count - 1) * 0.5
-		projectile.direction = base_direction.rotated(spread_index * projectile_spread_for_move(current_move))
+		projectile.direction = base_direction.rotated(spread_index * signature_projectile_spread(boss_id, current_move))
 		projectile.speed = projectile_speed_for_move(current_move)
 		parent.add_child(projectile)
 		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0)
