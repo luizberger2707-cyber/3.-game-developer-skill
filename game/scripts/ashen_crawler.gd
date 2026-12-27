@@ -97,9 +97,10 @@ func _physics_process(delta: float) -> void:
 				direction = -1
 			velocity.x = direction * move_speed
 
+	var requested_horizontal_direction := signf(velocity.x)
 	move_and_slide()
-	if is_on_wall() and is_instance_valid(target) and attack_state == AttackState.READY and absf(velocity.x) > 1.0 and wall_recovery_timer <= 0.0:
-		wall_recovery_direction = signf(velocity.x)
+	if is_on_wall() and is_instance_valid(target) and attack_state == AttackState.READY and requested_horizontal_direction != 0.0 and wall_recovery_timer <= 0.0:
+		wall_recovery_direction = requested_horizontal_direction
 		wall_recovery_timer = 0.32
 	hurt_flash_timer = maxf(hurt_flash_timer - delta, 0.0)
 	if hurt_flash_timer <= 0.0 and attack_state != AttackState.WINDUP:
