@@ -135,6 +135,10 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/exploration_milestone_test.gd --quit-after 8
 
+      - name: Run interrupted exploration reward delivery regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/exploration_reward_outbox_test.gd --quit-after 8
+
       - name: Run playable region content smoke test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/region_content_smoke_test.gd --quit-after 8
