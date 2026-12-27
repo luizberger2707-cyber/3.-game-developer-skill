@@ -61,6 +61,29 @@ func _run() -> void:
 	assert(inventory_events.size() == 2 and currency_events.size() == 1,
 		"Repeated claims must not duplicate item or currency notifications.")
 
+	# A legacy NPC save must not leak progress into a newer follow-up quest
+	# from the same giver. Nima's old progress belongs only to her first quest.
+	var legacy_save_existed := FileAccess.file_exists(StoryQuestRegistry.SAVE_PATH)
+	var legacy_save_backup := FileAccess.get_file_as_string(StoryQuestRegistry.SAVE_PATH) if legacy_save_existed else ""
+	var legacy_config := ConfigFile.new()
+	legacy_config.set_value("quests", "nima.state", "active")
+	legacy_config.set_value("quests", "nima.progress", 2)
+	assert(legacy_config.save(StoryQuestRegistry.SAVE_PATH) == OK,
+		"Regression setup should create an isolated legacy NPC quest save.")
+	QuestManager.quest_states.clear()
+	QuestManager._migrate_legacy_progress()
+	assert(int(QuestManager.get_quest_state("nima").objectives.field_evidence.current) == 2,
+		"Legacy Nima evidence should migrate into Nima's original quest.")
+	assert(not QuestManager.quest_states.has("mapa_dos_escondidos"),
+		"Legacy Nima evidence must not pre-complete the later secret atlas quest.")
+	if legacy_save_existed:
+		var restore_legacy := FileAccess.open(StoryQuestRegistry.SAVE_PATH, FileAccess.WRITE)
+		assert(restore_legacy != null, "Legacy quest save should be restorable after the test.")
+		restore_legacy.store_string(legacy_save_backup)
+		restore_legacy.close()
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(StoryQuestRegistry.SAVE_PATH))
+
 	QuestManager.catalog = original_catalog
 	QuestManager.quest_states = original_states
 	QuestManager.currency = original_currency

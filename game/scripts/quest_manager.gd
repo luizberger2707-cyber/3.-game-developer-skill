@@ -305,6 +305,10 @@ func _migrate_legacy_progress() -> void:
 		var giver := str(definition.get("giver", ""))
 		if giver.is_empty() or giver in ["orun", "aru"]:
 			continue
+		# Legacy saves tracked one quest per NPC. Never copy that progress into
+		# a newer follow-up quest owned by the same NPC (for example Nima's atlas).
+		if quest_key != giver:
+			continue
 		var legacy_definition := StoryQuestRegistry.definition(giver)
 		if legacy_definition.is_empty():
 			continue
