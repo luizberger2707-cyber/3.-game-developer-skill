@@ -56,6 +56,16 @@ func _run() -> void:
 				assert(region.get_node_or_null("NPCSpawner") != null, region_id + ": missing NPC spawner")
 				assert(region.get_node_or_null("QuestObjectives") != null, region_id + ": missing quest objective spawner")
 
+		var gate_count := 0
+		for child in region.get_children():
+			if child is RegionGate:
+				gate_count += 1
+				assert(RegionProgression.region_exists(child.destination_region),
+					"%s: gate %s targets an unknown region %s" % [region_id, child.name, child.destination_region])
+				assert(ResourceLoader.exists(child.destination_scene),
+					"%s: gate %s points to a missing scene %s" % [region_id, child.name, child.destination_scene])
+		assert(gate_count > 0, region_id + ": no traversable region gate is present")
+
 		var room_zone_count := 0
 		for child in region.get_children():
 			if child is Area2D and str(child.name).begins_with("RoomDiscovery"):
@@ -65,5 +75,5 @@ func _run() -> void:
 			"%s: expected %d room discovery zones, found %d" % [region_id, expected_rooms, room_zone_count])
 		region.free()
 
-	print("PASS: all 15 canonical regions load with player, HUD, encounter/NPC/quest systems, and complete room-discovery coverage.")
+	print("PASS: all 15 canonical regions load with player, HUD, valid region gates, encounter/NPC/quest systems, and complete room-discovery coverage.")
 	quit(0)
