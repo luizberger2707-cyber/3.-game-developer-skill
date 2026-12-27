@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="2_gate"]
@@ -11,10 +11,14 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/brine_stalker.tscn" id="9_enemy"]
 
 [ext_resource type="Script" path="res://scripts/room_discovery_zone.gd" id="10_room_zone"]
+[ext_resource type="Script" path="res://scripts/tidal_surge.gd" id="11_tide"]
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2400, 100)
 [sub_resource type="RectangleShape2D" id="PlatformShape"]
 size = Vector2(290, 26)
+
+[sub_resource type="RectangleShape2D" id="TidalSurgeShape"]
+size = Vector2(560, 250)
 
 [sub_resource type="RectangleShape2D" id="RoomDiscoveryShape1"]
 size = Vector2(240, 700)
@@ -71,6 +75,31 @@ color = Color(0.2, 0.55, 0.65, 1)
 shape = SubResource("PlatformShape")
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(-900, 250)
+[node name="TidalSurge" type="Area2D" parent="."]
+position = Vector2(160, 260)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("11_tide")
+flow_speed = 225.0
+flow_acceleration = 650.0
+
+[node name="Visual" type="Polygon2D" parent="TidalSurge"]
+polygon = PackedVector2Array(-280, -125, 280, -125, 280, 125, -280, 125)
+color = Color(0.25, 0.82, 1, 0.26)
+
+[node name="FlowLine1" type="Line2D" parent="TidalSurge"]
+points = PackedVector2Array(-240, -70, -120, -70, 0, -70, 120, -70, 240, -70)
+width = 4.0
+default_color = Color(0.62, 0.94, 1, 0.72)
+
+[node name="FlowLine2" type="Line2D" parent="TidalSurge"]
+points = PackedVector2Array(-240, 0, -120, 0, 0, 0, 120, 0, 240, 0)
+width = 4.0
+default_color = Color(0.62, 0.94, 1, 0.52)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TidalSurge"]
+shape = SubResource("TidalSurgeShape")
+
 [node name="ReturnGate" parent="." instance=ExtResource("2_gate")]
 position = Vector2(-1080, 340)
 destination_region = "mechanical_empire"
