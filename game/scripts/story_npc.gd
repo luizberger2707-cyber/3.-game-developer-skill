@@ -10,11 +10,19 @@ func display_name() -> String:
 	return NPCDialogueCatalog.display_name(npc_id)
 func interact() -> String:
 	var line := NPCDialogueCatalog.line_for(npc_id, dialogue_state)
-	if dialogue_state == 0:
-		dialogue_state = 1
-	elif dialogue_state == 1 or dialogue_state == 2:
-		dialogue_state = 3
-		StoryQuestRegistry.start(npc_id)
+	match dialogue_state:
+		0:
+			dialogue_state = 1
+		1, 2:
+			if StoryQuestRegistry.start(npc_id):
+				dialogue_state = 3
+		3:
+			var status := quest_status()
+			if int(status.get("progress", 0)) >= int(status.get("target", 1)) and resolve_quest():
+				line = NPCDialogueCatalog.line_for(npc_id, 4)
+		4:
+			set_epilogue()
+			line = NPCDialogueCatalog.line_for(npc_id, 5)
 	_save_state()
 	return line
 func set_quest_available() -> void:
