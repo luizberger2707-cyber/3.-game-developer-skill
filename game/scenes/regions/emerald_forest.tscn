@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/thornling.tscn" id="2_thornling"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="7_gate"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint_shrine.tscn" id="8_shrine"]
 [ext_resource type="Script" path="res://scripts/room_discovery_zone.gd" id="9_room_zone"]
+[ext_resource type="PackedScene" path="res://scenes/secret_cache.tscn" id="10_secret_cache"]
 
 [sub_resource type="RectangleShape2D" id="ForestFloorShape"]
 size = Vector2(2400, 100)
@@ -214,6 +215,12 @@ horizontal_alignment = 2
 autowrap_mode = 3
 theme_override_colors/font_color = Color(0.72, 0.82, 0.75, 1)
 text = "A/D: mover   ESPAÇO: pular\nJ: atacar   SHIFT: impulso\nQ: curar   E: falar   K: missões"
+
+[node name="HiddenRootCache" parent="." instance=ExtResource("10_secret_cache")]
+position = Vector2(310, 210)
+secret_id = "emerald_forest_hidden_seed"
+currency_reward = 25
+item_id = "forest_seed"
 
 [node name="RoomDiscovery01" type="Area2D" parent="."]
 position = Vector2(-990, 0)
