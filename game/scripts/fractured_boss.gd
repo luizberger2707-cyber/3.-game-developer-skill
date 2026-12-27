@@ -301,6 +301,8 @@ static func projectile_speed_for_move(move_name: String) -> float:
 
 static func hazard_count_for_move(move_name: String) -> int:
 	var move := move_name.to_lower()
+	if move == "cloud_gap":
+		return 4
 	if move == "high_pulse":
 		return 2
 	if move == "shockwave":
@@ -689,6 +691,10 @@ static func hazard_spacing_for_phase(move_name: String, phase_number: int) -> fl
 	return hazard_spacing_for_move(move_name) * phase_scale
 
 static func signature_hazard_offset(boss_identifier: String, move_name: String, index: int, count: int, spacing: float) -> Vector2:
+	if boss_identifier == "mire_matron" and move_name == "cloud_gap" and count == 4:
+		var side := -1.0 if index < 2 else 1.0
+		var vertical := -42.0 if index % 2 == 0 else 42.0
+		return Vector2(side * spacing * 1.2, vertical)
 	if boss_identifier == "glasswing_matriarch" and move_name == "glass_columns" and count > 1:
 		var centered_lane := float(index) - float(count - 1) * 0.5
 		return Vector2(centered_lane * spacing * 0.35, centered_lane * 64.0)
