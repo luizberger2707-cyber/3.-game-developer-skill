@@ -148,11 +148,13 @@ static func veyr_clone_attack_destination(target_position: Vector2, clone_index:
 	var side := -1.0 if clone_index % 2 == 0 else 1.0
 	return target_position + Vector2(-side * 82.0, 0.0)
 
-static func copyable_player_action(attack_active: bool, dash_active: bool) -> String:
+static func copyable_player_action(attack_active: bool, dash_active: bool, jump_active: bool = false) -> String:
 	if dash_active:
 		return "dash"
 	if attack_active:
 		return "melee"
+	if jump_active:
+		return "jump"
 	return ""
 
 static func is_echo_repeat_move(move_name: String) -> bool:
@@ -290,7 +292,8 @@ func _physics_process(delta: float) -> void:
 		var players := get_tree().get_nodes_in_group("player")
 		if not players.is_empty(): target = players[0]
 	if target != null and is_instance_valid(target):
-		var observed_action := copyable_player_action(float(target.get("attack_timer")) > 0.0, float(target.get("dash_timer")) > 0.0)
+		var player_is_jumping := target is CharacterBody2D and (target as CharacterBody2D).velocity.y < -120.0
+		var observed_action := copyable_player_action(float(target.get("attack_timer")) > 0.0, float(target.get("dash_timer")) > 0.0, player_is_jumping)
 		if not observed_action.is_empty():
 			copied_player_action = observed_action
 	timer -= delta
@@ -335,6 +338,8 @@ func _physics_process(delta: float) -> void:
 			var family := move_family(current_move)
 			if current_move == "skill_copy" and skill_copy_action == "dash":
 				velocity.x = facing * speed * 1.85
+			elif current_move == "skill_copy" and skill_copy_action == "jump":
+				velocity.x = facing * speed * 0.72
 			elif family == "rush":
 				velocity.x = facing * speed * 1.65
 			elif family == "sweep" or family == "slam":
@@ -380,6 +385,8 @@ func _activate_attack() -> void:
 	if current_move == "skill_copy":
 		skill_copy_action = copied_player_action if not copied_player_action.is_empty() else "melee"
 		copied_player_action = ""
+		if skill_copy_action == "jump":
+			velocity.y = -390.0
 	if is_mirror_step_move(current_move) and target != null and is_instance_valid(target):
 		_spawn_mirror_afterimage()
 		global_position = mirror_step_destination(global_position, target.global_position, facing)
