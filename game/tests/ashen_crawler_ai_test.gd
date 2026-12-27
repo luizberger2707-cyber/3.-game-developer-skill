@@ -4,6 +4,41 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	# Memory Shards can be earned from common enemies and are more likely
+	# from elite archetypes, with a deterministic helper for reliable tests.
+	assert(is_equal_approx(AshenCrawler.memory_shard_drop_chance("bone_scuttler"), 0.12),
+		"Common enemies should have a modest Memory Shard drop chance")
+	assert(is_equal_approx(AshenCrawler.memory_shard_drop_chance("Frost_Ram"), 0.24),
+		"Elite enemies should have an increased Memory Shard drop chance")
+	assert(AshenCrawler.should_drop_memory_shard("bone_scuttler", 0.0),
+		"A roll at zero should award a shard")
+	assert(not AshenCrawler.should_drop_memory_shard("bone_scuttler", 0.12),
+		"A roll at the drop threshold should not award a shard")
+	assert(not AshenCrawler.should_drop_memory_shard("bone_scuttler", -0.01),
+		"Negative random rolls should never award a shard")
+	assert(not AshenCrawler.should_drop_memory_shard("bone_scuttler", 1.0),
+		"Out-of-range rolls should never award a shard")
+	var loot_enemy_scene := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
+	var loot_enemy := loot_enemy_scene.instantiate() as AshenCrawler
+	root.add_child(loot_enemy)
+	await process_frame
+	loot_enemy.global_position = Vector2(640.0, 220.0)
+	assert(loot_enemy._spawn_memory_shard_drop("bone_scuttler", 0.0),
+		"A successful enemy drop roll should spawn a Memory Shard")
+	var dropped_shards := root.get_children().filter(func(node: Node) -> bool: return node is MemoryShard)
+	assert(dropped_shards.size() == 1,
+		"Enemy loot should create exactly one Memory Shard in the current region")
+	assert((dropped_shards[0] as Node2D).global_position == loot_enemy.global_position,
+		"Enemy loot should appear at the defeated enemy's location")
+	assert(not loot_enemy._spawn_memory_shard_drop("bone_scuttler", 0.5),
+		"A failed drop roll should not create a shard")
+	assert(root.get_children().filter(func(node: Node) -> bool: return node is MemoryShard).size() == 1,
+		"Failed drop rolls must not create extra loot")
+	for dropped_shard in dropped_shards:
+		dropped_shard.queue_free()
+	loot_enemy.queue_free()
+	await process_frame
+
 	var enemy_paths := [
 		"abyssal_skitter", "anchor_guard", "bog_maskling", "bone_scuttler",
 		"brine_stalker", "capling", "frost_ram", "petal_echo",
