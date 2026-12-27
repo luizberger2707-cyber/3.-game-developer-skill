@@ -276,6 +276,9 @@ func _run() -> void:
 	var ram_center_impact := AshenCrawler.frost_ram_impact_velocity(Vector2.ZERO, Vector2.ZERO, -1)
 	assert(ram_center_impact.x == -420.0, "Centered impacts should use the Ram's facing direction")
 
+	assert(AshenCrawler.normalized_damage_amount(3) == 3, "Positive enemy damage should remain unchanged.")
+	assert(AshenCrawler.normalized_damage_amount(0) == 0, "Zero enemy damage should remain zero.")
+	assert(AshenCrawler.normalized_damage_amount(-4) == 0, "Negative enemy damage must never become healing.")
 	assert(AshenCrawler.committed_lunge_direction(1) == 1, "Enemy lunge should preserve a rightward telegraphed direction.")
 	assert(AshenCrawler.committed_lunge_direction(-1) == -1, "Enemy lunge should preserve a leftward telegraphed direction.")
 	assert(AshenCrawler.committed_lunge_direction(0) == 1, "Neutral enemy direction should use a stable rightward fallback.")
@@ -283,6 +286,11 @@ func _run() -> void:
 	var committed_enemy := committed_scene.instantiate() as AshenCrawler
 	root.add_child(committed_enemy)
 	await process_frame
+	var safe_health := committed_enemy.health
+	committed_enemy.take_damage(-5, 1)
+	assert(committed_enemy.health == safe_health, "Negative incoming damage must not heal an enemy.")
+	committed_enemy.take_damage(0, 1)
+	assert(committed_enemy.health == safe_health, "Zero incoming damage must not alter enemy health.")
 	committed_enemy.direction = 1
 	committed_enemy._start_attack()
 	committed_enemy._advance_attack_state(committed_enemy.attack_windup)
