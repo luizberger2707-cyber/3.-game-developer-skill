@@ -71,6 +71,32 @@ func _run() -> void:
 	assert(observed_attack_speeds[0] < observed_attack_speeds[-1], "Enemy attacks should have distinct lunge speeds")
 	assert(observed_detection_ranges[0] < observed_detection_ranges[-1], "Enemy archetypes should have distinct perception ranges")
 
+	assert(AshenCrawler.combo_finisher_breaks_guard("SkySentinel", true, false),
+		"Sky Sentinel's active guard should be breakable by a completed melee combo.")
+	assert(AshenCrawler.combo_finisher_breaks_guard("AnchorGuard", false, true),
+		"Anchor Guard's wind-up should be interrupted by a completed melee combo.")
+	assert(not AshenCrawler.combo_finisher_breaks_guard("BoneScuttler", true, false),
+		"Enemies without a shield archetype should not gain a guard-break state.")
+	var sentinel_guard_scene := load("res://scenes/enemies/sky_sentinel.tscn") as PackedScene
+	var guarded_sentinel := sentinel_guard_scene.instantiate() as AshenCrawler
+	root.add_child(guarded_sentinel)
+	await process_frame
+	guarded_sentinel.sentinel_guard_timer = 0.5
+	guarded_sentinel.apply_combo_finisher(1)
+	assert(guarded_sentinel.sentinel_guard_timer == 0.0 and guarded_sentinel.knockback_timer > 0.0,
+		"A third combo hit should break Sky Sentinel's active guard and stagger it.")
+	guarded_sentinel.queue_free()
+	var anchor_guard_scene := load("res://scenes/enemies/anchor_guard.tscn") as PackedScene
+	var guarded_anchor := anchor_guard_scene.instantiate() as AshenCrawler
+	root.add_child(guarded_anchor)
+	await process_frame
+	guarded_anchor.anchor_guard_timer = 0.4
+	guarded_anchor.apply_combo_finisher(-1)
+	assert(guarded_anchor.anchor_guard_timer == 0.0 and guarded_anchor.knockback_timer > 0.0,
+		"A third combo hit should shatter Anchor Guard's active shield and stagger it.")
+	guarded_anchor.queue_free()
+	await process_frame
+
 	var frost_ram_scene := load("res://scenes/enemies/frost_ram.tscn") as PackedScene
 	var frost_ram := frost_ram_scene.instantiate() as AshenCrawler
 	frost_ram._apply_attack_profile()
