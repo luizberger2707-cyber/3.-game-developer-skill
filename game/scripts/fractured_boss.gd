@@ -193,7 +193,7 @@ static func is_echo_repeat_move(move_name: String) -> bool:
 	return _contains_any(move, ["echo", "repeat", "projection", "delayed_mirror", "two_part", "rhythm"])
 
 static func has_phase_followup(boss_identifier: String, move_name: String, phase_number: int) -> bool:
-	if boss_identifier == "empty_regent" and move_name == "regional_sequence":
+	if boss_identifier == "origin_regent" and move_name == "regional_sequence":
 		return phase_number >= 2
 	if boss_identifier == "fourfold_sentinel" and move_name == "dash_trial":
 		return phase_number >= 3
