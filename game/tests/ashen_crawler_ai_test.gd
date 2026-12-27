@@ -48,6 +48,21 @@ func _run() -> void:
 	sentinel.free()
 	scuttler.free()
 
+	assert(AshenCrawler.is_within_alert_range(Vector2(100, 0), Vector2.ZERO, 100.0), "Enemy at the hearing boundary should receive an alert")
+	assert(not AshenCrawler.is_within_alert_range(Vector2(101, 0), Vector2.ZERO, 100.0), "Enemy outside hearing range should not receive an alert")
+	var alert_scene := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
+	var alert_receiver := alert_scene.instantiate() as AshenCrawler
+	alert_receiver.global_position = Vector2(150, 0)
+	assert(alert_receiver.receive_alert(Vector2.ZERO), "Nearby enemy should accept an alert")
+	assert(alert_receiver.has_last_known_target_position, "Alerted enemy should remember the reported location")
+	assert(alert_receiver.last_known_target_position == Vector2.ZERO, "Alerted enemy should investigate the reported location")
+	assert(alert_receiver.investigate_timer > 0.0, "Alerted enemy should start an investigation window")
+	alert_receiver.global_position = Vector2(250, 0)
+	assert(not alert_receiver.receive_alert(Vector2.ZERO), "Enemy outside hearing range should ignore an alert")
+	alert_receiver.target = player
+	assert(not alert_receiver.receive_alert(Vector2.ZERO), "Alert should not overwrite an enemy's existing target")
+	alert_receiver.free()
+
 	var double_scene := load("res://scenes/enemies/brine_stalker.tscn") as PackedScene
 	assert(double_scene != null, "Brine Stalker scene must load")
 	var double_enemy := double_scene.instantiate() as AshenCrawler
