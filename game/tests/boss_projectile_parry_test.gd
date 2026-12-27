@@ -56,5 +56,18 @@ func _run() -> void:
 	assert(FracturedBoss.parry_vulnerability_duration() > 0.8, "A successful parry should create a meaningful punish window")
 	assert(FracturedBoss.parry_damage_multiplier() > 1.0, "A parry-opened window should reward precise timing with bonus damage")
 	assert(FracturedBoss.parry_damage_multiplier() <= 1.3, "Parry bonus should remain bounded to avoid trivializing boss fights")
+	var boss_scene := load("res://scenes/fractured_boss.tscn") as PackedScene
+	assert(boss_scene != null, "Boss scene should load for parry vulnerability integration")
+	var boss := boss_scene.instantiate() as FracturedBoss
+	root.add_child(boss)
+	var returned_projectile := Node2D.new()
+	root.add_child(returned_projectile)
+	boss.on_parried_projectile_returned(returned_projectile)
+	assert(boss.parry_vulnerability_bonus, "A returned parry projectile should activate the stronger punish bonus")
+	assert(boss.vulnerability_timer > 0.8, "The boss should remain vulnerable after the parry callback")
+	boss._set_vulnerable(0.0)
+	assert(not boss.parry_vulnerability_bonus, "The parry damage bonus must clear when vulnerability ends")
+	boss.queue_free()
+	returned_projectile.queue_free()
 	print("Boss projectile parry checks passed")
 	quit()
