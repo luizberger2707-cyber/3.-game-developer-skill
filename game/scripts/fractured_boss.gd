@@ -26,6 +26,7 @@ var previous_family: String = ""
 var echo_replay_timer: float = -1.0
 var echo_replay_active: bool = false
 var copied_player_action: String = ""
+var copied_player_action_age: float = INF
 var skill_copy_action: String = "melee"
 # One hit per player per attack prevents a single overlap from draining health every frame.
 var hit_targets: Dictionary = {}
@@ -156,6 +157,9 @@ static func copyable_player_action(attack_active: bool, dash_active: bool, jump_
 	if jump_active:
 		return "jump"
 	return ""
+
+static func is_copy_memory_fresh(action_age: float, max_age: float = 1.1) -> bool:
+	return action_age >= 0.0 and action_age <= max_age
 
 static func is_echo_repeat_move(move_name: String) -> bool:
 	var move := move_name.to_lower()
@@ -296,6 +300,12 @@ func _physics_process(delta: float) -> void:
 		var observed_action := copyable_player_action(float(target.get("attack_timer")) > 0.0, float(target.get("dash_timer")) > 0.0, player_is_jumping)
 		if not observed_action.is_empty():
 			copied_player_action = observed_action
+			copied_player_action_age = 0.0
+		elif not copied_player_action.is_empty():
+			copied_player_action_age += delta
+			if not is_copy_memory_fresh(copied_player_action_age):
+				copied_player_action = ""
+				copied_player_action_age = INF
 	timer -= delta
 	attack_cooldown = maxf(attack_cooldown - delta, 0.0)
 	if echo_replay_timer >= 0.0:
@@ -383,8 +393,9 @@ func _begin_telegraph() -> void:
 func _activate_attack() -> void:
 	hit_targets.clear()
 	if current_move == "skill_copy":
-		skill_copy_action = copied_player_action if not copied_player_action.is_empty() else "melee"
+		skill_copy_action = copied_player_action if is_copy_memory_fresh(copied_player_action_age) else "melee"
 		copied_player_action = ""
+		copied_player_action_age = INF
 		if skill_copy_action == "jump":
 			velocity.y = -390.0
 	if is_mirror_step_move(current_move) and target != null and is_instance_valid(target):
