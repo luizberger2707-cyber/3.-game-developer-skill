@@ -94,3 +94,5 @@ This repository contains a growing playable foundation and connected progression
 - Discovering a room now emits a one-time progression event and displays its canonical name in the region HUD; revisiting a room does not repeat the discovery toast.
 
 - The region HUD now reports quest starts, live objective progress, ready-to-claim milestones, and completed turn-ins, so quest progress is visible during exploration without reopening the journal.
+
+- The world map now shows each visited region's exploration percentage and marks a region as 100% only after every listed room is discovered and its guardian is defeated. Quest completion toasts use the catalog's display name rather than an internal ID.
