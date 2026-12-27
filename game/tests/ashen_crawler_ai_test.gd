@@ -82,18 +82,24 @@ func _run() -> void:
 	root.add_child(guarded_sentinel)
 	await process_frame
 	guarded_sentinel.sentinel_guard_timer = 0.5
+	guarded_sentinel.sentinel_guard_cooldown_timer = 3.0
 	guarded_sentinel.apply_combo_finisher(1)
 	assert(guarded_sentinel.sentinel_guard_timer == 0.0 and guarded_sentinel.knockback_timer > 0.0,
 		"A third combo hit should break Sky Sentinel's active guard and stagger it.")
+	assert(guarded_sentinel.sentinel_guard_cooldown_timer >= 3.0,
+		"Breaking a guard must not let Sky Sentinel immediately reactivate it.")
 	guarded_sentinel.queue_free()
 	var anchor_guard_scene := load("res://scenes/enemies/anchor_guard.tscn") as PackedScene
 	var guarded_anchor := anchor_guard_scene.instantiate() as AshenCrawler
 	root.add_child(guarded_anchor)
 	await process_frame
-	guarded_anchor.anchor_guard_timer = 0.4
+	guarded_anchor.anchor_guard_windup_timer = 0.3
+	guarded_anchor.anchor_guard_cooldown_timer = 3.0
 	guarded_anchor.apply_combo_finisher(-1)
-	assert(guarded_anchor.anchor_guard_timer == 0.0 and guarded_anchor.knockback_timer > 0.0,
-		"A third combo hit should shatter Anchor Guard's active shield and stagger it.")
+	assert(guarded_anchor.anchor_guard_windup_timer == 0.0 and guarded_anchor.knockback_timer > 0.0,
+		"A third combo hit should interrupt Anchor Guard's shield wind-up and stagger it.")
+	assert(guarded_anchor.anchor_guard_cooldown_timer >= 3.0,
+		"Breaking a shield wind-up must preserve its cooldown and prevent an immediate retry.")
 	guarded_anchor.queue_free()
 	await process_frame
 
