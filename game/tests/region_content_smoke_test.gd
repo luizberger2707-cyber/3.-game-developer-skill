@@ -10,6 +10,10 @@ func _run() -> void:
 	root.add_child(region)
 	await process_frame
 	assert(region.get_node_or_null("Player") != null, "Forest must contain the player")
+	var ambience := region.get_node_or_null("BiomeAmbience")
+	assert(ambience != null, "Forest must contain biome ambience")
+	assert(ambience.region_id == "emerald_forest", "Forest must use its own ambience palette")
+	assert(ambience.follow_target == region.get_node("Player"), "Forest ambience must follow Veyr")
 	assert(region.get_node_or_null("ReturnGate") != null, "Forest must contain a return gate")
 	assert(region.get_node_or_null("ForestNPCSpawner") != null, "Forest must spawn its story NPCs")
 	assert(region.get_node_or_null("ForestQuestObjectives") != null, "Forest must spawn its quest objectives")
