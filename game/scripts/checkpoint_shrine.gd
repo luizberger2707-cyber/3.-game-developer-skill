@@ -39,6 +39,9 @@ func purchase_heal_charge(player: VeyrController) -> bool:
 	if not QuestManager.spend_currency(HEAL_CHARGE_COST):
 		return false
 	player.add_heal_charge()
+	# Currency is saved by spend_currency(); persist the matching player snapshot
+	# too, otherwise a reload refunds neither the fragments nor the purchased charge.
+	RegionProgression.capture_player_snapshot(player)
 	return true
 
 static func can_purchase_heal_charge(currency_total: int, current_charges: int, maximum_charges: int, cost: int = HEAL_CHARGE_COST) -> bool:

@@ -53,12 +53,31 @@ func _run() -> void:
 	assert(other_shrine.player_inside == null,
 		"Leaving a shrine should hide its purchase prompt and clear the nearby player.")
 	var previous_currency := QuestManager.currency
+	var previous_save_path := RegionProgression.save_path
+	var previous_carried_health := RegionProgression.carried_health
+	var previous_carried_charges := RegionProgression.carried_heal_charges
+	var previous_has_snapshot := RegionProgression.has_player_snapshot
+	RegionProgression.save_path = "user://checkpoint_shrine_purchase_test.cfg"
+	player.health = player.max_health - 1
 	QuestManager.currency = 8
 	player.heal_charges = 0
 	assert(other_shrine.purchase_heal_charge(player),
 		"An eligible player should be able to buy one healing charge at a shrine.")
 	assert(player.heal_charges == 1 and QuestManager.currency == 0,
 		"A successful purchase should grant one charge and deduct exactly eight fragments.")
+	assert(RegionProgression.has_player_snapshot and RegionProgression.carried_health == player.health,
+		"A shrine purchase must persist the player's current health snapshot.")
+	assert(RegionProgression.carried_heal_charges == 1,
+		"A purchased healing charge must be included in the saved player snapshot.")
+	var purchase_save := ConfigFile.new()
+	assert(purchase_save.load(RegionProgression.save_path) == OK,
+		"The shrine purchase should write a readable progression save.")
+	assert(int(purchase_save.get_value("player", "heal_charges", 0)) == 1,
+		"The saved file must contain the purchased healing charge.")
+	RegionProgression.carried_heal_charges = 0
+	RegionProgression.load_progress()
+	assert(RegionProgression.carried_heal_charges == 1,
+		"The purchased healing charge must survive a progression reload.")
 	assert(not other_shrine.purchase_heal_charge(player),
 		"An unaffordable purchase should not grant a healing charge.")
 	QuestManager.currency = 20
@@ -73,5 +92,9 @@ func _run() -> void:
 	player.queue_free()
 	RegionProgression.has_checkpoint = previous_has_checkpoint
 	RegionProgression.checkpoint_position = previous_checkpoint
+	RegionProgression.save_path = previous_save_path
+	RegionProgression.carried_health = previous_carried_health
+	RegionProgression.carried_heal_charges = previous_carried_charges
+	RegionProgression.has_player_snapshot = previous_has_snapshot
 	print("PASS: checkpoint shrine visuals restore from saved progression and activate once.")
 	quit(0)

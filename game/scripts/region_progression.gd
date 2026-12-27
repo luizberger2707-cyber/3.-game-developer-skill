@@ -91,12 +91,18 @@ func can_travel(from_region: String, to_region: String) -> bool:
 			return gate_requirements_met(gate, unlocked_abilities)
 	return false
 
-func capture_player_state(player: VeyrController, spawn_position: Vector2) -> void:
+func capture_player_snapshot(player: VeyrController) -> void:
 	if player == null:
 		return
 	carried_health = clampi(player.health, 1, player.max_health)
 	carried_heal_charges = clampi(player.heal_charges, 0, player.max_heal_charges)
 	has_player_snapshot = true
+	save_progress()
+
+func capture_player_state(player: VeyrController, spawn_position: Vector2) -> void:
+	if player == null:
+		return
+	capture_player_snapshot(player)
 	checkpoint_position = spawn_position
 	has_checkpoint = true
 	pending_spawn_position = spawn_position
