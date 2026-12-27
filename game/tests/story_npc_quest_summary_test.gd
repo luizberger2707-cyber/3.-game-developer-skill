@@ -55,5 +55,14 @@ func _initialize() -> void:
 	assert(not no_reward_lines.has("RECOMPENSA: 0 fragmentos"),
 		"Empty reward categories should not create misleading reward text.")
 
-	print("PASS: NPC quest summaries show story, objective progress and rewards.")
+ 	var ready_profile: Dictionary = STORY_NPC_SCRIPT.quest_marker_profile("ready_to_claim")
+	var available_profile: Dictionary = STORY_NPC_SCRIPT.quest_marker_profile("available")
+	var active_profile: Dictionary = STORY_NPC_SCRIPT.quest_marker_profile("active")
+	assert(float(ready_profile.duration) < float(available_profile.duration),
+		"Reward-ready NPC markers should pulse faster to draw attention to turn-ins.")
+	assert(float(available_profile.duration) < float(active_profile.duration),
+		"Available quests should be more noticeable than ordinary active quest markers.")
+	assert(float(ready_profile.scale) > float(available_profile.scale) and float(available_profile.scale) > float(active_profile.scale),
+		"Quest marker pulse intensity should communicate quest urgency.")
+	print("PASS: NPC quest summaries and marker feedback.")
 	quit(0)
