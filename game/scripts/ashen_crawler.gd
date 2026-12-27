@@ -20,6 +20,23 @@ const ATTACK_PROFILES := {
 	"SkySentinel": {"range": 70.0, "windup": 0.30, "duration": 0.16, "recovery": 0.46, "cooldown": 1.15, "speed": 250.0},
 	"SlagWalker": {"range": 68.0, "windup": 0.58, "duration": 0.30, "recovery": 0.68, "cooldown": 1.60, "speed": 300.0, "pattern": AttackPattern.HEAVY},
 	"VellumWisp": {"range": 88.0, "windup": 0.36, "duration": 0.22, "recovery": 0.52, "cooldown": 1.30, "speed": 230.0}
+
+}
+
+const PERCEPTION_PROFILES := {
+	"AbyssalSkitter": {"detection": 205.0, "leash": 305.0},
+	"AnchorGuard": {"detection": 155.0, "leash": 245.0},
+	"BogMaskling": {"detection": 185.0, "leash": 285.0},
+	"BoneScuttler": {"detection": 145.0, "leash": 225.0},
+	"BrineStalker": {"detection": 285.0, "leash": 410.0},
+	"Capling": {"detection": 215.0, "leash": 315.0},
+	"FrostRam": {"detection": 195.0, "leash": 295.0},
+	"PetalEcho": {"detection": 175.0, "leash": 270.0},
+	"PhaseShade": {"detection": 265.0, "leash": 385.0},
+	"PolarityDrone": {"detection": 250.0, "leash": 360.0},
+	"SkySentinel": {"detection": 300.0, "leash": 430.0},
+	"SlagWalker": {"detection": 165.0, "leash": 255.0},
+	"VellumWisp": {"detection": 235.0, "leash": 345.0}
 }
 
 @export var max_health: int = 3
@@ -121,6 +138,10 @@ func _apply_attack_profile() -> void:
 	var profile: Dictionary = ATTACK_PROFILES.get(String(name), {})
 	if profile.is_empty():
 		return
+	var perception: Dictionary = PERCEPTION_PROFILES.get(String(name), {})
+	if not perception.is_empty():
+		detection_range = perception["detection"]
+		lose_target_range = perception["leash"]
 	attack_range = profile["range"]
 	attack_windup = profile["windup"]
 	attack_lunge_duration = profile["duration"]
