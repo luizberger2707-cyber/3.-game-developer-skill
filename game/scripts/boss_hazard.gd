@@ -89,7 +89,8 @@ func _physics_process(delta: float) -> void:
 	if not armed and elapsed >= telegraph_duration:
 		armed = true
 		monitoring = true
-		visual.modulate = Color(1.0, 0.12, 0.06, 0.9)\n\t\tvisual.scale = Vector2.ONE * (1.0 + 0.08 * float(maxi(0, phase_number - 1)))
+		visual.modulate = Color(1.0, 0.12, 0.06, 0.9)
+		visual.scale = Vector2.ONE * (1.0 + 0.08 * float(maxi(0, phase_number - 1)))
 	if armed and elapsed >= telegraph_duration + active_duration:
 		queue_free()
 
