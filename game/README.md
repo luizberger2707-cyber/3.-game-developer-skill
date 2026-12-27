@@ -36,7 +36,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - Orun's "Vozes nas Cinzas" quest now includes the Cinder Wisp encounter in the Ashen World; defeating the wisp advances the objective.
 - Regional boss victories are saved in world progression; revisiting a cleared region no longer respawns its guardian.
 - Defeating regional bosses can unlock traversal abilities; the Return Wing grants a mid-air double jump.
-- Traversal abilities now also affect hazards: Thermal Core blocks lava-vent damage, Purifying Breath negates mire slowdown, Sand Veil weakens desert gusts, Gravitational Anchor stabilizes gravity rifts, Tide Pulse reduces ocean-current force, Reverse Tide flips flood and ebb currents, and Mycelial Step strengthens mushroom-spring launches.
+- Traversal abilities now also affect hazards: Thermal Core blocks lava-vent damage, Purifying Breath negates mire slowdown, Sand Veil weakens desert gusts, Gravitational Anchor stabilizes gravity rifts, Tide Pulse reduces ocean-current force, Reverse Tide flips flood and ebb currents, Mycelial Step strengthens mushroom-spring launches, Resonance expands memory-shard pickup reach, and Phase Key shortens spirit-platform downtime.
 - The Shrine activates a checkpoint and restores health.
 - Player state, region progression, quest progress and collected evidence are saved in separate `user://` configuration files.
 - HUD displays health, healing charges, quest status and boss health.
