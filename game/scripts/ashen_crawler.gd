@@ -480,6 +480,17 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		defeated.emit()
 		queue_free()
 
+static func frost_ram_impact_velocity(player_position: Vector2, ram_position: Vector2, ram_facing: int) -> Vector2:
+	var horizontal_direction := signf(player_position.x - ram_position.x)
+	if is_zero_approx(horizontal_direction):
+		horizontal_direction = 1.0 if ram_facing >= 0 else -1.0
+	return Vector2(horizontal_direction * 420.0, -240.0)
+
 func _on_contact_body_entered(body: Node2D) -> void:
-	if body.has_method("take_damage"):
-		body.take_damage(contact_damage, global_position)
+	if not body.has_method("take_damage"):
+		return
+	body.take_damage(contact_damage, global_position)
+	if String(name) == "FrostRam" and attack_state == AttackState.LUNGE and body is CharacterBody2D:
+		(body as CharacterBody2D).velocity = frost_ram_impact_velocity(
+			body.global_position, global_position, direction
+		)
