@@ -55,6 +55,11 @@ func _run_tests() -> void:
 	assert(FracturedBoss.hazard_spacing_for_phase("bubble_column", 4) <= FracturedBoss.hazard_spacing_for_move("bubble_column") * 1.24, "Arena hazard spacing growth must stay capped")
 	assert(FracturedBoss.move_index_for_phase(0, 1, 3) == 0, "Opening phase should preserve its move order")
 	assert(FracturedBoss.move_index_for_phase(0, 2, 3) == 1, "Second phase should rotate its opening move")
+	assert(FracturedBoss.is_mirror_step_move("mirror_step"), "Mirror-step moves should activate the illusion mechanic")
+	assert(FracturedBoss.is_mirror_step_move("orientation_swap"), "Orientation swaps should use mirror-step behavior")
+	assert(not FracturedBoss.is_mirror_step_move("memory_orb"), "Ordinary projectile moves should not trigger mirror-step")
+	assert(FracturedBoss.mirror_step_destination(Vector2(100.0, 50.0), Vector2(300.0, 50.0), 1) == Vector2(405.0, 50.0), "Right-facing mirror step should cross to the far side of the target")
+	assert(FracturedBoss.mirror_step_destination(Vector2(100.0, 50.0), Vector2(300.0, 50.0), -1) == Vector2(195.0, 50.0), "Left-facing mirror step should cross to the opposite side consistently")
 	var adaptive_moves: Array = ["short_charge", "memory_orb", "ground_slam"]
 	assert(FracturedBoss.choose_move_index(adaptive_moves, 1, 0, 500.0) == 1, "Boss should favor ranged options when player is far away")
 	assert(FracturedBoss.choose_move_index(adaptive_moves, 1, 0, 100.0) == 0, "Boss should favor rush options when player is close")
