@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 	if has_target:
 		facing = 1 if target.global_position.x >= global_position.x else -1
 		visual.scale.x = absf(visual.scale.x) * float(facing)
-		if attack_state == AttackState.HOVER and should_begin_ember_burst(target_distance, attack_cooldown_timer):
+		if attack_state == AttackState.HOVER and should_begin_ember_burst(target_distance, attack_cooldown_timer, minimum_attack_distance, detection_range):
 			attack_state = AttackState.WINDUP
 			attack_timer = ember_windup
 			charge_halo.visible = true
@@ -56,7 +56,7 @@ func _physics_process(delta: float) -> void:
 		var retreat_direction := signf(global_position.x - target.global_position.x)
 		if is_zero_approx(retreat_direction):
 			retreat_direction = -float(facing)
-		desired = target.global_position + Vector2(retreat_direction * preferred_distance, -58.0)
+		desired = target.global_position + preferred_retreat_offset(global_position, target.global_position, preferred_distance)
 	if attack_state == AttackState.WINDUP:
 		var charge_pulse := 1.0 + (sin(phase * 9.0) + 1.0) * 0.08
 		charge_halo.scale = Vector2.ONE * charge_pulse
@@ -97,6 +97,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	if attack_state == AttackState.WINDUP:
 		attack_state = AttackState.HOVER
 		attack_timer = 0.0
+		attack_cooldown_timer = maxf(attack_cooldown_timer, interrupted_attack_cooldown())
 		charge_halo.visible = false
 	hurt_timer = 0.16
 	visual.modulate = Color(1.0, 0.5, 0.35, 1.0)
@@ -109,8 +110,11 @@ func _on_contact(body: Node2D) -> void:
 	if body.has_method("take_damage"):
 		body.take_damage(contact_damage, global_position)
 
-static func should_begin_ember_burst(distance_to_target: float, cooldown_remaining: float) -> bool:
-	return distance_to_target >= 125.0 and distance_to_target <= 310.0 and cooldown_remaining <= 0.0
+static func should_begin_ember_burst(distance_to_target: float, cooldown_remaining: float, minimum_distance: float = 125.0, maximum_distance: float = 310.0) -> bool:
+	return distance_to_target >= minimum_distance and distance_to_target <= maximum_distance and cooldown_remaining <= 0.0
+
+static func interrupted_attack_cooldown() -> float:
+	return 1.1
 
 static func preferred_retreat_offset(wisp_position: Vector2, target_position: Vector2, distance: float = 190.0) -> Vector2:
 	var side := signf(wisp_position.x - target_position.x)
