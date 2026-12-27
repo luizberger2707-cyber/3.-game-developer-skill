@@ -49,6 +49,9 @@ var checkpoint_position: Vector2 = Vector2(-420, 250)
 var defeat_timer: float = 0.0
 var quest_journal_panel: PanelContainer
 var quest_journal_label: Label
+var inventory_panel: PanelContainer
+var inventory_label: Label
+var inventory_key_was_down: bool = false
 @export var defeat_respawn_delay: float = 1.0
 
 @onready var attack_area: Area2D = $AttackArea
@@ -67,6 +70,7 @@ func _ready() -> void:
 	QuestManager.objective_updated.connect(_on_quest_objective_updated)
 	QuestManager.quest_updated.connect(_on_quest_updated)
 	QuestManager.currency_changed.connect(_on_quest_currency_changed)
+	QuestManager.reward_claimed.connect(_on_quest_reward_claimed)
 
 func _physics_process(delta: float) -> void:
 	if health <= 0:
@@ -82,6 +86,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_update_timers(delta)
 	_toggle_quest_journal()
+	_toggle_inventory()
 	if dash_timer > 0.0:
 		velocity.y = 0.0
 		velocity.x = facing * dash_speed
@@ -115,6 +120,23 @@ func _build_gameplay_ui() -> void:
 	quest_journal_label.add_theme_font_size_override("font_size", 17)
 	quest_journal_panel.add_child(quest_journal_label)
 
+	inventory_panel = PanelContainer.new()
+	inventory_panel.name = "InventoryPanel"
+	inventory_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	inventory_panel.offset_left = 24.0
+	inventory_panel.offset_top = 24.0
+	inventory_panel.offset_right = 344.0
+	inventory_panel.offset_bottom = 260.0
+	inventory_panel.visible = false
+	layer.add_child(inventory_panel)
+
+	inventory_label = Label.new()
+	inventory_label.name = "InventoryText"
+	inventory_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	inventory_label.custom_minimum_size = Vector2(280.0, 190.0)
+	inventory_label.add_theme_font_size_override("font_size", 17)
+	inventory_panel.add_child(inventory_label)
+
 func _on_quest_objective_updated(_quest_id: String, _objective_id: String, _current: int, _required: int) -> void:
 	if quest_journal_panel.visible:
 		_refresh_quest_journal()
@@ -126,6 +148,12 @@ func _on_quest_updated(_quest_id: String, _status: String) -> void:
 func _on_quest_currency_changed(_total: int) -> void:
 	if quest_journal_panel.visible:
 		_refresh_quest_journal()
+	if inventory_panel.visible:
+		_refresh_inventory()
+
+func _on_quest_reward_claimed(_quest_id: String, _reward: Dictionary) -> void:
+	if inventory_panel.visible:
+		_refresh_inventory()
 
 func _toggle_quest_journal() -> void:
 	if not Input.is_action_just_pressed("journal"):
@@ -133,6 +161,34 @@ func _toggle_quest_journal() -> void:
 	quest_journal_panel.visible = not quest_journal_panel.visible
 	if quest_journal_panel.visible:
 		_refresh_quest_journal()
+
+func _toggle_inventory() -> void:
+	var key_down := Input.is_key_pressed(KEY_I)
+	if key_down and not inventory_key_was_down:
+		inventory_panel.visible = not inventory_panel.visible
+		if inventory_panel.visible:
+			_refresh_inventory()
+	inventory_key_was_down = key_down
+
+static func inventory_display_lines(total_currency: int, owned_items: Dictionary) -> PackedStringArray:
+	var lines: PackedStringArray = ["INVENTÁRIO", "I: fechar", "Fragmentos: %d" % maxi(0, total_currency), "", "RELÍQUIAS"]
+	var item_ids: Array = owned_items.keys()
+	item_ids.sort()
+	if item_ids.is_empty():
+		lines.append("Nenhuma relíquia encontrada.")
+	else:
+		for item_id in item_ids:
+			var quantity := maxi(0, int(owned_items[item_id]))
+			if quantity <= 0:
+				continue
+			var display_name := str(item_id).replace("_", " ").capitalize()
+			lines.append("%s  ×%d" % [display_name, quantity])
+	if lines.size() == 5:
+		lines.append("Nenhuma relíquia encontrada.")
+	return lines
+
+func _refresh_inventory() -> void:
+	inventory_label.text = "\\n".join(inventory_display_lines(QuestManager.currency, QuestManager.inventory))
 
 func _refresh_quest_journal() -> void:
 	var lines: PackedStringArray = ["DIÁRIO DE MISSÕES", "K: fechar", "Fragmentos: %d" % QuestManager.currency]
