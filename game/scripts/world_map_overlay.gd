@@ -8,6 +8,9 @@ var panel: PanelContainer
 var list: VBoxContainer
 var summary: Label
 
+static func is_region_fully_cleared(visited: bool, discovered_rooms: int, total_rooms: int, boss_defeated: bool) -> bool:
+	return visited and total_rooms > 0 and discovered_rooms >= total_rooms and boss_defeated
+
 static func format_gate_hint(gate: String) -> String:
 	var requirements := PackedStringArray()
 	for requirement in gate.split("/"):
@@ -111,7 +114,7 @@ func _refresh() -> void:
 		var boss_status := Label.new()
 		var boss_id := str(region.get("boss_id", ""))
 		if not boss_id.is_empty():
-			var region_complete := visited and found == rooms and RegionProgression.is_boss_defeated(boss_id)
+			var region_complete := is_region_fully_cleared(visited, found, rooms, RegionProgression.is_boss_defeated(boss_id))
 			boss_status.text = "REGIÃO 100%" if region_complete else ("CHEFE DERROTADO" if RegionProgression.is_boss_defeated(boss_id) else "CHEFE PENDENTE")
 			boss_status.modulate = Color(0.55, 0.95, 0.68) if RegionProgression.is_boss_defeated(boss_id) else Color(0.92, 0.72, 0.48)
 			boss_status.custom_minimum_size.x = 150
