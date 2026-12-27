@@ -14,6 +14,17 @@ func _run() -> void:
 	assert(is_equal_approx(ordinary_shape.scale.x, 1.0),
 		"Without Resonance, memory shard pickup radius must remain standard")
 
+	# A shard already in the room must react when Resonance is unlocked later.
+	RegionProgression.unlocked_abilities.append("Ressonância")
+	await process_frame
+	assert(is_equal_approx(ordinary_shape.scale.x, ordinary_shard.resonance_radius_multiplier),
+		"Existing memory shards must gain the expanded pickup radius after Resonance unlocks")
+	assert(ordinary_shard.get_node("ResonanceHalo").visible,
+		"Existing memory shards must show the Resonance halo after the ability is unlocked")
+	RegionProgression.unlocked_abilities.erase("Ressonância")
+	await process_frame
+	assert(is_equal_approx(ordinary_shape.scale.x, 1.0) and not ordinary_shard.get_node("ResonanceHalo").visible,
+		"Removing Resonance in a reset/test state must restore the standard pickup field")
 	RegionProgression.unlocked_abilities.append("Ressonância")
 	var resonant_shard := packed.instantiate() as MemoryShard
 	root.add_child(resonant_shard)
@@ -37,6 +48,7 @@ func _run() -> void:
 	assert(not resonant_shard.monitoring, "Collected shards should stop monitoring new overlaps")
 	collector.queue_free()
 	RegionProgression.unlocked_abilities.erase("Ressonância")
+	ordinary_shard.queue_free()
 
 	# A real player receives one healing charge, and the pickup cannot exceed the cap.
 	var player_scene := load("res://scenes/player.tscn") as PackedScene
