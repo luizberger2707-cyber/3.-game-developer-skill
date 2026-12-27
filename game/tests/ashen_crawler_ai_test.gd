@@ -214,6 +214,14 @@ func _run() -> void:
 	root.add_child(anchor_guard)
 	await process_frame
 	anchor_guard.direction = -1
+	anchor_guard.global_position = Vector2.ZERO
+	anchor_guard.target = player
+	player.global_position = Vector2(80, 0)
+	anchor_guard.anchor_guard_cooldown_timer = 0.0
+	anchor_guard._try_start_anchor_guard()
+	assert(anchor_guard.anchor_guard_windup_timer > 0.0,
+		"Anchor Guard should telegraph its shield when Veyr approaches")
+	anchor_guard.anchor_guard_windup_timer = 0.0
 	anchor_guard.anchor_guard_timer = 0.3
 	var shielded_health := anchor_guard.health
 	anchor_guard.take_damage(1, 1)
