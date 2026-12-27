@@ -21,6 +21,7 @@ var unlocked_abilities: Array[String] = []
 var defeated_bosses: Array[String] = []
 var discovered_rooms: Dictionary = {}
 var discovered_secrets: Array[String] = []
+var pending_secret_rewards: Dictionary = {}
 var exploration_milestones: Dictionary = {}
 var carried_health: int = 6
 var carried_heal_charges: int = 1
@@ -36,6 +37,7 @@ func _ready() -> void:
 	for starting_ability in START_ABILITIES:
 		unlocked_abilities.append(str(starting_ability))
 	load_progress()
+	call_deferred("_deliver_pending_secret_rewards")
 
 func _load_manifest() -> void:
 	if not FileAccess.file_exists(MANIFEST_PATH):
@@ -262,14 +264,31 @@ func discover_secret(secret_id: String, currency_reward: int = 0, item_id: Strin
 	if normalized_id.is_empty() or discovered_secrets.has(normalized_id):
 		return false
 	discovered_secrets.append(normalized_id)
+	pending_secret_rewards[normalized_id] = {
+		"currency": maxi(0, currency_reward),
+		"item_id": item_id.strip_edges()
+	}
+	# Persist the discovery and its undelivered reward together. A restart can
+	# safely resume delivery instead of permanently losing the cache contents.
 	save_progress()
-	if currency_reward > 0:
-		QuestManager.add_currency(currency_reward)
-	if not item_id.strip_edges().is_empty():
-		QuestManager.add_item(item_id, 1)
-	QuestManager.report_event("secret_cache")
-	secret_discovered.emit(normalized_id, maxi(0, currency_reward), item_id.strip_edges())
+	_deliver_pending_secret_rewards()
 	return true
+
+func _deliver_pending_secret_rewards() -> void:
+	for secret_id in pending_secret_rewards.keys().duplicate():
+		var reward: Dictionary = pending_secret_rewards[secret_id]
+		var currency_amount := maxi(0, int(reward.get("currency", 0)))
+		var item_id := str(reward.get("item_id", "")).strip_edges()
+		QuestManager.grant_reward_once(
+			"secret_cache:" + str(secret_id),
+			currency_amount,
+			item_id,
+			1 if not item_id.is_empty() else 0
+		)
+		pending_secret_rewards.erase(secret_id)
+		save_progress()
+		QuestManager.report_event("secret_cache")
+		secret_discovered.emit(str(secret_id), currency_amount, item_id)
 
 func is_secret_discovered(secret_id: String) -> bool:
 	return discovered_secrets.has(secret_id.strip_edges())
@@ -354,6 +373,7 @@ func save_progress() -> void:
 	config.set_value("world", "defeated_bosses", defeated_bosses)
 	config.set_value("world", "discovered_rooms", discovered_rooms)
 	config.set_value("world", "discovered_secrets", discovered_secrets)
+	config.set_value("world", "pending_secret_rewards", pending_secret_rewards)
 	config.set_value("world", "exploration_milestones", exploration_milestones)
 	config.set_value("player", "health", carried_health)
 	config.set_value("player", "heal_charges", carried_heal_charges)
@@ -443,6 +463,8 @@ func load_progress() -> void:
 					clean_milestones.append(milestone)
 			if not clean_milestones.is_empty():
 				exploration_milestones[str(region_id)] = clean_milestones
+	var saved_pending_secret_rewards: Variant = config.get_value("world", "pending_secret_rewards", {})
+	pending_secret_rewards = saved_pending_secret_rewards if saved_pending_secret_rewards is Dictionary else {}
 	var saved_secrets: Variant = config.get_value("world", "discovered_secrets", [])
 	discovered_secrets.clear()
 	if saved_secrets is Array:

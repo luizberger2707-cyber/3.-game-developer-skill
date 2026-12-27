@@ -12,6 +12,7 @@ var catalog: Dictionary = {}
 var quest_states: Dictionary = {}
 var currency: int = 0
 var inventory: Dictionary = {}
+var applied_reward_ids: Array[String] = []
 
 func _ready() -> void:
 	_load_catalog()
@@ -218,6 +219,27 @@ func add_currency(amount: int) -> int:
 	currency_changed.emit(currency)
 	return currency
 
+func grant_reward_once(reward_id: String, currency_amount: int = 0, item_id: String = "", item_amount: int = 1) -> bool:
+	var normalized_reward_id := reward_id.strip_edges()
+	var normalized_item_id := item_id.strip_edges()
+	if normalized_reward_id.is_empty() or applied_reward_ids.has(normalized_reward_id):
+		return false
+	var safe_currency := maxi(0, currency_amount)
+	var safe_item_amount := maxi(0, item_amount) if not normalized_item_id.is_empty() else 0
+	currency += safe_currency
+	var item_total := int(inventory.get(normalized_item_id, 0))
+	if safe_item_amount > 0:
+		item_total += safe_item_amount
+		inventory[normalized_item_id] = item_total
+	applied_reward_ids.append(normalized_reward_id)
+	# Reward receipt and its contents share one journal save, making retries safe.
+	save_progress()
+	if safe_item_amount > 0:
+		inventory_changed.emit(normalized_item_id, safe_item_amount, item_total)
+	if safe_currency > 0:
+		currency_changed.emit(currency)
+	return true
+
 func claim_quest(quest_id: String) -> bool:
 	if get_quest_status(quest_id) != "ready_to_claim":
 		return false
@@ -299,6 +321,7 @@ func save_progress() -> void:
 	config.set_value("quests", "states", quest_states)
 	config.set_value("economy", "currency", currency)
 	config.set_value("economy", "inventory", inventory)
+	config.set_value("economy", "applied_reward_ids", applied_reward_ids)
 	var error := config.save(save_path)
 	if error != OK:
 		push_warning("Could not save quest progress: %s" % error)
@@ -312,6 +335,13 @@ func load_progress() -> void:
 	currency = maxi(0, int(config.get_value("economy", "currency", 0)))
 	var saved_inventory: Variant = config.get_value("economy", "inventory", {})
 	inventory = saved_inventory if saved_inventory is Dictionary else {}
+	var saved_reward_ids: Variant = config.get_value("economy", "applied_reward_ids", [])
+	applied_reward_ids.clear()
+	if saved_reward_ids is Array:
+		for reward_id in saved_reward_ids:
+			var normalized_reward_id := str(reward_id).strip_edges()
+			if not normalized_reward_id.is_empty() and not applied_reward_ids.has(normalized_reward_id):
+				applied_reward_ids.append(normalized_reward_id)
 	for quest_id in quest_states.keys():
 		if get_quest_definition(str(quest_id)).is_empty():
 			quest_states.erase(quest_id)
