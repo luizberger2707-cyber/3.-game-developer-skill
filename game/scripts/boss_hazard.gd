@@ -89,8 +89,8 @@ func configure_for_phase(phase_value: int) -> void:
 	telegraph_duration = telegraph_for_phase(base_telegraph_duration, phase_number)
 	scale = Vector2(width_scale_for_phase(phase_number) * move_width_scale, 1.0)
 
-func configure_sequence(index: int) -> void:
-	elapsed = -sequence_delay_for_move(name, index)
+func configure_sequence(move_name: String, index: int) -> void:
+	elapsed = -sequence_delay_for_move(move_name, index)
 
 
 func _ready() -> void:
