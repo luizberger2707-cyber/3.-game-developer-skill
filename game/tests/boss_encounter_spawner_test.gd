@@ -97,6 +97,8 @@ func _run() -> void:
 	# are applied; neither controller may overwrite the restored victory HUD.
 	var previously_unlocked := RegionProgression.unlocked_abilities.has("Gancho de Esporos")
 	RegionProgression.defeated_bosses.append(BOSS_ID)
+	# Simulate an interrupted victory callback: defeat reached disk, ability reward did not.
+	RegionProgression.unlocked_abilities.erase("Gancho de Esporos")
 	var cleared_forest := forest_scene.instantiate() as Node2D
 	root.add_child(cleared_forest)
 	await process_frame
@@ -106,6 +108,8 @@ func _run() -> void:
 		"Emerald Forest must preserve the completed guardian label after initialization.")
 	assert((cleared_forest.get_node("HUD/Quest") as Label).text == "HABILIDADE DESBLOQUEADA: GANCHO DE ESPOROS",
 		"Emerald Forest must preserve its unlocked ability status after initialization.")
+	assert(RegionProgression.unlocked_abilities.has("Gancho de Esporos"),
+		"Restoring a defeated guardian must recover its ability if the victory callback was interrupted.")
 	cleared_forest.queue_free()
 	await process_frame
 	RegionProgression.defeated_bosses.erase(BOSS_ID)
@@ -116,6 +120,8 @@ func _run() -> void:
 	var previously_had_abyss_boss := RegionProgression.defeated_bosses.has(ABYSS_BOSS_ID)
 	var previously_had_tide_ability := RegionProgression.unlocked_abilities.has("Pulso de Maré")
 	RegionProgression.defeated_bosses.append(ABYSS_BOSS_ID)
+	# Repeat the interrupted-reward scenario for the AdventureRegion controller.
+	RegionProgression.unlocked_abilities.erase("Pulso de Maré")
 	var abyss_scene := load("res://scenes/regions/sunken_abyss.tscn") as PackedScene
 	assert(abyss_scene != null, "Sunken Abyss scene must load for completed encounter restoration.")
 	var cleared_abyss := abyss_scene.instantiate() as Node2D
@@ -127,6 +133,8 @@ func _run() -> void:
 		"AdventureRegion must preserve the completed guardian label after initialization.")
 	assert((cleared_abyss.get_node("HUD/Quest") as Label).text == "HABILIDADE DESBLOQUEADA: PULSO DE MARÉ",
 		"AdventureRegion must preserve its unlocked ability status after initialization.")
+	assert(RegionProgression.unlocked_abilities.has("Pulso de Maré"),
+		"AdventureRegion must recover its guardian ability from the persisted defeat state.")
 	cleared_abyss.queue_free()
 	await process_frame
 	if not previously_had_abyss_boss:
