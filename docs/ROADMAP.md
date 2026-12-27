@@ -247,3 +247,10 @@ All 15 canonical regions now have a scene file in the repository (Ashen Kingdom 
 - [x] Add progression smoke assertions for room totals and discovery percentage.
 - [ ] Add room-boundary discovery triggers for every authored room; current scenes record their entry room only.
 - [ ] Validate map layout and input behavior in a running Godot client; CI/runtime verification is pending.
+
+
+## World map integration follow-up — 2026-12-27
+- [x] Ensure the shared world map overlay is also created in the Emerald Forest scene controller (RegionWorld).
+- [x] Consume the M key consistently whether opening or closing the map.
+- [x] List canonical main routes and shortcuts in the map, showing whether their ability requirements are currently satisfied.
+- [ ] Build spatially accurate room boundaries and reveal triggers after the level layouts are authored; the current two playable regions are still continuous prototype spaces.
