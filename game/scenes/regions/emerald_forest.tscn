@@ -133,6 +133,7 @@ start_position = Vector2(0, -90)
 position = Vector2(830, 294)
 script = ExtResource("3_boss_spawner")
 boss_id = "thornmother_vire"
+unlock_ability = "Gancho de Esporos"
 spawn_offset = Vector2.ZERO
 
 [node name="AbyssGate" parent="." instance=ExtResource("7_gate")]
