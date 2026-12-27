@@ -86,3 +86,5 @@ This repository contains a growing playable foundation and connected progression
 - Boss projectiles now spawn ahead along their committed aim vector, including upward and diagonal shots, rather than always appearing at the boss's horizontal side.
 - Projectile visuals now rotate to match their travel direction, including signature returns; parried shots keep their distinct spinning cyan effect.
 - Boss projectiles are consumed by solid level geometry on both outbound and return paths; returning shots pass through Veyr without damage but cannot travel through walls.
+
+- A completed three-hit melee combo now breaks the active or winding-up shields of Sky Sentinel and Anchor Guard, opening a short stagger window; ordinary strikes and dash strikes still respect their guard rules.
