@@ -902,6 +902,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		attack_area.set_deferred("monitoring", false)
 		warning.visible = false
 		defeated.emit(boss_id, str(definition.reward))
+		RegionProgression.mark_boss_defeated(boss_id)
 		QuestManager.report_boss_defeated(boss_id)
 		queue_free()
 		return
