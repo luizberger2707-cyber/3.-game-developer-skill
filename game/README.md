@@ -48,6 +48,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - Activating a Shrine restores all health and healing charges, grants a brief protection window, and saves a respawn point. Entering a new region also establishes its entrance as a fallback checkpoint until its Shrine is activated.
 - Checkpoint locations persist across scene changes and save/load; player state, region progression, quest progress and collected evidence are saved in separate `user://` configuration files.
 - HUD displays health, healing charges, quest status and boss health.
+- Boss encounter spawners subscribe to guardian signals before adding the boss to the scene tree, so the HUD receives the initial health value as soon as the encounter loads.
 
 ## Automated validation
 GitHub Actions runs Godot 4.3 headlessly to import the project and launch the main scene. Check the Actions tab for the latest run. A successful headless run checks project loading and startup; it does not replace hands-on testing of controls, timing, balance, and level traversal.
