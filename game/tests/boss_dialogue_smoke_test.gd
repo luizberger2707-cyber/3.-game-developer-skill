@@ -61,6 +61,8 @@ func _run_tests() -> void:
 	assert(clone_positions[1] == Vector2(525.0, 120.0), "Second clone should flank the target on the right")
 	assert(FracturedBoss.veyr_clone_positions(Vector2.ZERO, 0).is_empty(), "Zero requested clones should produce no positions")
 	assert(FracturedBoss.veyr_clone_positions(Vector2.ZERO, 5).size() == 3, "Clone count should be safely capped")
+	assert(FracturedBoss.veyr_clone_attack_destination(Vector2(400.0, 120.0), 0) == Vector2(482.0, 120.0), "Left clone should dash across the target")
+	assert(FracturedBoss.veyr_clone_attack_destination(Vector2(400.0, 120.0), 1) == Vector2(318.0, 120.0), "Right clone should dash across the target")
 	assert(FracturedBoss.copyable_player_action(true, false) == "melee", "The mimic should recognize a player melee strike")
 	assert(FracturedBoss.copyable_player_action(false, true) == "dash", "The mimic should recognize a player dash")
 	assert(FracturedBoss.copyable_player_action(true, true) == "dash", "Dash should take priority when both actions overlap")

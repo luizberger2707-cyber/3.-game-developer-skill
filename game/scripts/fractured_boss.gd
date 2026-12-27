@@ -144,6 +144,10 @@ static func veyr_clone_positions(target_position: Vector2, clone_count: int = 2)
 		positions.append(target_position + Vector2(side * ring, 0.0))
 	return positions
 
+static func veyr_clone_attack_destination(target_position: Vector2, clone_index: int) -> Vector2:
+	var side := -1.0 if clone_index % 2 == 0 else 1.0
+	return target_position + Vector2(-side * 82.0, 0.0)
+
 static func copyable_player_action(attack_active: bool, dash_active: bool) -> String:
 	if dash_active:
 		return "dash"
@@ -534,15 +538,18 @@ func _spawn_veyr_clones() -> void:
 	var parent := get_tree().current_scene
 	if parent == null:
 		parent = get_tree().root
-	for clone_position in veyr_clone_positions(target.global_position, 2):
+	var target_position := target.global_position
+	var clone_positions := veyr_clone_positions(target_position, 2)
+	for index in range(clone_positions.size()):
 		var clone := Node2D.new()
-		clone.global_position = clone_position
 		clone.z_index = 1
 		parent.add_child(clone)
+		clone.global_position = clone_positions[index]
+		var side := -1.0 if index % 2 == 0 else 1.0
 		var clone_visual := Polygon2D.new()
 		clone_visual.polygon = visual.polygon
 		clone_visual.color = Color(0.42, 0.88, 1.0, 0.48)
-		clone_visual.scale = visual.scale
+		clone_visual.scale = Vector2(-side, 1.0)
 		clone.add_child(clone_visual)
 		var clone_area := Area2D.new()
 		clone_area.collision_layer = 0
@@ -558,13 +565,15 @@ func _spawn_veyr_clones() -> void:
 			if body.is_in_group("player") and body.has_method("take_damage"):
 				body.take_damage(1, clone.global_position)
 		)
+		var destination := veyr_clone_attack_destination(target_position, index)
 		var tween := clone.create_tween()
-		tween.tween_interval(0.34)
+		tween.tween_interval(0.34 + float(index) * 0.12)
 		tween.tween_callback(func() -> void:
 			if is_instance_valid(clone_area):
 				clone_area.set_deferred("monitoring", true)
 		)
-		tween.tween_interval(0.24)
+		tween.tween_property(clone, "global_position", destination, 0.24)
+		tween.tween_interval(0.16)
 		tween.tween_callback(clone.queue_free)
 
 func _spawn_mirror_afterimage() -> void:
