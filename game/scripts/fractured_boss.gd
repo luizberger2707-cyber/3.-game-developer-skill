@@ -228,6 +228,13 @@ static func mirror_step_destination(boss_position: Vector2, target_position: Vec
 	var forward := 1.0 if direction >= 0 else -1.0
 	return target_position + Vector2(forward * 105.0, 0.0)
 
+static func signature_mirror_step_destination(boss_identifier: String, move_name: String, target_position: Vector2, direction: int, phase_number: int) -> Vector2:
+	if boss_identifier == "anchorless" and move_name == "unstable_shift":
+		var shift_distance := 145.0 + 18.0 * float(clampi(phase_number - 1, 0, 3))
+		var forward := 1.0 if direction >= 0 else -1.0
+		return target_position + Vector2(forward * shift_distance, 0.0)
+	return mirror_step_destination(Vector2.ZERO, target_position, direction)
+
 static func move_family(move_name: String) -> String:
 	var move := move_name.to_lower()
 	if _contains_any(move, ["charge", "dive", "dash", "burrow", "roll", "hop"]):
@@ -578,7 +585,7 @@ func _activate_attack() -> void:
 		visual.scale.x = float(facing)
 	if is_mirror_step_move(current_move) and target != null and is_instance_valid(target):
 		_spawn_mirror_afterimage()
-		global_position = mirror_step_destination(global_position, target.global_position, facing)
+		global_position = signature_mirror_step_destination(boss_id, current_move, target.global_position, facing, phase)
 		facing = -facing
 		visual.scale.x = float(facing)
 	state = "attack"
