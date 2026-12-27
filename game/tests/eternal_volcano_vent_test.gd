@@ -24,6 +24,7 @@ func _run() -> void:
 	player.invulnerability_timer = 0.0
 	var initial_health := player.health
 	vent.activate()
+	await physics_frame
 	assert(vent.armed and vent.monitoring, "Activation must arm the damage zone")
 	vent._on_body_entered(player)
 	assert(player.health == initial_health - vent.damage,
