@@ -21,12 +21,12 @@ var _resonance_active: bool = false
 func _ready() -> void:
 	_base_y = position.y
 	body_entered.connect(_on_body_entered)
+	RegionProgression.ability_unlocked.connect(_on_ability_unlocked)
 	_update_resonance_state(true)
 
 func _process(delta: float) -> void:
 	if taken:
 		return
-	_update_resonance_state()
 	_idle_time += delta
 	position.y = _base_y + sin(_idle_time * idle_pulse_speed) * idle_bob_height
 	visual.rotation = sin(_idle_time * idle_pulse_speed * 0.55) * 0.08
@@ -35,6 +35,10 @@ func _process(delta: float) -> void:
 		var pulse := 1.0 + (sin(_idle_time * idle_pulse_speed) + 1.0) * 0.045
 		resonance_halo.scale = Vector2.ONE * pulse
 
+
+func _on_ability_unlocked(ability_id: String) -> void:
+	if ability_id == "Ressonância":
+		_update_resonance_state(true)
 
 func _update_resonance_state(force: bool = false) -> void:
 	var unlocked := RegionProgression.unlocked_abilities.has("Ressonância")
