@@ -58,7 +58,7 @@ def root_script_path(scene_text: str) -> str:
     resources = {
         resource_id: path
         for path, resource_id in re.findall(
-            r'^\\[ext_resource type="Script" path="res://([^"]+)" id="([^"]+)"\\]    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+            r'^\[ext_resource type="Script" path="res://([^"]+)" id="([^"]+)"\]    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     regions = {str(item["id"]): item for item in manifest.get("regions", [])}
     main_links: dict[str, list[str]] = {region_id: [] for region_id in regions}
     for link in manifest.get("links", []):
@@ -127,13 +127,13 @@ if __name__ == "__main__":
         )
     }
     root = re.search(
-        r'^\\[node name="[^"]+" type="Node2D"[^\\]]*\\](.*?)(?=^\\[node |\\Z)',
+        r'^\[node name="[^"]+" type="Node2D"[^\]]*\](.*?)(?=^\[node |\Z)',
         scene_text,
         re.MULTILINE | re.DOTALL,
     )
     if root is None:
         return ""
-    reference = re.search(r'^script = ExtResource\\("([^"]+)"\\)    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    reference = re.search(r'^script = ExtResource\("([^"]+)"\)    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     regions = {str(item["id"]): item for item in manifest.get("regions", [])}
     main_links: dict[str, list[str]] = {region_id: [] for region_id in regions}
     for link in manifest.get("links", []):
@@ -178,7 +178,7 @@ if __name__ == "__main__":
 
 def method_body(script_text: str, method_name: str) -> str:
     match = re.search(
-        rf"^func {re.escape(method_name)}\\([^\\n]*\\).*?(?=^func |\\Z)",
+        rf"^func {re.escape(method_name)}\([^\n]*\).*?(?=^func |\Z)",
         script_text,
         re.MULTILINE | re.DOTALL,
     )
