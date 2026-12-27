@@ -3,6 +3,8 @@ class_name AshenCrawler
 
 signal defeated
 
+enum AttackState { READY, WINDUP, LUNGE, RECOVERY }
+
 @export var max_health: int = 3
 @export var move_speed: float = 48.0
 @export var patrol_range: float = 105.0
@@ -12,6 +14,12 @@ signal defeated
 @export var lose_target_range: float = 340.0
 @export var chase_speed: float = 96.0
 @export var engage_distance: float = 44.0
+@export var attack_range: float = 68.0
+@export var attack_windup: float = 0.32
+@export var attack_lunge_duration: float = 0.18
+@export var attack_recovery: float = 0.42
+@export var attack_cooldown: float = 1.15
+@export var attack_lunge_speed: float = 240.0
 @export var knockback_recovery: float = 0.16
 
 var health: int = 3
@@ -20,6 +28,9 @@ var start_x: float = 0.0
 var target: Node2D
 var hurt_flash_timer: float = 0.0
 var knockback_timer: float = 0.0
+var attack_state: AttackState = AttackState.READY
+var attack_timer: float = 0.0
+var attack_cooldown_timer: float = 0.0
 
 @onready var visual: Polygon2D = $Visual
 
@@ -30,6 +41,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_target_state(get_tree().get_first_node_in_group("player") as Node2D)
+	attack_cooldown_timer = maxf(attack_cooldown_timer - delta, 0.0)
+	if is_instance_valid(target) and knockback_timer <= 0.0 and attack_state == AttackState.READY and attack_cooldown_timer <= 0.0:
+		if global_position.distance_to(target.global_position) <= attack_range:
+			_start_attack()
 	if knockback_timer > 0.0 or not is_on_floor():
 		velocity.y = minf(velocity.y + gravity * delta, 900.0)
 	else:
@@ -39,7 +54,9 @@ func _physics_process(delta: float) -> void:
 		knockback_timer = maxf(knockback_timer - delta, 0.0)
 		velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 	else:
-		if is_instance_valid(target):
+		if _advance_attack_state(delta):
+			pass
+		elif is_instance_valid(target):
 			direction = 1 if target.global_position.x > global_position.x else -1
 			velocity.x = _chase_velocity(target.global_position)
 		else:
@@ -53,6 +70,35 @@ func _physics_process(delta: float) -> void:
 	hurt_flash_timer = maxf(hurt_flash_timer - delta, 0.0)
 	if hurt_flash_timer <= 0.0:
 		visual.modulate = Color.WHITE
+
+func _start_attack() -> void:
+	attack_state = AttackState.WINDUP
+	attack_timer = attack_windup
+	velocity.x = 0.0
+	visual.modulate = Color(1.0, 0.78, 0.28, 1.0)
+
+func _advance_attack_state(delta: float) -> bool:
+	if attack_state == AttackState.READY:
+		return false
+	attack_timer = maxf(attack_timer - delta, 0.0)
+	match attack_state:
+		AttackState.WINDUP:
+			velocity.x = 0.0
+			if attack_timer <= 0.0:
+				attack_state = AttackState.LUNGE
+				attack_timer = attack_lunge_duration
+		AttackState.LUNGE:
+			velocity.x = float(direction) * attack_lunge_speed
+			if attack_timer <= 0.0:
+				attack_state = AttackState.RECOVERY
+				attack_timer = attack_recovery
+				attack_cooldown_timer = attack_cooldown
+		AttackState.RECOVERY:
+			velocity.x = 0.0
+			if attack_timer <= 0.0:
+				attack_state = AttackState.READY
+				visual.modulate = Color.WHITE
+	return true
 
 func _chase_velocity(target_position: Vector2) -> float:
 	var horizontal_distance := target_position.x - global_position.x
