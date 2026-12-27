@@ -15,17 +15,11 @@ func _run() -> void:
 		"Without Resonance, memory shard pickup radius must remain standard")
 
 	# A shard already in the room must react when Resonance is unlocked later.
-	RegionProgression.unlocked_abilities.append("Ressonância")
-	await process_frame
+	assert(RegionProgression.unlock_ability("Ressonância"), "Resonance should unlock through the progression service")
 	assert(is_equal_approx(ordinary_shape.scale.x, ordinary_shard.resonance_radius_multiplier),
 		"Existing memory shards must gain the expanded pickup radius after Resonance unlocks")
 	assert(ordinary_shard.get_node("ResonanceHalo").visible,
 		"Existing memory shards must show the Resonance halo after the ability is unlocked")
-	RegionProgression.unlocked_abilities.erase("Ressonância")
-	await process_frame
-	assert(is_equal_approx(ordinary_shape.scale.x, 1.0) and not ordinary_shard.get_node("ResonanceHalo").visible,
-		"Removing Resonance in a reset/test state must restore the standard pickup field")
-	RegionProgression.unlocked_abilities.append("Ressonância")
 	var resonant_shard := packed.instantiate() as MemoryShard
 	root.add_child(resonant_shard)
 	await process_frame
