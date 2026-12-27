@@ -76,3 +76,4 @@ This repository contains a growing playable foundation and connected progression
 - Ranged boss attacks also commit to their predicted aim when the warning begins; changing direction during the tell can evade the shot instead of making it turn at launch.
 - Boss projectiles now spawn ahead along their committed aim vector, including upward and diagonal shots, rather than always appearing at the boss's horizontal side.
 - Projectile visuals now rotate to match their travel direction, including signature returns; parried shots keep their distinct spinning cyan effect.
+- Boss projectiles are consumed by solid level geometry on both outbound and return paths; returning shots pass through Veyr without damage but cannot travel through walls.
