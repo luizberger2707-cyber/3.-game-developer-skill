@@ -33,6 +33,7 @@ func _run() -> void:
 		"Spawner should forward phase changes so the region HUD can announce boss escalation.")
 	assert(spawner.boss.get_node_or_null("PhaseTransitionRing") is Line2D,
 		"A phase transition should create a readable expanding visual ring.")
+	spawner.boss.phase_transitioning = false
 	spawner.boss.health = 1
 	spawner.boss.take_damage(1, 1)
 	assert(observed.defeated, "Spawner should continue forwarding the boss defeat signal")
