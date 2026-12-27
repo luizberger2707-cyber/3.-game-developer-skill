@@ -28,8 +28,18 @@ func _run() -> void:
 	progression.room_discovered.connect(func(found_region: String, found_room: String) -> void:
 		room_events.append(found_region + ":" + found_room)
 	)
+	var original_currency := QuestManager.currency
+	var exploration_rewards: Array[int] = []
+	progression.exploration_rewarded.connect(func(found_region: String, found_room: String, fragments: int) -> void:
+		assert(found_region == "ashen" and found_room == "Pórtico do Despertar")
+		exploration_rewards.append(fragments)
+	)
 	assert(not progression.is_room_discovered("ashen", "Pórtico do Despertar"))
 	assert(progression.discover_room("ashen", "Pórtico do Despertar"))
+	assert(QuestManager.currency == original_currency + RegionProgression.ROOM_DISCOVERY_FRAGMENT_REWARD,
+		"First-time room discovery should grant its fragment reward.")
+	assert(exploration_rewards == [RegionProgression.ROOM_DISCOVERY_FRAGMENT_REWARD],
+		"First-time room discovery should emit exactly one reward event.")
 	assert(room_events == ["ashen:Pórtico do Despertar"],
 		"A newly discovered room should emit one notification with its region and canonical name.")
 	assert(progression.is_room_discovered("ashen", "Pórtico do Despertar"))
@@ -43,6 +53,9 @@ func _run() -> void:
 	assert(progression.world_discovery_percentage() > 0)
 	assert(progression.world_discovery_percentage() < 100)
 	assert(not progression.discover_room("ashen", "Pórtico do Despertar"), "Room discovery must be idempotent")
+	assert(QuestManager.currency == original_currency + RegionProgression.ROOM_DISCOVERY_FRAGMENT_REWARD,
+		"Re-discovering a room must never farm duplicate fragments.")
+	assert(exploration_rewards.size() == 1, "A discovered room must only pay its reward once.")
 	assert(room_events.size() == 1, "Re-entering a discovered room must not repeat its discovery notification.")
 	assert(not progression.discover_room("ashen", "Sala inexistente"), "Unknown rooms must not be recorded")
 	assert(not progression.discover_room("unknown_region", "Pórtico do Despertar"), "Unknown regions must not be recorded")
@@ -95,6 +108,8 @@ func _run() -> void:
 	assert(restored.has_visited("emerald_forest"), "Visited regions must survive a save/load cycle")
 	assert(restored.is_room_discovered("ashen", "Pórtico do Despertar"), "Discovered rooms must survive a save/load cycle")
 	assert(restored.unlocked_abilities.has("Gancho de Esporos"), "Unlocked abilities must survive a save/load cycle")
+	QuestManager.currency = original_currency
+	QuestManager.save_progress()
 	print("PASS: region graph, ability gates, room metrics, persistence round-trip and isolated save data.")
 	if FileAccess.file_exists(progression.save_path):
 		DirAccess.remove_absolute(test_save_path)
