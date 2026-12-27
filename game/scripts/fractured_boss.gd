@@ -273,7 +273,6 @@ func _physics_process(delta: float) -> void:
 		echo_replay_timer -= delta
 		if echo_replay_timer <= 0.0:
 			if echo_replay_active:
-				_damage_overlapping_targets()
 				attack_area.set_deferred("monitoring", false)
 				echo_replay_active = false
 				echo_replay_timer = -1.0
@@ -282,6 +281,8 @@ func _physics_process(delta: float) -> void:
 				attack_area.set_deferred("monitoring", true)
 				echo_replay_active = true
 				echo_replay_timer = echo_replay_duration(phase)
+	if echo_replay_active:
+		_damage_overlapping_targets()
 	match state:
 		"idle":
 			velocity.x = move_toward(velocity.x, 0.0, 950.0 * delta)
