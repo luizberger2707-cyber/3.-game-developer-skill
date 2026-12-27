@@ -253,6 +253,28 @@ static func _contains_any(value: String, terms: Array) -> bool:
 static func signature_projectile_returns(boss_identifier: String, move_name: String) -> bool:
 	return boss_identifier == "salt_archivist" and move_name == "orb_return"
 
+static func can_open_orb_return_window(boss_identifier: String, move_name: String, boss_state: String, boss_defeated: bool) -> bool:
+	return boss_identifier == "salt_archivist" and move_name == "orb_return" and boss_state != "defeated" and not boss_defeated
+
+static func orb_return_vulnerability_duration() -> float:
+	return 1.35
+
+func on_signature_projectile_returned(projectile: Node) -> void:
+	if projectile == null or not is_instance_valid(projectile):
+		return
+	if not can_open_orb_return_window(boss_id, current_move, state, defeated_once):
+		return
+	# Catching its own returning orb briefly disrupts the Archivist's focus.
+	velocity.x = 0.0
+	state = "recover"
+	timer = maxf(timer, 1.05)
+	attack_cooldown = maxf(attack_cooldown, 1.0)
+	attack_area.set_deferred("monitoring", false)
+	warning.visible = false
+	hit_targets.clear()
+	_set_vulnerable(orb_return_vulnerability_duration())
+	visual.modulate = Color(0.42, 0.88, 1.0, 1.0)
+
 static func signature_projectile_count(boss_identifier: String, move_name: String) -> int:
 	if boss_identifier == "mycella_shared_crown" and move_name == "spore_orb":
 		return 3
