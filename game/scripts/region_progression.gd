@@ -174,6 +174,7 @@ func discover_secret(secret_id: String, currency_reward: int = 0, item_id: Strin
 		QuestManager.add_currency(currency_reward)
 	if not item_id.strip_edges().is_empty():
 		QuestManager.add_item(item_id, 1)
+	QuestManager.report_event("secret_cache")
 	return true
 
 func is_secret_discovered(secret_id: String) -> bool:
