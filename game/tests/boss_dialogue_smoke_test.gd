@@ -53,6 +53,8 @@ func _run_tests() -> void:
 	assert(FracturedBoss.choose_move_index(adaptive_moves, 1, 0, 500.0) == 1, "Boss should favor ranged options when player is far away")
 	assert(FracturedBoss.choose_move_index(adaptive_moves, 1, 0, 100.0) == 0, "Boss should favor rush options when player is close")
 	assert(FracturedBoss.choose_move_index(adaptive_moves, 1, 0, 100.0, "short_charge") != 0, "Boss should avoid repeating the previous move when alternatives exist")
+	assert(FracturedBoss.choose_move_index(adaptive_moves, 1, 0, 100.0, "", "rush") == 2, "Boss should vary attack families instead of repeating rush patterns")
+	assert(FracturedBoss.choose_move_index(adaptive_moves, 1, 0, 500.0, "", "ranged") != 1, "Boss should vary consecutive ranged patterns when alternatives exist")
 	assert(FracturedBoss.choose_move_index([], 1, 0, 100.0) == 0, "Empty adaptive moveset should safely return zero")
 	assert(FracturedBoss.idle_reposition_velocity("ranged", 100.0, 1.0, 200.0) < 0.0, "Ranged boss should create space from a nearby player on its right")
 	assert(FracturedBoss.idle_reposition_velocity("area", 120.0, -1.0, 200.0) > 0.0, "Area boss should create space from a nearby player on its left")
