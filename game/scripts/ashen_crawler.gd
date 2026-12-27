@@ -247,6 +247,18 @@ func _try_start_sentinel_guard() -> void:
 static func is_front_guard_hit(enemy_facing: int, incoming_attack_direction: int) -> bool:
 	return signi(incoming_attack_direction) == -signi(enemy_facing) and enemy_facing != 0
 
+static func dash_strike_is_blocked(sentinel_guard_active: bool, anchor_guard_active: bool, enemy_facing: int, attack_direction: int) -> bool:
+	return sentinel_guard_active or (anchor_guard_active and is_front_guard_hit(enemy_facing, attack_direction))
+
+func can_receive_dash_strike(attack_direction: int) -> bool:
+	return not dash_strike_is_blocked(
+		sentinel_guard_timer > 0.0,
+		anchor_guard_timer > 0.0,
+		direction,
+		attack_direction
+	)
+
+
 func _try_start_anchor_guard() -> void:
 	if String(name) != "AnchorGuard" or not is_instance_valid(target):
 		return
