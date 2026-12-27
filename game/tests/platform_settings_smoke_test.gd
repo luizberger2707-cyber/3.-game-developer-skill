@@ -15,6 +15,9 @@ func _run() -> void:
   assert(not locale_manager.tr_key("settings").is_empty(),"Missing settings label for "+code)
   assert(not locale_manager.tr_key("health").is_empty(),"Missing HUD health label for "+code)
   assert(not locale_manager.tr_key("credits_title").is_empty(),"Missing credits title for "+code)
+  for map_key in ["map_title","map_close_hint","map_not_explored","map_routes","map_shortcut","map_main_route","map_open","map_sealed","map_requires","map_progress","map_rooms"]:
+   assert(not locale_manager.tr_key(map_key).is_empty(),"Missing world map translation "+map_key+" for "+code)
+  assert(not (locale_manager.tr_key("map_progress") % [2, 140, 1]).is_empty(),"World map progress format failed for "+code)
  assert(settings_manager.ACTIONS.size() == 8)
  for action in settings_manager.ACTIONS:
   assert(InputMap.has_action(action),"Missing input action: "+action)
