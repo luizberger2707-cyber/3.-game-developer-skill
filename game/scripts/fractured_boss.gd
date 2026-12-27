@@ -748,7 +748,8 @@ func _spawn_area_hazards() -> void:
 		hazard.rotation = hazard_rotation_for_move(current_move)
 		var spacing := hazard_spacing_for_phase(current_move, phase)
 		var arena_offset := signature_hazard_offset(boss_id, current_move, index, hazard_count, spacing)
-		arena_offset += verdant_stag_hazard_offset(boss_id, current_move, index, spacing)
+		if boss_id == "verdant_stag" and current_move == "root_cleansing":
+			arena_offset = verdant_stag_hazard_offset(boss_id, current_move, index, spacing)
 		hazard.global_position = Vector2(center_x, center_y) + arena_offset
 
 func _spawn_projectiles() -> void:
