@@ -7,6 +7,11 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	assert(CheckpointShrine.can_purchase_heal_charge(8, 0, 2))
+	assert(CheckpointShrine.can_purchase_heal_charge(12, 1, 2))
+	assert(not CheckpointShrine.can_purchase_heal_charge(7, 0, 2))
+	assert(not CheckpointShrine.can_purchase_heal_charge(20, 2, 2))
+	assert(not CheckpointShrine.can_purchase_heal_charge(20, 0, 0))
 	var previous_has_checkpoint := RegionProgression.has_checkpoint
 	var previous_checkpoint := RegionProgression.checkpoint_position
 	var shrine_position := Vector2(520.0, 300.0)
