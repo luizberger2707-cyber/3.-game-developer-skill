@@ -273,6 +273,7 @@ func _physics_process(delta: float) -> void:
 		echo_replay_timer -= delta
 		if echo_replay_timer <= 0.0:
 			if echo_replay_active:
+				_damage_overlapping_targets()
 				attack_area.set_deferred("monitoring", false)
 				echo_replay_active = false
 				echo_replay_timer = -1.0
@@ -432,7 +433,7 @@ func _activate_attack() -> void:
 		_:
 			attack_area.set_deferred("monitoring", true)
 	if is_echo_repeat_move(current_move) and move_family(current_move) not in ["ranged", "area"]:
-		echo_replay_timer = echo_replay_delay(phase)
+		echo_replay_timer = timer + echo_replay_delay(phase)
 		echo_replay_active = false
 
 static func hazard_rotation_for_move(move_name: String) -> float:
