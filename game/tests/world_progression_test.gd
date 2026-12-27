@@ -42,6 +42,19 @@ func _run() -> void:
 	assert(progression.unlock_ability("Gancho de Esporos"))
 	assert(progression.can_travel("emerald_forest", "sunken_abyss"))
 	assert(not progression.unlock_ability("Gancho de Esporos"), "Abilities must not be duplicated")
+	assert(not RegionProgression.gate_requirements_met("Véu de Areia / Âncora Gravitacional", []),
+		"An alternate gate remains closed when neither traversal ability is unlocked.")
+	assert(RegionProgression.gate_requirements_met("Véu de Areia / Âncora Gravitacional", ["Véu de Areia"]),
+		"Either listed traversal ability should open an alternate route.")
+	assert(RegionProgression.gate_requirements_met("Véu de Areia / Âncora Gravitacional", ["Âncora Gravitacional"]),
+		"The second listed traversal ability should also open the alternate route.")
+	assert(not RegionProgression.gate_requirements_met("Impulso", []),
+		"A single-ability gate must still require its named ability.")
+	assert(RegionProgression.gate_requirements_met("", []),
+		"An explicitly ungated link should remain open.")
+	progression.unlock_ability("Véu de Areia")
+	assert(progression.can_travel("bone_desert", "frozen_mountains"),
+		"The Bone Desert shortcut should accept either listed traversal ability.")
 	assert(not progression.can_travel("ashen", "sunken_abyss"), "Travel must follow an explicit graph edge")
 	assert(progression.travel_to("emerald_forest"))
 	assert(progression.current_region == "emerald_forest")
