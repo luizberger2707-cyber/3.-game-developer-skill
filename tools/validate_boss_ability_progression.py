@@ -61,6 +61,15 @@ def main() -> None:
         if str(link.get("type", "")) == "main":
             main_links[str(link["from"])].append(str(link.get("gate", "")).strip())
 
+    # Reward handlers must verify that the defeated encounter belongs to this region.
+    for script_name in ("adventure_region.gd", "region_world.gd"):
+        script_path = GAME / "scripts" / script_name
+        assert script_path.is_file(), f"Missing regional boss handler: {script_path}"
+        handler_text = script_path.read_text(encoding="utf-8")
+        assert "if defeated_id != boss_spawner.boss_id:" in handler_text, (
+            f"{script_name}: boss reward handler must reject mismatched boss identities"
+        )
+
     checked = 0
     for region_id in regions:
         outgoing = main_links[region_id]
