@@ -34,6 +34,13 @@ func _ready() -> void:
 	quest_label.text = "MISSÃO: encontre a Memória Cristalina"
 	message_label.text = "Fale com o Ancião usando E."
 	_load_progress()
+	if RegionProgression.is_boss_defeated("ashen_warden") and not boss_defeated:
+		boss_defeated = true
+		if is_instance_valid(boss):
+			boss.queue_free()
+		boss = null
+		boss_label.text = "GUARDIÃO DAS CINZAS — DERROTADO"
+		quest_label.text = "MISSÃO CONCLUÍDA: o caminho adiante está aberto"
 	var first_rooms: Variant = RegionProgression.region_data("ashen").get("rooms", [])
 	if first_rooms is Array and not first_rooms.is_empty():
 		RegionProgression.discover_room("ashen", str(first_rooms[0]))
