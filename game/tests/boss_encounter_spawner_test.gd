@@ -10,6 +10,12 @@ func _run() -> void:
 		"Boss HUD formatting must clamp health to its configured maximum.")
 	assert(AdventureRegion.boss_health_label_text("Guardian", -2, 10) == "Guardian  " + "□ ".repeat(10),
 		"Boss HUD formatting must safely clamp negative health.")
+	assert(RegionWorld.boss_health_label_text(8, 10) == "THORNMOTHER VIRE  " + "■ ".repeat(8) + "□ ".repeat(2),
+		"Emerald Forest boss HUD must display initial health without waiting for a damage signal.")
+	assert(RegionWorld.boss_health_label_text(12, 10) == "THORNMOTHER VIRE  " + "■ ".repeat(10),
+		"Emerald Forest boss HUD must clamp health to its maximum.")
+	assert(RegionWorld.boss_health_label_text(-2, 10) == "THORNMOTHER VIRE  " + "□ ".repeat(10),
+		"Emerald Forest boss HUD must clamp negative health.")
 	const BOSS_ID := "thornmother_vire"
 	RegionProgression.defeated_bosses.erase(BOSS_ID)
 	var spawner := BossEncounterSpawner.new()

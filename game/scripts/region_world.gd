@@ -43,6 +43,10 @@ func _ready() -> void:
 	_on_health_changed(player.health, player.max_health)
 	_on_charges_changed(player.heal_charges, player.max_heal_charges)
 	boss_label.text = "THORNMOTHER VIRE — RASTRO DA RAIZ-MÃE"
+	# Emerald Forest uses the legacy RegionWorld controller, so hydrate its HUD
+	# explicitly: the child spawner's initial signal fires before this _ready().
+	if boss_spawner.boss != null:
+		_on_boss_health_changed(boss_spawner.boss.health, boss_spawner.boss.max_health)
 	quest_label.text = "EXPLORE: encontre Aru, Vell e a Raiz-Mãe"
 	message_label.text = "A Floresta Esmeralda guarda caminhos entre as raízes."
 	if RegionProgression.has_visited(region_id):
@@ -68,8 +72,13 @@ func _on_health_changed(current: int, maximum: int) -> void:
 func _on_charges_changed(current: int, maximum: int) -> void:
 	charges_label.text = "ESSÊNCIA  " + "✦ ".repeat(current) + "· ".repeat(maximum - current)
 
+static func boss_health_label_text(current: int, maximum: int) -> String:
+	var safe_maximum := maxi(0, maximum)
+	var safe_current := clampi(current, 0, safe_maximum)
+	return "THORNMOTHER VIRE  " + "■ ".repeat(safe_current) + "□ ".repeat(safe_maximum - safe_current)
+
 func _on_boss_health_changed(current: int, maximum: int) -> void:
-	boss_label.text = "THORNMOTHER VIRE  " + "■ ".repeat(current) + "□ ".repeat(maximum - current)
+	boss_label.text = boss_health_label_text(current, maximum)
 
 func _restore_defeated_boss_state() -> void:
 	# Keep the traversal ability and completed state, but do not replay the reward toast.
