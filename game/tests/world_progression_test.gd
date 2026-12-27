@@ -80,6 +80,10 @@ func _run() -> void:
 		"Unvisited regions must not receive a full-clear status.")
 	assert(not WorldMapOverlay.is_region_fully_cleared(true, 0, 0, true),
 		"Regions without canonical room data must not be treated as completed.")
+	assert(WorldMapOverlay.format_exploration_milestone_status(0) == "MARCOS 0/4")
+	assert(WorldMapOverlay.format_exploration_milestone_status(3) == "MARCOS 3/4")
+	assert(WorldMapOverlay.format_exploration_milestone_status(9) == "MARCOS 4/4",
+		"World map milestone count should be clamped to the four available rewards.")
 	assert(WorldMapOverlay.format_gate_hint("Véu de Areia / Âncora Gravitacional") == "um destes: Véu de Areia ou Âncora Gravitacional",
 		"Map shortcut hints should explain that slash-separated abilities are alternatives.")
 	assert(WorldMapOverlay.format_gate_hint("Impulso") == "Impulso",
