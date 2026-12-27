@@ -202,6 +202,9 @@ func _handle_movement(delta: float) -> void:
 func _has_ability(ability_id: String) -> bool:
 	return RegionProgression.unlocked_abilities.has(ability_id)
 
+func has_ability(ability_id: String) -> bool:
+	return _has_ability(ability_id)
+
 
 func set_surface_friction_multiplier(multiplier: float) -> void:
 	surface_friction_multiplier = clampf(multiplier, 0.05, 1.5)
