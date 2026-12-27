@@ -95,6 +95,14 @@ func _refresh() -> void:
 		progress_label.custom_minimum_size.x = 180
 		progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(progress_label)
+		var boss_status := Label.new()
+		var boss_id := str(region.get("boss_id", ""))
+		if not boss_id.is_empty():
+			boss_status.text = "CHEFE DERROTADO" if RegionProgression.is_boss_defeated(boss_id) else "CHEFE PENDENTE"
+			boss_status.modulate = Color(0.55, 0.95, 0.68) if RegionProgression.is_boss_defeated(boss_id) else Color(0.92, 0.72, 0.48)
+			boss_status.custom_minimum_size.x = 150
+			boss_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			row.add_child(boss_status)
 		if visited:
 			var room_grid := GridContainer.new()
 			room_grid.columns = 2
