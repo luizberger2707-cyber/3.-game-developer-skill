@@ -41,6 +41,10 @@ func _on_body_entered(body: Node2D) -> void:
 	taken = true
 	set_deferred("monitoring", false)
 	collision_shape.set_deferred("disabled", true)
+	# Memory Shards restore one healing charge; Veyr's own method clamps the
+	# reward to the inventory maximum and emits the HUD update.
+	if body.has_method("add_heal_charge"):
+		body.add_heal_charge()
 	collected.emit()
 	var tween := create_tween()
 	tween.set_parallel(true)
