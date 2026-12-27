@@ -507,6 +507,8 @@ func _physics_process(delta: float) -> void:
 				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
 			elif boss_id == "dune_cartographer" and current_move == "marked_burrow":
 				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
+			elif boss_id == "mask_collector" and current_move == "short_dash":
+				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
 			elif boss_id == "leviathan_lost_port" and current_move == "current_surge":
 				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
 			else:
@@ -824,6 +826,8 @@ static func signature_attack_velocity(boss_identifier: String, move_name: String
 	var direction := 1.0 if facing_direction >= 0 else -1.0
 	if boss_identifier == "dune_cartographer" and move_name == "marked_burrow":
 		return direction * move_speed * 2.35
+	if boss_identifier == "mask_collector" and move_name == "short_dash":
+		return direction * move_speed * 2.45
 	if boss_identifier == "leviathan_lost_port" and move_name == "current_surge":
 		return direction * move_speed * 1.75
 	if boss_identifier == "drowned_bell" and move_name == "current_drift":
@@ -864,6 +868,8 @@ static func incoming_damage_multiplier(boss_identifier: String, move_name: Strin
 			return 0.75
 		if boss_identifier == "choir_hundred" and move_name == "silence_window":
 			return 0.5
+		if boss_identifier == "mask_collector" and move_name == "short_dash":
+			return 0.45
 	return 1.0
 
 func take_damage(amount: int, attack_direction: int) -> void:
