@@ -40,6 +40,8 @@ jobs:
         run: python tools/validate_world_manifest.py
       - name: Validate playable room discovery coverage
         run: python tools/validate_room_discovery.py
+      - name: Validate world map lifecycle integration
+        run: python tools/validate_world_map_integration.py
 
       - name: Import project and validate scripts
         run: |
