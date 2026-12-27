@@ -23,6 +23,8 @@ static func telegraph_duration_for_move(move_name: String) -> float:
 		return 0.88
 	if move == "current_drift":
 		return 0.84
+	if move == "delayed_mirror":
+		return 0.94
 	if move.contains("crosswind"):
 		return 0.9
 	if move.contains("lane") or move.contains("column") or move.contains("bubble"):
@@ -43,6 +45,8 @@ static func warning_color_for_move(move_name: String) -> Color:
 		return Color(0.42, 0.82, 1.0, 0.58)
 	if move == "current_drift":
 		return Color(0.22, 0.86, 0.82, 0.56)
+	if move == "delayed_mirror":
+		return Color(0.72, 0.46, 1.0, 0.58)
 	if move.contains("crosswind"):
 		return Color(0.35, 0.82, 1.0, 0.56)
 	if move.contains("column") or move.contains("bubble"):
@@ -81,6 +85,8 @@ static func sequence_delay_for_move(move_name: String, hazard_index: int) -> flo
 		return 0.18 * float(maxi(0, hazard_index))
 	if move == "current_drift":
 		return 0.28 * float(maxi(0, hazard_index))
+	if move == "delayed_mirror":
+		return 0.24 * float(maxi(0, hazard_index))
 	if move == "shockwave":
 		return 0.24 * float(maxi(0, hazard_index))
 	if hazard_index <= 0:
@@ -105,6 +111,8 @@ static func active_duration_for_move(move_name: String) -> float:
 		return 0.68
 	if move == "current_drift":
 		return 0.56
+	if move == "delayed_mirror":
+		return 0.5
 	if move.contains("lane") or move.contains("column") or move.contains("bubble"):
 		return 0.58
 	if move.contains("pulse") or move.contains("ring") or move.contains("wave"):
