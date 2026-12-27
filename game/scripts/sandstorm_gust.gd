@@ -56,9 +56,10 @@ func apply_gust(body: Node2D, delta: float) -> void:
 	var direction := wind_direction.normalized()
 	if direction == Vector2.ZERO:
 		return
-	var target := direction * wind_speed
-	body.velocity.x = move_toward(body.velocity.x, target.x, wind_acceleration * delta)
-	body.velocity.y = move_toward(body.velocity.y, target.y, wind_acceleration * delta)
+	var resistance := 0.5 if body.has_method("has_ability") and body.has_ability("Véu de Areia") else 1.0
+	var target := direction * wind_speed * resistance
+	body.velocity.x = move_toward(body.velocity.x, target.x, wind_acceleration * resistance * delta)
+	body.velocity.y = move_toward(body.velocity.y, target.y, wind_acceleration * resistance * delta)
 
 func activate_gust() -> void:
 	_set_phase(GustPhase.GUSTING)
