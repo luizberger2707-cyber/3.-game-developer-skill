@@ -475,6 +475,24 @@ static func combo_finisher_velocity(attack_direction: int, horizontal_force: flo
 static func combo_finisher_stagger(base_duration: float, multiplier: float = 1.35) -> float:
 	return clampf(base_duration * clampf(multiplier, 1.0, 1.6), 0.1, 1.4)
 
+static func aerial_combo_finisher_velocity(attack_direction: int, horizontal_force: float = 205.0, vertical_force: float = -245.0) -> Vector2:
+	var direction_sign := signi(attack_direction)
+	if direction_sign == 0:
+		direction_sign = 1
+	return Vector2(float(direction_sign) * clampf(absf(horizontal_force), 150.0, 260.0), clampf(vertical_force, -300.0, -190.0))
+
+func apply_aerial_combo_finisher(attack_direction: int) -> void:
+	if health <= 0:
+		return
+	velocity = aerial_combo_finisher_velocity(attack_direction)
+	knockback_timer = combo_finisher_stagger(knockback_recovery, 1.5)
+	attack_state = AttackState.READY
+	attack_timer = 0.0
+	attack_lunges_remaining = 0
+	attack_cooldown_timer = maxf(attack_cooldown_timer, knockback_timer)
+	hurt_flash_timer = 0.22
+	visual.modulate = Color(0.55, 0.88, 1.0, 1.0)
+
 func apply_combo_finisher(attack_direction: int) -> void:
 	if health <= 0:
 		return
