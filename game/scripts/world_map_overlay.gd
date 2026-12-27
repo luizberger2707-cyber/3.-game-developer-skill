@@ -17,7 +17,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		visible = not visible
 		if visible:
 			_refresh()
-			get_viewport().set_input_as_handled()
+		get_viewport().set_input_as_handled()
 
 func _build_ui() -> void:
 	backdrop = ColorRect.new()
@@ -86,3 +86,22 @@ func _refresh() -> void:
 		row.add_child(progress_label)
 	var percent := roundi(float(discovered_total) * 100.0 / float(room_total)) if room_total > 0 else 0
 	summary.text = "%d de %d salas descobertas  •  %d%% do mapa" % [discovered_total, room_total, percent]
+
+	var routes_heading := Label.new()
+	routes_heading.text = "ROTAS E ATALHOS"
+	routes_heading.add_theme_font_size_override("font_size", 19)
+	list.add_child(routes_heading)
+	for link: Dictionary in RegionProgression.manifest.get("links", []):
+		var from_id := str(link.get("from", ""))
+		var to_id := str(link.get("to", ""))
+		var from_name := str(RegionProgression.region_data(from_id).get("name", from_id))
+		var to_name := str(RegionProgression.region_data(to_id).get("name", to_id))
+		var route_type := "ATALHO" if str(link.get("type", "main")) == "shortcut" else "ROTA PRINCIPAL"
+		var is_open := RegionProgression.can_travel(from_id, to_id)
+		var gate := str(link.get("gate", ""))
+		var route_row := Label.new()
+		route_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		route_row.text = "%s  %s -> %s  •  %s" % [("ABERTA" if is_open else "SELADA"), from_name, to_name, route_type]
+		if not is_open and not gate.is_empty():
+			route_row.text += "  •  Requer: " + gate
+		list.add_child(route_row)
