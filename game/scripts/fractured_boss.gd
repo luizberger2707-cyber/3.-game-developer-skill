@@ -548,6 +548,10 @@ func _begin_telegraph() -> void:
 	visual.modulate = Color(1.0, 0.55, 0.25, 1.0)
 func _activate_attack() -> void:
 	hit_targets.clear()
+	if boss_id == "d0_first_automaton" and current_move == "polarity_pull" and target is CharacterBody2D:
+		var pull_target := target as CharacterBody2D
+		if pull_target.global_position.distance_to(global_position) <= 360.0:
+			pull_target.velocity = polarity_pull_velocity(pull_target.velocity, pull_target.global_position.x, global_position.x)
 	if current_move == "skill_copy":
 		skill_copy_action = copied_player_action if is_copy_memory_fresh(copied_player_action_age) else "melee"
 		copied_player_action = ""
@@ -818,6 +822,12 @@ static func signature_attack_velocity(boss_identifier: String, move_name: String
 	if boss_identifier == "ashen_warden" and move_name == "wall_charge":
 		return direction * move_speed * 2.0
 	return 0.0
+
+static func polarity_pull_velocity(current_velocity: Vector2, target_x: float, boss_x: float, pull_strength: float = 260.0) -> Vector2:
+	var direction := signf(boss_x - target_x)
+	if is_zero_approx(direction):
+		return current_velocity
+	return Vector2(move_toward(current_velocity.x, direction * pull_strength, pull_strength), current_velocity.y)
 
 static func incoming_damage_multiplier(boss_identifier: String, move_name: String, boss_state: String) -> float:
 	if boss_state == "attack":
