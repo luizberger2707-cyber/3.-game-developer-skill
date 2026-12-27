@@ -170,7 +170,7 @@ func _toggle_inventory() -> void:
 			_refresh_inventory()
 	inventory_key_was_down = key_down
 
-static func inventory_display_lines(total_currency: int, owned_items: Dictionary) -> PackedStringArray:
+static func inventory_display_lines(total_currency: int, owned_items: Dictionary, unlocked_abilities: Array = []) -> PackedStringArray:
 	var lines: PackedStringArray = ["INVENTÁRIO", "I: fechar", "Fragmentos: %d" % maxi(0, total_currency), "", "RELÍQUIAS"]
 	var item_ids: Array = owned_items.keys()
 	item_ids.sort()
@@ -185,10 +185,19 @@ static func inventory_display_lines(total_currency: int, owned_items: Dictionary
 			lines.append("%s  ×%d" % [display_name, quantity])
 	if lines.size() == 5:
 		lines.append("Nenhuma relíquia encontrada.")
+	lines.append("")
+	lines.append("HABILIDADES")
+	var abilities: Array = unlocked_abilities.duplicate()
+	abilities.sort()
+	if abilities.is_empty():
+		lines.append("Nenhuma habilidade especial desbloqueada.")
+	else:
+		for ability_id in abilities:
+			lines.append("✦ " + str(ability_id))
 	return lines
 
 func _refresh_inventory() -> void:
-	inventory_label.text = "\n".join(inventory_display_lines(QuestManager.currency, QuestManager.inventory))
+	inventory_label.text = "\n".join(inventory_display_lines(QuestManager.currency, QuestManager.inventory, RegionProgression.unlocked_abilities))
 
 func _refresh_quest_journal() -> void:
 	var lines: PackedStringArray = ["DIÁRIO DE MISSÕES", "K: fechar", "Fragmentos: %d" % QuestManager.currency]
