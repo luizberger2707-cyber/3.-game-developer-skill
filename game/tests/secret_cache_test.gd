@@ -23,7 +23,9 @@ func _run() -> void:
 	QuestManager.save_progress()
 	RegionProgression.save_progress()
 
+	assert(not QuestManager.can_start_quest("mapa_dos_escondidos"), "Nima's follow-up quest must stay locked until the first cartography quest is complete.")
 	QuestManager.quest_states["nima"] = {"status": "completed", "objectives": {}}
+	assert(QuestManager.can_start_quest("mapa_dos_escondidos"), "Completing Nima's first quest should unlock the hidden atlas quest.")
 	assert(QuestManager.start_quest("mapa_dos_escondidos"), "Nima's hidden atlas quest should start after her first cartography quest.")
 	var inventory_events: Array[String] = []
 	QuestManager.inventory_changed.connect(func(item_id: String, amount: int, total: int) -> void:
@@ -78,6 +80,10 @@ func _run() -> void:
 		"Three unique cache discoveries must complete Nima's evidence objective.")
 	assert(QuestManager.get_quest_status("mapa_dos_escondidos") == "ready_to_claim",
 		"Finding all three caches must make Nima's quest ready to claim.")
+	assert(QuestManager.claim_quest("mapa_dos_escondidos"), "Nima should accept the completed secret atlas evidence.")
+	assert(QuestManager.currency == 115, "The follow-up quest should award its 90-fragment reward in addition to the first cache reward.")
+	assert(int(QuestManager.inventory.get("secret_atlas", 0)) == 1, "Completing the hidden atlas quest should award the Secret Atlas relic.")
+	assert(QuestManager.get_quest_status("mapa_dos_escondidos") == "completed", "Claiming the atlas reward should complete the quest.")
 
 	var progression_script := load("res://scripts/region_progression.gd")
 	var restored: Variant = progression_script.new()
