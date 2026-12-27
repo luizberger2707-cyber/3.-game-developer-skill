@@ -171,6 +171,15 @@ func _all_objectives_complete(objectives: Dictionary) -> bool:
 			return false
 	return true
 
+func add_currency(amount: int) -> int:
+	var safe_amount := maxi(0, amount)
+	if safe_amount <= 0:
+		return currency
+	currency += safe_amount
+	currency_changed.emit(currency)
+	save_progress()
+	return currency
+
 func claim_quest(quest_id: String) -> bool:
 	if get_quest_status(quest_id) != "ready_to_claim":
 		return false
