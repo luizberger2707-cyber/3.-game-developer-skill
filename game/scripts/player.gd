@@ -102,16 +102,7 @@ func _physics_process(delta: float) -> void:
 	if health <= 0:
 		defeat_timer -= delta
 		if defeat_timer <= 0.0:
-			health = max_health
-			body_visual.modulate = Color.WHITE
-			heal_charges = max_heal_charges
-			global_position = checkpoint_position
-			velocity = Vector2.ZERO
-			invulnerability_timer = 1.0
-			frost_slow_timer = 0.0
-			frost_slow_multiplier = 1.0
-			health_changed.emit(health, max_health)
-			charges_changed.emit(heal_charges, max_heal_charges)
+			restore_after_defeat()
 		return
 	_update_timers(delta)
 	_toggle_quest_journal()
@@ -126,6 +117,21 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_check_attack_hits()
 
+
+func restore_after_defeat() -> void:
+	# A death respawn is a real state change: persist the refill so a quit/reload
+	# immediately afterward cannot restore the pre-death low-health snapshot.
+	health = max_health
+	body_visual.modulate = Color.WHITE
+	heal_charges = max_heal_charges
+	global_position = checkpoint_position
+	velocity = Vector2.ZERO
+	invulnerability_timer = 1.0
+	frost_slow_timer = 0.0
+	frost_slow_multiplier = 1.0
+	health_changed.emit(health, max_health)
+	charges_changed.emit(heal_charges, max_heal_charges)
+	RegionProgression.capture_player_snapshot(self)
 
 func _build_gameplay_ui() -> void:
 	var layer := CanvasLayer.new()

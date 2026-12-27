@@ -63,6 +63,29 @@ func _run() -> void:
 	RegionProgression.apply_player_state(player)
 	assert(player.checkpoint_position == shrine_spawn,
 		"Activating a shrine must replace the region-entry fallback checkpoint.")
+
+	# Death recovery must persist its restored health and essence immediately.
+	player.health = 1
+	player.heal_charges = 0
+	player.restore_after_defeat()
+	assert(player.health == player.max_health and player.heal_charges == player.max_heal_charges,
+		"Defeat recovery must refill health and healing charges.")
+	assert(RegionProgression.carried_health == player.max_health
+		and RegionProgression.carried_heal_charges == player.max_heal_charges,
+		"Defeat recovery must refresh the persistent player snapshot.")
+	var respawn_save := ConfigFile.new()
+	assert(respawn_save.load(RegionProgression.save_path) == OK,
+		"Defeat recovery must write a readable progression save.")
+	assert(int(respawn_save.get_value("player", "health", 0)) == player.max_health
+		and int(respawn_save.get_value("player", "heal_charges", 0)) == player.max_heal_charges,
+		"Saved progress must contain the post-respawn refill.")
+	RegionProgression.carried_health = 1
+	RegionProgression.carried_heal_charges = 0
+	RegionProgression.load_progress()
+	assert(RegionProgression.carried_health == player.max_health
+		and RegionProgression.carried_heal_charges == player.max_heal_charges,
+		"Post-defeat health and essence must survive a progression reload.")
+
 	RegionProgression.save_path = previous_save_path
 
 	print("PASS: checkpoints refill health and charges, protect briefly, and persist shrine/region-entry respawn positions.")
