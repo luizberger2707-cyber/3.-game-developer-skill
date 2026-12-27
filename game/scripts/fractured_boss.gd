@@ -21,6 +21,7 @@ var defeated_once: bool = false
 var phase_transitioning: bool = false
 var attack_cooldown: float = 0.0
 var vulnerability_timer: float = 0.0
+var parry_vulnerability_bonus: bool = false
 var attack_index: int = 0
 var current_move: String = ""
 var previous_move: String = ""
@@ -270,8 +271,9 @@ func on_parried_projectile_returned(projectile: Node) -> void:
 	attack_area.set_deferred("monitoring", false)
 	warning.visible = false
 	hit_targets.clear()
-	_set_vulnerable(0.85)
-	visual.modulate = Color(0.42, 0.88, 1.0, 1.0)
+	_set_vulnerable(parry_vulnerability_duration())
+	parry_vulnerability_bonus = true
+	visual.modulate = Color(0.32, 0.92, 1.0, 1.0)
 
 func on_signature_projectile_returned(projectile: Node) -> void:
 	if projectile == null or not is_instance_valid(projectile):
@@ -460,6 +462,12 @@ static func vulnerability_duration_for_move(move_name: String, pattern: String) 
 static func vulnerability_damage_multiplier() -> float:
 	return 1.5
 
+static func parry_damage_multiplier() -> float:
+	return 1.2
+
+static func parry_vulnerability_duration() -> float:
+	return 0.95
+
 func _set_vulnerable(duration: float) -> void:
 	var was_vulnerable := vulnerability_timer > 0.0
 	vulnerability_timer = maxf(duration, 0.0)
@@ -489,6 +497,7 @@ func _physics_process(delta: float) -> void:
 	if vulnerability_timer > 0.0:
 		vulnerability_timer = maxf(vulnerability_timer - delta, 0.0)
 		if vulnerability_timer == 0.0:
+			parry_vulnerability_bonus = false
 			vulnerability_changed.emit(false)
 	if echo_replay_timer >= 0.0:
 		echo_replay_timer -= delta
@@ -1002,7 +1011,10 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	if defeated_once or phase_transitioning or amount <= 0: return
 	var applied_damage := maxi(1, int(floor(float(amount) * incoming_damage_multiplier(boss_id, current_move, state))))
 	if vulnerability_timer > 0.0:
-		applied_damage = maxi(1, int(ceil(float(applied_damage) * vulnerability_damage_multiplier())))
+		var damage_multiplier := vulnerability_damage_multiplier()
+		if parry_vulnerability_bonus:
+			damage_multiplier *= parry_damage_multiplier()
+		applied_damage = maxi(1, int(ceil(float(applied_damage) * damage_multiplier)))
 	health = maxi(0, health - applied_damage)
 	health_changed.emit(health, max_health)
 	if health <= 0:
