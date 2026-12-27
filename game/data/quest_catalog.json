@@ -38,6 +38,12 @@
       ],
       "objectives": [
         {
+          "id": "cinder_wisp_hunt",
+          "event": "enemy:cinder_wisp",
+          "required": 2,
+          "description": "Dissipe 2 Fogos Errantes nas ruínas"
+        },
+        {
           "id": "archive_echo",
           "event": "room:ashen:Forja Sepultada",
           "required": 1,
