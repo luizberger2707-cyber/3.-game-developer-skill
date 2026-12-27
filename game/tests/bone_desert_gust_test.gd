@@ -30,6 +30,12 @@ func _run() -> void:
 	player.velocity = Vector2.ZERO
 	gust.apply_gust(player, 0.25)
 	assert(player.velocity == Vector2.ZERO, "Zero wind direction must be harmless")
+	gust.wind_direction = Vector2.RIGHT
+	RegionProgression.unlocked_abilities.append("Véu de Areia")
+	gust.apply_gust(player, 0.25)
+	assert(player.velocity.x > 0.0 and player.velocity.x <= gust.wind_speed * 0.5,
+		"Sand Veil must reduce the force of desert gusts")
+	RegionProgression.unlocked_abilities.erase("Véu de Areia")
 
-	print("PASS: Bone Desert gust warns, activates and applies bounded wind to Veyr only.")
+	print("PASS: Bone Desert gust warns, activates, and respects Sand Veil.")
 	quit(0)
