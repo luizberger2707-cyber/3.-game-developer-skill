@@ -17,6 +17,8 @@ var state: String = "idle"
 var timer: float = 1.0
 var facing: int = -1
 var attack_committed_facing: int = -1
+var attack_committed_target_position: Vector2 = Vector2.ZERO
+var has_attack_committed_target_position: bool = false
 var target: Node2D
 var defeated_once: bool = false
 var phase_transitioning: bool = false
@@ -84,6 +86,9 @@ static func warning_offset_for_facing(direction: int) -> Vector2:
 static func warning_scale_for_facing(direction: int, phase_number: int) -> Vector2:
 	var sign_x := -1.0 if direction < 0 else 1.0
 	return Vector2(sign_x * (1.0 + float(maxi(0, phase_number - 1)) * 0.2), 1.0)
+
+static func area_hazard_anchor(committed_target_position: Vector2, fallback_position: Vector2, has_committed_target: bool) -> Vector2:
+	return committed_target_position if has_committed_target else fallback_position
 
 static func move_index_for_phase(index: int, phase_number: int, move_count: int) -> int:
 	if move_count <= 0:
@@ -637,8 +642,11 @@ func _handle_signature_wall_impact() -> void:
 
 func _begin_telegraph() -> void:
 	state = "tell"
+	has_attack_committed_target_position = false
 	if target != null and is_instance_valid(target):
 		facing = 1 if target.global_position.x > global_position.x else -1
+		attack_committed_target_position = target.global_position
+		has_attack_committed_target_position = true
 	attack_committed_facing = 1 if facing >= 0 else -1
 	visual.scale.x = float(attack_committed_facing)
 	var moves: Array = definition.get("moves", [])
@@ -825,11 +833,14 @@ static func hazard_offset_for_move(move_name: String, index: int, count: int, sp
 
 func _spawn_area_hazards() -> void:
 	var hazard_count := hazard_count_for_move(current_move)
-	var center_x := global_position.x + float(facing) * 100.0
-	var center_y := global_position.y + 42.0
+	var fallback_anchor := global_position + Vector2(float(facing) * 100.0, 42.0)
 	if target != null and is_instance_valid(target):
-		center_x = target.global_position.x
-		center_y = target.global_position.y + 42.0
+		fallback_anchor = target.global_position + Vector2(0.0, 42.0)
+	# Area attacks target the location shown when the warning began, not the
+	# player's later position. Moving during the tell is a real dodge option.
+	var hazard_anchor := area_hazard_anchor(attack_committed_target_position, fallback_anchor, has_attack_committed_target_position)
+	var center_x := hazard_anchor.x
+	var center_y := hazard_anchor.y
 	var parent := get_tree().current_scene
 	if parent == null:
 		parent = get_tree().root
