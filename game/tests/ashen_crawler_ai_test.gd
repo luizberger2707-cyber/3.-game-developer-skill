@@ -83,6 +83,9 @@ func _run() -> void:
 	assert(AshenCrawler.group_spacing_velocity(Vector2.ZERO, crowd_positions) > 0.0, "Enemy should move away from a nearby enemy on its left")
 	crowd_positions = [Vector2(300, 0)]
 	assert(is_zero_approx(AshenCrawler.group_spacing_velocity(Vector2.ZERO, crowd_positions)), "Distant enemies should not affect spacing")
+	assert(AshenCrawler.wall_recovery_velocity(1.0, 52.0) < 0.0, "Wall recovery should briefly move away from a right-facing obstruction")
+	assert(AshenCrawler.wall_recovery_velocity(-1.0, 52.0) > 0.0, "Wall recovery should briefly move away from a left-facing obstruction")
+	assert(is_zero_approx(AshenCrawler.wall_recovery_velocity(0.0, 52.0)), "Wall recovery should not invent a direction when stationary")
 
 	enemy._start_attack()
 	assert(enemy.attack_state == 1, "Enemy should telegraph before lunging")
