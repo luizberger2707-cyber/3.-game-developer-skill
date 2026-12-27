@@ -95,6 +95,10 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/cursed_swamp_mire_test.gd --quit-after 5
 
+      - name: Run Mushroom Kingdom spring test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/mushroom_spring_test.gd --quit-after 5
+
       - name: Run expanded region progression smoke test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/three_region_expansion_test.gd --quit-after 12
