@@ -37,6 +37,13 @@ func _run() -> void:
 	assert(lingering_hazard.finished, "Boss cleanup should immediately finish all active arena hazards")
 	await process_frame
 	assert(not lingering_hazard.monitoring, "Encounter cleanup must disable hazard collisions before freeing them")
+	var defeat_hazard := scene.instantiate() as BossHazard
+	root.add_child(defeat_hazard)
+	await process_frame
+	boss.health = 1
+	boss.take_damage(1, 1)
+	assert(boss.defeated_once, "Lethal boss damage should enter the defeated state")
+	assert(defeat_hazard.finished, "Defeating a boss should clear any remaining arena hazards")
 	boss.queue_free()
 	print("Boss hazard feedback checks passed")
 	quit()
