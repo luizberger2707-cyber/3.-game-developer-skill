@@ -38,6 +38,8 @@ jobs:
 
       - name: Validate canonical 15-region world graph
         run: python tools/validate_world_manifest.py
+      - name: Validate region scene gates against canonical world graph
+        run: python tools/validate_region_scene_graph.py
       - name: Validate quest catalog references and prerequisite graph
         run: python tools/validate_quest_catalog.py
       - name: Validate playable room discovery coverage
