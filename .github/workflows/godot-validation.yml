@@ -159,6 +159,14 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_projectile_parry_test.gd --quit-after 5
 
+      - name: Run boss hazard feedback regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/boss_hazard_feedback_test.gd --quit-after 5
+
+      - name: Run player melee combo regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/player_combo_test.gd --quit-after 5
+
       - name: Run common enemy pursuit AI regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/ashen_crawler_ai_test.gd --quit-after 5
