@@ -5,6 +5,22 @@ signal defeated
 
 enum AttackState { READY, WINDUP, LUNGE, RECOVERY }
 
+const ATTACK_PROFILES := {
+	"AbyssalSkitter": {"range": 76.0, "windup": 0.24, "duration": 0.22, "recovery": 0.34, "cooldown": 0.95, "speed": 255.0},
+	"AnchorGuard": {"range": 62.0, "windup": 0.52, "duration": 0.28, "recovery": 0.62, "cooldown": 1.55, "speed": 210.0},
+	"BogMaskling": {"range": 68.0, "windup": 0.38, "duration": 0.20, "recovery": 0.48, "cooldown": 1.25, "speed": 225.0},
+	"BoneScuttler": {"range": 58.0, "windup": 0.42, "duration": 0.16, "recovery": 0.55, "cooldown": 1.35, "speed": 190.0},
+	"BrineStalker": {"range": 82.0, "windup": 0.20, "duration": 0.24, "recovery": 0.38, "cooldown": 0.90, "speed": 285.0},
+	"Capling": {"range": 64.0, "windup": 0.16, "duration": 0.12, "recovery": 0.34, "cooldown": 1.00, "speed": 315.0},
+	"FrostRam": {"range": 74.0, "windup": 0.62, "duration": 0.32, "recovery": 0.70, "cooldown": 1.70, "speed": 320.0},
+	"PetalEcho": {"range": 60.0, "windup": 0.28, "duration": 0.14, "recovery": 0.36, "cooldown": 1.00, "speed": 265.0},
+	"PhaseShade": {"range": 72.0, "windup": 0.18, "duration": 0.12, "recovery": 0.42, "cooldown": 1.10, "speed": 330.0},
+	"PolarityDrone": {"range": 80.0, "windup": 0.34, "duration": 0.18, "recovery": 0.48, "cooldown": 1.20, "speed": 245.0},
+	"SkySentinel": {"range": 70.0, "windup": 0.30, "duration": 0.16, "recovery": 0.46, "cooldown": 1.15, "speed": 250.0},
+	"SlagWalker": {"range": 68.0, "windup": 0.58, "duration": 0.30, "recovery": 0.68, "cooldown": 1.60, "speed": 300.0},
+	"VellumWisp": {"range": 88.0, "windup": 0.36, "duration": 0.22, "recovery": 0.52, "cooldown": 1.30, "speed": 230.0}
+}
+
 @export var max_health: int = 3
 @export var move_speed: float = 48.0
 @export var patrol_range: float = 105.0
@@ -37,6 +53,7 @@ var attack_cooldown_timer: float = 0.0
 func _ready() -> void:
 	health = max_health
 	start_x = global_position.x
+	_apply_attack_profile()
 	$ContactArea.body_entered.connect(_on_contact_body_entered)
 
 func _physics_process(delta: float) -> void:
@@ -72,6 +89,17 @@ func _physics_process(delta: float) -> void:
 		visual.modulate = Color.WHITE
 	elif attack_state == AttackState.WINDUP:
 		visual.modulate = Color(1.0, 0.78, 0.28, 1.0)
+
+func _apply_attack_profile() -> void:
+	var profile: Dictionary = ATTACK_PROFILES.get(String(name), {})
+	if profile.is_empty():
+		return
+	attack_range = profile["range"]
+	attack_windup = profile["windup"]
+	attack_lunge_duration = profile["duration"]
+	attack_recovery = profile["recovery"]
+	attack_cooldown = profile["cooldown"]
+	attack_lunge_speed = profile["speed"]
 
 func _start_attack() -> void:
 	attack_state = AttackState.WINDUP

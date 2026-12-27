@@ -10,6 +10,8 @@ func _run() -> void:
 		"phase_shade", "polarity_drone", "sky_sentinel", "slag_walker", "vellum_wisp"
 	]
 	var observed_speeds: Array[float] = []
+	var observed_attack_windups: Array[float] = []
+	var observed_attack_speeds: Array[float] = []
 	for enemy_id in enemy_paths:
 		var enemy_scene := load("res://scenes/enemies/%s.tscn" % enemy_id) as PackedScene
 		assert(enemy_scene != null, "Missing enemy scene: " + enemy_id)
@@ -17,9 +19,17 @@ func _run() -> void:
 		assert(profile.detection_range > 0.0 and profile.lose_target_range >= profile.detection_range)
 		assert(profile.chase_speed > 0.0 and profile.engage_distance > 0.0)
 		observed_speeds.append(profile.chase_speed)
+		observed_attack_windups.append(profile.attack_windup)
+		observed_attack_speeds.append(profile.attack_lunge_speed)
+		assert(profile.attack_range > 0.0 and profile.attack_lunge_duration > 0.0)
+		assert(profile.attack_cooldown > 0.0 and profile.attack_recovery > 0.0)
 		profile.free()
 	observed_speeds.sort()
 	assert(observed_speeds[0] < observed_speeds[-1], "Enemy roster should contain distinct pursuit speeds")
+	observed_attack_windups.sort()
+	observed_attack_speeds.sort()
+	assert(observed_attack_windups[0] < observed_attack_windups[-1], "Enemy attacks should have distinct telegraph timings")
+	assert(observed_attack_speeds[0] < observed_attack_speeds[-1], "Enemy attacks should have distinct lunge speeds")
 
 	var packed := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
 	assert(packed != null, "Bone Scuttler scene must load")
@@ -62,5 +72,5 @@ func _run() -> void:
 	player.queue_free()
 	enemy.queue_free()
 	await process_frame
-	print("PASS: 13 enemy profiles validated; pursuit, telegraphed lunge, recovery, cooldown and target leash verified.")
+	print("PASS: 13 enemy profiles validated with distinct attack timings and speeds; pursuit, telegraphed lunge, recovery, cooldown and target leash verified.")
 	quit(0)
