@@ -52,6 +52,11 @@ func _run() -> void:
 	await process_frame
 	wisp.attack_state = CinderWisp.AttackState.WINDUP
 	wisp.charge_halo.visible = true
+	var health_before_invalid_hit := wisp.health
+	wisp.take_damage(-3, 1)
+	assert(wisp.health == health_before_invalid_hit, "Negative damage must not heal Cinder Wisp beyond its maximum health.")
+	assert(wisp.attack_state == CinderWisp.AttackState.WINDUP and wisp.charge_halo.visible,
+		"Invalid damage must not interrupt a telegraphed ranged attack.")
 	wisp.take_damage(1, -1)
 	assert(wisp.health == 1, "Cinder Wisp should take damage during its wind-up")
 	assert(wisp.attack_state == CinderWisp.AttackState.HOVER, "A successful hit should interrupt the ember wind-up")
