@@ -25,6 +25,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - Melee attacks use a timed hit window, cooldown and one hit per target per swing. The third combo hit deals bonus damage; an airborne finisher launches the target and rebounds Veyr upward to support aerial follow-ups.
 - Healing charges restore health; collecting a Memory Shard restores one healing charge (up to the player's maximum).
 - Common enemies have a 12% Memory Shard drop chance; elite archetypes have a 24% chance, adding a small recovery reward to combat without making every defeat drop loot.
+- Every regional boss victory guarantees one Memory Shard at the arena location, giving the player a recovery reward for clearing a major encounter.
 - Ashen Crawlers patrol the ground.
 - Sky Sentinels can raise a brief, clearly telegraphed guard that blocks incoming hits; striking during its warning interrupts the defense.
 - Anchor Guards periodically raise a directional shield after a visible wind-up. It blocks frontal strikes during the short guard window; a successful strike from behind breaks the shield and opens a punish window.
