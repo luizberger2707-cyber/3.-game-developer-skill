@@ -10,12 +10,14 @@ func display_name() -> String:
 	return NPCDialogueCatalog.display_name(npc_id)
 func interact() -> String:
 	var line := NPCDialogueCatalog.line_for(npc_id, dialogue_state)
+	QuestManager.report_npc_spoken(npc_id)
 	match dialogue_state:
 		0:
 			dialogue_state = 1
 		1, 2:
 			if StoryQuestRegistry.start(npc_id):
 				dialogue_state = 3
+			QuestManager.start_available_for_npc(npc_id)
 		3:
 			var status := quest_status()
 			if int(status.get("progress", 0)) >= int(status.get("target", 1)) and resolve_quest():
