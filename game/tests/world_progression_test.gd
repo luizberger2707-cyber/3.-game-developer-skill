@@ -1,5 +1,7 @@
 extends SceneTree
 
+const REGION_GATE_SCRIPT := preload("res://scripts/region_gate.gd")
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -94,7 +96,7 @@ func _run() -> void:
 		"Map shortcut hints should explain that slash-separated abilities are alternatives.")
 	assert(WorldMapOverlay.format_gate_hint("Impulso") == "Impulso",
 		"Single-ability map hints should remain concise.")
-	assert(RegionGate.locked_gate_prompt("Impulso") == "PASSAGEM SELADA — FALTA: Impulso",
+	assert(REGION_GATE_SCRIPT.locked_gate_prompt("Impulso") == "PASSAGEM SELADA — FALTA: Impulso",
 		"A locked gate should name its missing traversal ability.")
 	assert(RegionGate.locked_gate_prompt("Véu de Areia / Âncora Gravitacional") == "PASSAGEM SELADA — FALTA UMA DESTAS: Véu de Areia OU Âncora Gravitacional",
 		"Alternate traversal routes should explain that either ability is enough.")
@@ -107,6 +109,8 @@ func _run() -> void:
 		"A single-ability gate must still require its named ability.")
 	assert(RegionProgression.gate_requirements_met("", []),
 		"An explicitly ungated link should remain open.")
+	assert(progression.gate_for_route("bone_desert", "frozen_mountains") == "Véu de Areia / Âncora Gravitacional",
+		"Shortcut prompts should preserve both alternate traversal requirements from the manifest.")
 	progression.unlock_ability("Véu de Areia")
 	assert(progression.can_travel("bone_desert", "frozen_mountains"),
 		"The Bone Desert shortcut should accept either listed traversal ability.")
