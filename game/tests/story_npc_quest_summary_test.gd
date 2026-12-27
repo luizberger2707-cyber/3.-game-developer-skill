@@ -55,7 +55,7 @@ func _initialize() -> void:
 	assert(not no_reward_lines.has("RECOMPENSA: 0 fragmentos"),
 		"Empty reward categories should not create misleading reward text.")
 
- 	var ready_profile: Dictionary = STORY_NPC_SCRIPT.quest_marker_profile("ready_to_claim")
+	var ready_profile: Dictionary = STORY_NPC_SCRIPT.quest_marker_profile("ready_to_claim")
 	var available_profile: Dictionary = STORY_NPC_SCRIPT.quest_marker_profile("available")
 	var active_profile: Dictionary = STORY_NPC_SCRIPT.quest_marker_profile("active")
 	assert(float(ready_profile.duration) < float(available_profile.duration),
