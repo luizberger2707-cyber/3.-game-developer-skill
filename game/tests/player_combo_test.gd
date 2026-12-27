@@ -1,0 +1,35 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	assert(VeyrController.next_combo_step(0) == 1, "The melee chain should begin at its first strike")
+	assert(VeyrController.next_combo_step(1) == 2, "The second input should advance the combo")
+	assert(VeyrController.next_combo_step(2) == 3, "The third input should reach the finisher")
+	assert(VeyrController.next_combo_step(3) == 1, "The combo should loop cleanly after its finisher")
+	assert(VeyrController.combo_damage(1, 1) == 1, "Opening strikes should retain normal damage")
+	assert(VeyrController.combo_damage(1, 2) == 1, "The middle strike should retain normal damage")
+	assert(VeyrController.combo_damage(1, 3) == 2, "The finisher should reward a completed combo")
+	assert(VeyrController.combo_reach_scale(1) == 1.0, "Opening strikes should use standard reach")
+	assert(is_equal_approx(VeyrController.combo_reach_scale(3), 1.18), "The finisher should have a modest reach bonus")
+	assert(VeyrController.combo_reach_scale(3, 2.0) <= 1.35, "Finisher reach should remain capped")
+	var scene := load("res://scenes/player.tscn") as PackedScene
+	assert(scene != null, "Player scene should load for combo integration")
+	var player := scene.instantiate() as VeyrController
+	root.add_child(player)
+	player.set_physics_process(false)
+	player._start_attack()
+	assert(player.combo_step == 1 and player.active_attack_damage == 1, "First strike should initialize the combo")
+	player.attack_cooldown_timer = 0.0
+	player._start_attack()
+	assert(player.combo_step == 2 and player.active_attack_damage == 1, "Second strike should advance without extra damage")
+	player.attack_cooldown_timer = 0.0
+	player._start_attack()
+	assert(player.combo_step == 3 and player.active_attack_damage == 2, "Third strike should become the finisher")
+	assert((player.attack_shape.shape as RectangleShape2D).size.x > 66.0, "Finisher hitbox should gain limited reach")
+	player._update_timers(player.combo_reset_window + 0.01)
+	assert(player.combo_step == 0, "Combo should reset after the input window expires")
+	player.queue_free()
+	print("Player combo checks passed")
+	quit()
