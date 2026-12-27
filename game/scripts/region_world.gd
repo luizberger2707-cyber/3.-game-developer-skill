@@ -24,6 +24,10 @@ func _ready() -> void:
 		RegionProgression.discover_room(region_id, str(first_rooms[0]))
 	map_overlay = preload("res://scripts/world_map_overlay.gd").new()
 	add_child(map_overlay)
+	var ambience = preload("res://scripts/region_ambience.gd").new()
+	ambience.region_id = region_id
+	ambience.follow_target = player
+	add_child(ambience)
 	if RegionProgression.has_pending_spawn:
 		player.global_position = RegionProgression.consume_pending_spawn()
 	RegionProgression.apply_player_state(player)
