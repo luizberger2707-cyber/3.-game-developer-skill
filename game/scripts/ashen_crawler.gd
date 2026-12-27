@@ -4,20 +4,21 @@ class_name AshenCrawler
 signal defeated
 
 enum AttackState { READY, WINDUP, LUNGE, RECOVERY }
+enum AttackPattern { SINGLE, DOUBLE, HEAVY }
 
 const ATTACK_PROFILES := {
-	"AbyssalSkitter": {"range": 76.0, "windup": 0.24, "duration": 0.22, "recovery": 0.34, "cooldown": 0.95, "speed": 255.0},
+	"AbyssalSkitter": {"range": 76.0, "windup": 0.24, "duration": 0.22, "recovery": 0.34, "cooldown": 0.95, "speed": 255.0, "pattern": AttackPattern.DOUBLE},
 	"AnchorGuard": {"range": 62.0, "windup": 0.52, "duration": 0.28, "recovery": 0.62, "cooldown": 1.55, "speed": 210.0},
 	"BogMaskling": {"range": 68.0, "windup": 0.38, "duration": 0.20, "recovery": 0.48, "cooldown": 1.25, "speed": 225.0},
 	"BoneScuttler": {"range": 58.0, "windup": 0.42, "duration": 0.16, "recovery": 0.55, "cooldown": 1.35, "speed": 190.0},
-	"BrineStalker": {"range": 82.0, "windup": 0.20, "duration": 0.24, "recovery": 0.38, "cooldown": 0.90, "speed": 285.0},
+	"BrineStalker": {"range": 82.0, "windup": 0.20, "duration": 0.24, "recovery": 0.38, "cooldown": 0.90, "speed": 285.0, "pattern": AttackPattern.DOUBLE},
 	"Capling": {"range": 64.0, "windup": 0.16, "duration": 0.12, "recovery": 0.34, "cooldown": 1.00, "speed": 315.0},
-	"FrostRam": {"range": 74.0, "windup": 0.62, "duration": 0.32, "recovery": 0.70, "cooldown": 1.70, "speed": 320.0},
+	"FrostRam": {"range": 74.0, "windup": 0.62, "duration": 0.32, "recovery": 0.70, "cooldown": 1.70, "speed": 320.0, "pattern": AttackPattern.HEAVY},
 	"PetalEcho": {"range": 60.0, "windup": 0.28, "duration": 0.14, "recovery": 0.36, "cooldown": 1.00, "speed": 265.0},
 	"PhaseShade": {"range": 72.0, "windup": 0.18, "duration": 0.12, "recovery": 0.42, "cooldown": 1.10, "speed": 330.0},
 	"PolarityDrone": {"range": 80.0, "windup": 0.34, "duration": 0.18, "recovery": 0.48, "cooldown": 1.20, "speed": 245.0},
 	"SkySentinel": {"range": 70.0, "windup": 0.30, "duration": 0.16, "recovery": 0.46, "cooldown": 1.15, "speed": 250.0},
-	"SlagWalker": {"range": 68.0, "windup": 0.58, "duration": 0.30, "recovery": 0.68, "cooldown": 1.60, "speed": 300.0},
+	"SlagWalker": {"range": 68.0, "windup": 0.58, "duration": 0.30, "recovery": 0.68, "cooldown": 1.60, "speed": 300.0, "pattern": AttackPattern.HEAVY},
 	"VellumWisp": {"range": 88.0, "windup": 0.36, "duration": 0.22, "recovery": 0.52, "cooldown": 1.30, "speed": 230.0}
 }
 
@@ -36,6 +37,7 @@ const ATTACK_PROFILES := {
 @export var attack_recovery: float = 0.42
 @export var attack_cooldown: float = 1.15
 @export var attack_lunge_speed: float = 240.0
+@export var attack_pattern: AttackPattern = AttackPattern.SINGLE
 @export var knockback_recovery: float = 0.16
 
 var health: int = 3
@@ -47,6 +49,8 @@ var knockback_timer: float = 0.0
 var attack_state: AttackState = AttackState.READY
 var attack_timer: float = 0.0
 var attack_cooldown_timer: float = 0.0
+var attack_lunges_remaining: int = 0
+var attack_combo_pause: float = 0.10
 
 @onready var visual: Polygon2D = $Visual
 
@@ -100,9 +104,11 @@ func _apply_attack_profile() -> void:
 	attack_recovery = profile["recovery"]
 	attack_cooldown = profile["cooldown"]
 	attack_lunge_speed = profile["speed"]
+	attack_pattern = profile.get("pattern", AttackPattern.SINGLE)
 
 func _start_attack() -> void:
 	attack_state = AttackState.WINDUP
+	attack_lunges_remaining = 2 if attack_pattern == AttackPattern.DOUBLE else 1
 	attack_timer = attack_windup
 	velocity.x = 0.0
 	visual.modulate = Color(1.0, 0.78, 0.28, 1.0)
@@ -120,9 +126,15 @@ func _advance_attack_state(delta: float) -> bool:
 		AttackState.LUNGE:
 			velocity.x = float(direction) * attack_lunge_speed
 			if attack_timer <= 0.0:
-				attack_state = AttackState.RECOVERY
-				attack_timer = attack_recovery
-				attack_cooldown_timer = attack_cooldown
+				attack_lunges_remaining -= 1
+				if attack_lunges_remaining > 0:
+					attack_state = AttackState.WINDUP
+					attack_timer = attack_combo_pause
+					visual.modulate = Color(1.0, 0.55, 0.22, 1.0)
+				else:
+					attack_state = AttackState.RECOVERY
+					attack_timer = attack_recovery
+					attack_cooldown_timer = attack_cooldown
 		AttackState.RECOVERY:
 			velocity.x = 0.0
 			if attack_timer <= 0.0:
@@ -152,6 +164,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	health = maxi(health - amount, 0)
 	attack_state = AttackState.READY
 	attack_timer = 0.0
+	attack_lunges_remaining = 0
 	attack_cooldown_timer = maxf(attack_cooldown_timer, 0.25)
 	knockback_timer = knockback_recovery
 	velocity.x = attack_direction * 190.0
