@@ -252,6 +252,12 @@ func _run_tests() -> void:
 	assert(current_left.x < 0.0 and current_left.x >= -220.0, "Reverse current should push a target away from the boss to its left")
 	var current_neutral := FracturedBoss.reverse_current_velocity(Vector2(30.0, -60.0), 100.0, 100.0)
 	assert(current_neutral == Vector2(30.0, -60.0), "Reverse current should preserve velocity at the boss centerline")
+	var gust_right := FracturedBoss.glasswing_wing_gust_velocity(Vector2(20.0, -70.0), 300.0, 100.0)
+	assert(gust_right == Vector2(280.0, -70.0), "Glasswing wing gust should push the player away while preserving vertical movement")
+	var gust_left := FracturedBoss.glasswing_wing_gust_velocity(Vector2(-20.0, 45.0), 100.0, 300.0)
+	assert(gust_left == Vector2(-280.0, 45.0), "Glasswing wing gust should work symmetrically on the opposite side")
+	assert(FracturedBoss.glasswing_wing_gust_velocity(Vector2(20.0, -70.0), 100.0, 100.0) == Vector2(20.0, -70.0), "A centered target should not receive an arbitrary gust direction")
+
 	assert(FracturedBoss.signature_attack_velocity("leviathan_lost_port", "current_surge", 1, 160.0) == 280.0, "Leviathan Current Surge should drive forward at 1.75x movement speed")
 	assert(FracturedBoss.signature_attack_velocity("leviathan_lost_port", "current_surge", -1, 160.0) == -280.0, "Leviathan Current Surge should preserve left-facing direction")
 	assert(FracturedBoss.signature_attack_velocity("drowned_bell", "current_surge", 1, 160.0) == 0.0, "Current Surge movement should remain exclusive to the Lost Port Leviathan")
