@@ -165,9 +165,9 @@
 			"objectives": [
 				{
 					"id": "field_evidence",
-					"event": "secret_cache",
+					"event": "npc_objective:nima",
 					"required": 3,
-					"description": "Encontre 3 caches secretos nas regiões"
+					"description": "Descubra salas secretas"
 				}
 			],
 			"reward": {
@@ -638,6 +638,27 @@
 					"keepsake_maera"
 				]
 			}
+		},
+		"mapa_dos_escondidos": {
+			"name": "O Atlas das Coisas Perdidas",
+			"giver": "nima",
+			"prerequisites": [
+				"nima"
+			],
+			"reward": {
+				"currency": 90,
+				"items": [
+					"secret_atlas"
+				]
+			},
+			"objectives": [
+				{
+					"id": "secret_caches",
+					"event": "secret_cache",
+					"required": 3,
+					"description": "Encontre 3 caches secretos nas regiões"
+				}
+			]
 		}
 	}
 }
