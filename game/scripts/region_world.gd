@@ -38,8 +38,6 @@ func _ready() -> void:
 	shrine.activated.connect(_on_checkpoint_activated)
 	boss_spawner.boss_health_changed.connect(_on_boss_health_changed)
 	boss_spawner.boss_defeated.connect(_on_boss_defeated)
-	if RegionProgression.is_boss_defeated(boss_spawner.boss_id):
-		_restore_defeated_boss_state()
 	_on_health_changed(player.health, player.max_health)
 	_on_charges_changed(player.heal_charges, player.max_heal_charges)
 	boss_label.text = "THORNMOTHER VIRE — RASTRO DA RAIZ-MÃE"
@@ -48,6 +46,9 @@ func _ready() -> void:
 	if boss_spawner.boss != null:
 		_on_boss_health_changed(boss_spawner.boss.health, boss_spawner.boss.max_health)
 	quest_label.text = "EXPLORE: encontre Aru, Vell e a Raiz-Mãe"
+	if RegionProgression.is_boss_defeated(boss_spawner.boss_id):
+		# Apply completion after default HUD text so it cannot be overwritten.
+		_restore_defeated_boss_state()
 	message_label.text = "A Floresta Esmeralda guarda caminhos entre as raízes."
 	if RegionProgression.has_visited(region_id):
 		message_label.text = "Você retornou à Floresta Esmeralda."

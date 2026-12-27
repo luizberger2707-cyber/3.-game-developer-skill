@@ -49,8 +49,6 @@ func _ready() -> void:
 	boss_spawner.boss_health_changed.connect(_on_boss_health_changed)
 	boss_spawner.boss_phase_changed.connect(_on_boss_phase_changed)
 	boss_spawner.boss_defeated.connect(_on_boss_defeated)
-	if RegionProgression.is_boss_defeated(boss_spawner.boss_id):
-		_restore_defeated_boss_state()
 	_on_health_changed(player.health, player.max_health)
 	_on_charges_changed(player.heal_charges, player.max_heal_charges)
 	boss_label.text = boss_display_name
@@ -60,6 +58,9 @@ func _ready() -> void:
 	if boss_spawner.boss != null:
 		_on_boss_health_changed(boss_spawner.boss.health, boss_spawner.boss.max_health)
 	quest_label.text = LocaleManager.tr_key("explore")
+	if RegionProgression.is_boss_defeated(boss_spawner.boss_id):
+		# Apply completion after default HUD text so it cannot be overwritten.
+		_restore_defeated_boss_state()
 	message_label.text = region_title + " — descubra seus caminhos e segredos."
 	if RegionProgression.has_visited(region_id):
 		message_label.text = "Você retornou a " + region_title + "."

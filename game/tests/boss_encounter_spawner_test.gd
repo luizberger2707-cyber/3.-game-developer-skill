@@ -78,5 +78,46 @@ func _run() -> void:
 		"Emerald Forest HUD must display the guardian's full health immediately after scene initialization.")
 	forest.queue_free()
 	await process_frame
-	print("PASS: Boss encounter spawner forwards initial health and defeat signals; Emerald Forest HUD initializes correctly.")
+
+	# Completed encounters must remain visibly completed after region defaults
+	# are applied; neither controller may overwrite the restored victory HUD.
+	var previously_unlocked := RegionProgression.unlocked_abilities.has("Gancho de Esporos")
+	RegionProgression.defeated_bosses.append(BOSS_ID)
+	var cleared_forest := forest_scene.instantiate() as Node2D
+	root.add_child(cleared_forest)
+	await process_frame
+	assert(cleared_forest.get_node("BossSpawner").boss == null,
+		"A defeated Emerald Forest guardian must not respawn.")
+	assert((cleared_forest.get_node("HUD/BossHealth") as Label).text == "RAIZ-MÃE LIBERTADA",
+		"Emerald Forest must preserve the completed guardian label after initialization.")
+	assert((cleared_forest.get_node("HUD/Quest") as Label).text == "HABILIDADE DESBLOQUEADA: GANCHO DE ESPOROS",
+		"Emerald Forest must preserve its unlocked ability status after initialization.")
+	cleared_forest.queue_free()
+	await process_frame
+	RegionProgression.defeated_bosses.erase(BOSS_ID)
+	if not previously_unlocked:
+		RegionProgression.unlocked_abilities.erase("Gancho de Esporos")
+
+	const ABYSS_BOSS_ID := "drowned_bell"
+	var previously_had_abyss_boss := RegionProgression.defeated_bosses.has(ABYSS_BOSS_ID)
+	var previously_had_tide_ability := RegionProgression.unlocked_abilities.has("Pulso de Maré")
+	RegionProgression.defeated_bosses.append(ABYSS_BOSS_ID)
+	var abyss_scene := load("res://scenes/regions/sunken_abyss.tscn") as PackedScene
+	assert(abyss_scene != null, "Sunken Abyss scene must load for completed encounter restoration.")
+	var cleared_abyss := abyss_scene.instantiate() as Node2D
+	root.add_child(cleared_abyss)
+	await process_frame
+	assert(cleared_abyss.get_node("BossSpawner").boss == null,
+		"A defeated Sunken Abyss guardian must not respawn.")
+	assert((cleared_abyss.get_node("HUD/BossHealth") as Label).text == LocaleManager.tr_key("boss_defeated"),
+		"AdventureRegion must preserve the completed guardian label after initialization.")
+	assert((cleared_abyss.get_node("HUD/Quest") as Label).text == "HABILIDADE DESBLOQUEADA: PULSO DE MARÉ",
+		"AdventureRegion must preserve its unlocked ability status after initialization.")
+	cleared_abyss.queue_free()
+	await process_frame
+	if not previously_had_abyss_boss:
+		RegionProgression.defeated_bosses.erase(ABYSS_BOSS_ID)
+	if not previously_had_tide_ability:
+		RegionProgression.unlocked_abilities.erase("Pulso de Maré")
+	print("PASS: boss HUD initializes correctly and completed guardian states persist in both region controllers.")
 	quit(0)
