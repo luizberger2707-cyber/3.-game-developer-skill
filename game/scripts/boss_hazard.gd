@@ -11,6 +11,7 @@ var armed: bool = false
 var damaged_targets: Dictionary = {}
 var move_width_scale: float = 1.0
 var base_telegraph_duration: float = 0.68
+var base_warning_color: Color = Color(1.0, 0.35, 0.12, 0.42)
 
 static func telegraph_duration_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
@@ -61,8 +62,9 @@ func configure_for_move(move_name: String) -> void:
 	active_duration = active_duration_for_move(move_name)
 	base_telegraph_duration = telegraph_duration_for_move(move_name)
 	telegraph_duration = base_telegraph_duration
+	base_warning_color = warning_color_for_move(move_name)
 	if is_node_ready():
-		visual.modulate = warning_color_for_move(move_name)
+		visual.modulate = base_warning_color
 
 @onready var visual: Polygon2D = $Visual
 
@@ -79,8 +81,7 @@ func configure_for_phase(phase_value: int) -> void:
 
 func _ready() -> void:
 	monitoring = false
-	if visual.modulate == Color(1.0, 0.35, 0.12, 0.42):
-		visual.modulate = Color(1.0, 0.35, 0.12, 0.42)
+	visual.modulate = base_warning_color
 	body_entered.connect(_on_body_entered)
 
 func _physics_process(delta: float) -> void:
