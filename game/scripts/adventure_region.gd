@@ -75,7 +75,7 @@ func _on_quest_objective_updated(quest_id: String, objective_id: String, current
 
 func _on_quest_updated(quest_id: String, status: String) -> void:
 	var definition := QuestManager.get_quest_definition(quest_id)
-	var quest_title := str(definition.get("title", quest_id))
+	var quest_title := str(definition.get("name", definition.get("title", quest_id)))
 	match status:
 		"active":
 			_show_message("MISSÃO INICIADA: " + quest_title, 4.0)
