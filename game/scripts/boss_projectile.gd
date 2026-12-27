@@ -36,6 +36,14 @@ static func can_damage_player(is_returning: bool) -> bool:
 static func impact_fade_duration() -> float:
 	return 0.16
 
+static func orientation_for_direction(aim_direction: Vector2, fallback_direction: Vector2 = Vector2.RIGHT) -> float:
+	var safe_direction := aim_direction.normalized()
+	if safe_direction.length_squared() <= 0.001:
+		safe_direction = fallback_direction.normalized()
+	if safe_direction.length_squared() <= 0.001:
+		safe_direction = Vector2.RIGHT
+	return safe_direction.angle()
+
 static func can_be_parried(is_returning: bool, has_impacted: bool, has_owner: bool) -> bool:
 	return not is_returning and not has_impacted and has_owner
 
@@ -58,6 +66,7 @@ func parry_from_player(_player_position: Vector2, _player_facing: int) -> bool:
 
 func _ready() -> void:
 	remaining_lifetime = lifetime
+	visual.rotation = orientation_for_direction(direction)
 	body_entered.connect(_on_body_entered)
 
 func _physics_process(delta: float) -> void:
@@ -84,8 +93,12 @@ func _physics_process(delta: float) -> void:
 		global_position += return_velocity(global_position, return_target.global_position, speed, parry_return_multiplier if was_parried else 1.25) * delta
 		if return_visual_active:
 			visual.rotation += return_spin_speed * delta
+		else:
+			visual.rotation = orientation_for_direction(direction)
 	else:
 		global_position += direction.normalized() * speed * delta
+		if not return_visual_active:
+			visual.rotation = orientation_for_direction(direction)
 	remaining_lifetime -= delta
 	if remaining_lifetime <= 0.0:
 		_consume()
