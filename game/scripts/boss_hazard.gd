@@ -57,6 +57,8 @@ static func sequence_delay_for_move(move_name: String, hazard_index: int) -> flo
 	var move := move_name.to_lower()
 	if move == "high_pulse":
 		return 0.3 * float(maxi(0, hazard_index))
+	if move == "shockwave":
+		return 0.24 * float(maxi(0, hazard_index))
 	if hazard_index <= 0:
 		return 0.0
 	if move.contains("paired_rings") or move.contains("delayed_repeat"):
