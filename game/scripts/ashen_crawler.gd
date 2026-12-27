@@ -466,6 +466,24 @@ func receive_alert(alert_position: Vector2) -> bool:
 	investigate_timer = maxf(investigate_timer, investigate_duration)
 	return true
 
+static func dash_strike_velocity(attack_direction: int, horizontal_force: float = 285.0, vertical_force: float = -135.0) -> Vector2:
+	var direction_sign := signi(attack_direction)
+	if direction_sign == 0:
+		direction_sign = 1
+	return Vector2(float(direction_sign) * clampf(absf(horizontal_force), 210.0, 340.0), clampf(vertical_force, -190.0, -90.0))
+
+func apply_dash_strike(attack_direction: int) -> void:
+	if health <= 0:
+		return
+	velocity = dash_strike_velocity(attack_direction)
+	knockback_timer = maxf(knockback_timer, knockback_recovery * 1.2)
+	attack_state = AttackState.READY
+	attack_timer = 0.0
+	attack_lunges_remaining = 0
+	attack_cooldown_timer = maxf(attack_cooldown_timer, knockback_timer)
+	hurt_flash_timer = 0.16
+	visual.modulate = Color(0.48, 0.78, 1.0, 1.0)
+
 static func combo_finisher_velocity(attack_direction: int, horizontal_force: float = 270.0, vertical_force: float = -155.0) -> Vector2:
 	var direction_sign := signi(attack_direction)
 	if direction_sign == 0:
