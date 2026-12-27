@@ -17,6 +17,7 @@ var visited_regions: Array[String] = [START_REGION]
 var unlocked_abilities: Array[String] = []
 var defeated_bosses: Array[String] = []
 var discovered_rooms: Dictionary = {}
+var discovered_secrets: Array[String] = []
 var carried_health: int = 6
 var carried_heal_charges: int = 1
 var has_player_snapshot: bool = false
@@ -163,6 +164,21 @@ func discover_room(region_id: String, room_name: String) -> bool:
 	save_progress()
 	return true
 
+func discover_secret(secret_id: String, currency_reward: int = 0, item_id: String = "") -> bool:
+	var normalized_id := secret_id.strip_edges()
+	if normalized_id.is_empty() or discovered_secrets.has(normalized_id):
+		return false
+	discovered_secrets.append(normalized_id)
+	save_progress()
+	if currency_reward > 0:
+		QuestManager.add_currency(currency_reward)
+	if not item_id.strip_edges().is_empty():
+		QuestManager.add_item(item_id, 1)
+	return true
+
+func is_secret_discovered(secret_id: String) -> bool:
+	return discovered_secrets.has(secret_id.strip_edges())
+
 func is_room_discovered(region_id: String, room_name: String) -> bool:
 	return discovered_rooms.get(region_id, []).has(room_name)
 
@@ -242,6 +258,7 @@ func save_progress() -> void:
 	config.set_value("world", "unlocked_abilities", unlocked_abilities)
 	config.set_value("world", "defeated_bosses", defeated_bosses)
 	config.set_value("world", "discovered_rooms", discovered_rooms)
+	config.set_value("world", "discovered_secrets", discovered_secrets)
 	config.set_value("player", "health", carried_health)
 	config.set_value("player", "heal_charges", carried_heal_charges)
 	config.set_value("player", "has_snapshot", has_player_snapshot)
@@ -313,6 +330,13 @@ func load_progress() -> void:
 					clean_entries.append(normalized_room)
 			if not clean_entries.is_empty():
 				discovered_rooms[str(region_id)] = clean_entries
+	var saved_secrets: Variant = config.get_value("world", "discovered_secrets", [])
+	discovered_secrets.clear()
+	if saved_secrets is Array:
+		for secret_id in saved_secrets:
+			var normalized_secret := str(secret_id).strip_edges()
+			if not normalized_secret.is_empty() and not discovered_secrets.has(normalized_secret):
+				discovered_secrets.append(normalized_secret)
 	var saved_abilities: Variant = config.get_value("world", "unlocked_abilities", START_ABILITIES)
 	if saved_abilities is Array:
 		unlocked_abilities = START_ABILITIES.duplicate()
