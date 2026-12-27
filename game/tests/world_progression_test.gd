@@ -57,6 +57,16 @@ func _run() -> void:
 		"Either listed traversal ability should open an alternate route.")
 	assert(RegionProgression.gate_requirements_met("Véu de Areia / Âncora Gravitacional", ["Âncora Gravitacional"]),
 		"The second listed traversal ability should also open the alternate route.")
+	assert(WorldMapOverlay.is_region_fully_cleared(true, 10, 10, true),
+		"A region should be fully cleared only after every room and its guardian are complete.")
+	assert(not WorldMapOverlay.is_region_fully_cleared(true, 9, 10, true),
+		"An undiscovered room must prevent a full-clear status.")
+	assert(not WorldMapOverlay.is_region_fully_cleared(true, 10, 10, false),
+		"A living guardian must prevent a full-clear status.")
+	assert(not WorldMapOverlay.is_region_fully_cleared(false, 10, 10, true),
+		"Unvisited regions must not receive a full-clear status.")
+	assert(not WorldMapOverlay.is_region_fully_cleared(true, 0, 0, true),
+		"Regions without canonical room data must not be treated as completed.")
 	assert(WorldMapOverlay.format_gate_hint("Véu de Areia / Âncora Gravitacional") == "um destes: Véu de Areia ou Âncora Gravitacional",
 		"Map shortcut hints should explain that slash-separated abilities are alternatives.")
 	assert(WorldMapOverlay.format_gate_hint("Impulso") == "Impulso",
