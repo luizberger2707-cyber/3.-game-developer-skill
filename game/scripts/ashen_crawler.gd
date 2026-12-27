@@ -200,7 +200,7 @@ func _physics_process(delta: float) -> void:
 
 	var requested_horizontal_direction := signf(velocity.x)
 	move_and_slide()
-	var wall_collision := get_last_slide_collision() if is_on_wall() else null
+	var wall_collision: KinematicCollision2D = get_last_slide_collision() if is_on_wall() else null
 	if wall_collision != null:
 		var wall_collider := wall_collision.get_collider() as Node
 		var collider_is_player := is_instance_valid(wall_collider) and wall_collider.is_in_group("player")
@@ -212,7 +212,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = 0.0
 			hurt_flash_timer = 0.18
 			visual.modulate = Color(0.55, 0.88, 1.0, 1.0)
-	elif is_on_wall() and is_instance_valid(target) and attack_state == AttackState.READY and requested_horizontal_direction != 0.0 and wall_recovery_timer <= 0.0:
+	if is_on_wall() and is_instance_valid(target) and attack_state == AttackState.READY and requested_horizontal_direction != 0.0 and wall_recovery_timer <= 0.0:
 		wall_recovery_direction = requested_horizontal_direction
 		wall_recovery_timer = 0.32
 	hurt_flash_timer = maxf(hurt_flash_timer - delta, 0.0)
