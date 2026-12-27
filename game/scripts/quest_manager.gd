@@ -76,6 +76,17 @@ func start_available_for_npc(npc_id: String) -> Array[String]:
 			started.append(str(quest_id))
 	return started
 
+func claim_ready_for_npc(npc_id: String) -> int:
+	var claimed := 0
+	var definitions: Dictionary = catalog.get("quests", {})
+	for quest_id in definitions.keys():
+		var definition: Dictionary = definitions[quest_id]
+		if str(definition.get("giver", "")) != npc_id:
+			continue
+		if get_quest_status(str(quest_id)) == "ready_to_claim" and claim_quest(str(quest_id)):
+			claimed += 1
+	return claimed
+
 func report_event(event_id: String, amount: int = 1) -> int:
 	if event_id.strip_edges().is_empty() or amount <= 0:
 		return 0
