@@ -12,6 +12,12 @@ func _run() -> void:
 		"Wall sliding must not interrupt upward movement.")
 	assert(is_zero_approx(VeyrController.wall_slide_vertical_speed(90.0, 0.0)),
 		"A zero slide cap must stop downward movement.")
+	assert(VeyrController.wall_jump_is_available(0.08, Vector2.LEFT),
+		"A short grace window should allow jumping just after leaving a wall.")
+	assert(not VeyrController.wall_jump_is_available(0.0, Vector2.LEFT),
+		"The wall-jump grace window must expire cleanly.")
+	assert(not VeyrController.wall_jump_is_available(0.08, Vector2.UP),
+		"A floor or ceiling normal must not qualify as a wall jump.")
 	var right_wall_jump := VeyrController.wall_jump_velocity(Vector2.LEFT)
 	assert(right_wall_jump.x < 0.0 and right_wall_jump.y < 0.0,
 		"A wall on the player's right must launch the player up and left.")
@@ -28,7 +34,7 @@ func _run() -> void:
 	assert(packed != null, "The player scene must remain loadable.")
 	var player := packed.instantiate() as VeyrController
 	root.add_child(player)
-	assert(player.wall_slide_speed > 0.0 and player.wall_jump_input_lock > 0.0,
+	assert(player.wall_slide_speed > 0.0 and player.wall_jump_input_lock > 0.0 and player.wall_coyote_time > 0.0,
 		"Wall traversal must have playable slide and input-lock settings.")
 	player.queue_free()
 	print("PASS: wall slide caps falls and wall jumps launch away from either side.")
