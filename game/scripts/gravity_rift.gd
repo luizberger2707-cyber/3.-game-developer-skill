@@ -17,7 +17,8 @@ func _on_body_entered(body: Node2D) -> void:
 	if body in affected_players:
 		return
 	affected_players.append(body)
-	body.set_gravity_multiplier(gravity_scale)
+	var effective_scale := 1.0 if body.has_method("has_ability") and body.has_ability("Âncora Gravitacional") else gravity_scale
+	body.set_gravity_multiplier(effective_scale)
 
 func _on_body_exited(body: Node2D) -> void:
 	if not body in affected_players:
