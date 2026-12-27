@@ -15,6 +15,65 @@ func _ready() -> void:
 	add_child(quest_marker)
 	QuestManager.quest_updated.connect(_on_quest_marker_update)
 	_refresh_quest_marker()
+static func quest_summary_lines(definition: Dictionary, state: Dictionary) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var title := str(definition.get("name", definition.get("title", "Missão")))
+	lines.append("MISSÃO: " + title)
+	var description := str(definition.get("description", "")).strip_edges()
+	if not description.is_empty():
+		lines.append(description)
+	var status := str(state.get("status", "available"))
+	if status == "ready_to_claim":
+		lines.append("OBJETIVOS CONCLUÍDOS — VOLTE PARA RECEBER A RECOMPENSA.")
+	elif status == "active":
+		lines.append("PROGRESSO:")
+	var objectives: Dictionary = state.get("objectives", {})
+	if not objectives.is_empty():
+		for objective_id in objectives.keys():
+			var objective: Dictionary = objectives[objective_id]
+			var current := int(objective.get("current", 0))
+			var required := maxi(1, int(objective.get("required", 1)))
+			var objective_description := str(objective.get("description", objective_id))
+			lines.append("• %s (%d/%d)" % [objective_description, mini(current, required), required])
+	else:
+		for objective_value in definition.get("objectives", []):
+			if not objective_value is Dictionary:
+				continue
+			var objective: Dictionary = objective_value
+			var objective_description := str(objective.get("description", objective.get("id", "Objetivo")))
+			var required := maxi(1, int(objective.get("required", 1)))
+			lines.append("• %s (0/%d)" % [objective_description, required])
+	var reward: Dictionary = definition.get("reward", {})
+	var currency_reward := maxi(0, int(reward.get("currency", 0)))
+	if currency_reward > 0:
+		lines.append("RECOMPENSA: %d fragmentos" % currency_reward)
+	for item_value in reward.get("items", []):
+		var item_name := str(item_value).strip_edges().replace("_", " ").capitalize()
+		if not item_name.is_empty():
+			lines.append("Relíquia: " + item_name)
+	for ability_value in reward.get("abilities", []):
+		var ability_name := str(ability_value).strip_edges()
+		if not ability_name.is_empty():
+			lines.append("Habilidade: " + ability_name)
+	return lines
+
+func _quest_summary_for_npc() -> String:
+	var definitions: Dictionary = QuestManager.catalog.get("quests", {})
+	var quest_ids: Array = definitions.keys()
+	quest_ids.sort()
+	var summaries := PackedStringArray()
+	for quest_value in quest_ids:
+		var quest_id := str(quest_value)
+		var definition: Dictionary = definitions[quest_id]
+		if str(definition.get("giver", "")) != npc_id:
+			continue
+		var state := QuestManager.get_quest_state(quest_id)
+		if str(state.get("status", "")) not in ["active", "ready_to_claim"]:
+			continue
+		for line in quest_summary_lines(definition, state):
+			summaries.append(line)
+	return "\n\n".join(summaries)
+
 func _on_quest_marker_update(_quest_id: String, _status: String) -> void:
 	_refresh_quest_marker()
 
@@ -67,7 +126,8 @@ func _interact_with_quest_manager() -> String:
 		dialogue_state = 1
 	elif QuestManager.has_active_for_npc(npc_id):
 		dialogue_state = 3
-		line = NPCDialogueCatalog.line_for(npc_id, 2)
+		var summary := _quest_summary_for_npc()
+		line = summary if not summary.is_empty() else NPCDialogueCatalog.line_for(npc_id, 2)
 	elif dialogue_state >= 4:
 		dialogue_state = 5
 		line = NPCDialogueCatalog.line_for(npc_id, 5)
