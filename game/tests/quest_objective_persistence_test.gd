@@ -14,6 +14,8 @@ func _run() -> void:
 
 	var objective_config := ConfigFile.new()
 	objective_config.set_value("collected", "maera_999", false)
+	for evidence_index in range(7001, 7004):
+		objective_config.set_value("collected", "maera_" + str(evidence_index), false)
 	assert(objective_config.save(OBJECTIVE_SAVE) == OK)
 
 	var quest_events: Array[String] = []
@@ -103,7 +105,17 @@ func _run() -> void:
 	assert(npc.dialogue_state == 1)
 	assert(not npc.interact().is_empty(), "NPC should offer the quest.")
 	assert(npc.dialogue_state == 3, "Accepting the quest should activate it.")
-	assert(QuestManager.report_event("npc_objective:maera", 3) == 1)
+	# Complete the quest through real world evidence pickups, not a synthetic event.
+	for evidence_index in range(7001, 7004):
+		var evidence: StoryQuestObjective = ObjectiveScene.instantiate()
+		evidence.npc_id = "maera"
+		evidence.objective_index = evidence_index
+		root.add_child(evidence)
+		await process_frame
+		evidence._on_body_entered(player)
+		assert(evidence.taken, "A valid active-quest evidence pickup should be collected.")
+	assert(int(QuestManager.get_quest_state("maera").objectives.field_evidence.current) == 3,
+		"Three real evidence pickups should complete Maera's journal objective.")
 	assert(quest_events.has("maera:ready_to_claim"),
 		"Completing all objectives should emit the ready-to-claim HUD state.")
 	var completion_line := npc.interact()
