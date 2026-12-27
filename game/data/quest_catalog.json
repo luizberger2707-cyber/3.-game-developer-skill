@@ -3,7 +3,7 @@
   "quests": {
     "embers_on_the_road": {
       "name": "Brasas na Estrada",
-      "giver": "sable",
+      "giver": "orun",
       "region": "ashen",
       "description": "Sable precisa que a trilha até o Portão de Cinzas volte a ser segura.",
       "prerequisites": [],
@@ -30,7 +30,7 @@
     },
     "voices_in_the_cinders": {
       "name": "Vozes nas Cinzas",
-      "giver": "sable",
+      "giver": "orun",
       "region": "ashen",
       "description": "Registre os ecos deixados pelos antigos habitantes do reino.",
       "prerequisites": [
@@ -59,7 +59,7 @@
     },
     "greenhouse_recovery": {
       "name": "O Coração da Estufa",
-      "giver": "mira",
+      "giver": "aru",
       "region": "emerald",
       "description": "Reative os antigos canais de seiva que protegem a Floresta Esmeralda.",
       "prerequisites": [
@@ -88,7 +88,7 @@
     },
     "a_name_returned": {
       "name": "Um Nome Devolvido",
-      "giver": "sable",
+      "giver": "orun",
       "region": "ashen",
       "description": "Recupere o registro perdido de um viajante desaparecido.",
       "prerequisites": [
@@ -117,7 +117,7 @@
     },
     "fracture_survey": {
       "name": "Cartografia da Fratura",
-      "giver": "mira",
+      "giver": "aru",
       "region": "emerald",
       "description": "Mapeie três pontos de instabilidade para compreender a Ruptura.",
       "prerequisites": [
