@@ -3,6 +3,7 @@ extends Node
 signal region_changed(region_id: String)
 signal ability_unlocked(ability_id: String)
 signal room_discovered(region_id: String, room_name: String)
+signal secret_discovered(secret_id: String, currency_reward: int, item_id: String)
 signal exploration_rewarded(region_id: String, room_name: String, fragments: int)
 
 const MANIFEST_PATH := "res://data/region_manifest.json"
@@ -175,6 +176,7 @@ func discover_secret(secret_id: String, currency_reward: int = 0, item_id: Strin
 	if not item_id.strip_edges().is_empty():
 		QuestManager.add_item(item_id, 1)
 	QuestManager.report_event("secret_cache")
+	secret_discovered.emit(normalized_id, maxi(0, currency_reward), item_id.strip_edges())
 	return true
 
 func is_secret_discovered(secret_id: String) -> bool:
