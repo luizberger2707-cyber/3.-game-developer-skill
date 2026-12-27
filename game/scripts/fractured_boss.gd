@@ -281,6 +281,8 @@ static func hazard_count_for_move(move_name: String) -> int:
 	var move := move_name.to_lower()
 	if move.contains("paired_rings"):
 		return 2
+	if move.contains("falling_debris"):
+		return 3
 	if _contains_any(move, ["lanes", "columns", "grid", "roots", "tendril", "eruption"]):
 		return 3
 	return 1
