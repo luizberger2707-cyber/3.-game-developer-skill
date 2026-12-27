@@ -12,6 +12,7 @@ var manifest: Dictionary = {}
 var current_region: String = START_REGION
 var visited_regions: Array[String] = [START_REGION]
 var unlocked_abilities: Array[String] = []
+var discovered_rooms: Dictionary = {}
 var carried_health: int = 6
 var carried_heal_charges: int = 1
 var has_player_snapshot: bool = false
@@ -112,11 +113,34 @@ func travel_to(region_id: String) -> bool:
 func has_visited(region_id: String) -> bool:
 	return visited_regions.has(region_id)
 
+func discover_room(region_id: String, room_name: String) -> bool:
+	var normalized_room := room_name.strip_edges()
+	if normalized_room.is_empty():
+		return false
+	var data := region_data(region_id)
+	var rooms: Variant = data.get("rooms", [])
+	if not rooms is Array or not rooms.has(normalized_room):
+		return false
+	var discovered: Array = discovered_rooms.get(region_id, [])
+	if discovered.has(normalized_room):
+		return false
+	discovered.append(normalized_room)
+	discovered_rooms[region_id] = discovered
+	save_progress()
+	return true
+
+func is_room_discovered(region_id: String, room_name: String) -> bool:
+	return discovered_rooms.get(region_id, []).has(room_name)
+
+func discovered_rooms_for_region(region_id: String) -> Array:
+	return discovered_rooms.get(region_id, []).duplicate()
+
 func save_progress() -> void:
 	var config := ConfigFile.new()
 	config.set_value("world", "current_region", current_region)
 	config.set_value("world", "visited_regions", visited_regions)
 	config.set_value("world", "unlocked_abilities", unlocked_abilities)
+	config.set_value("world", "discovered_rooms", discovered_rooms)
 	config.set_value("player", "health", carried_health)
 	config.set_value("player", "heal_charges", carried_heal_charges)
 	config.set_value("player", "has_snapshot", has_player_snapshot)
@@ -150,6 +174,22 @@ func load_progress() -> void:
 		float(config.get_value("player", "pending_spawn_x", 0.0)),
 		float(config.get_value("player", "pending_spawn_y", 0.0))
 	)
+	var saved_discovered: Variant = config.get_value("world", "discovered_rooms", {})
+	discovered_rooms.clear()
+	if saved_discovered is Dictionary:
+		for region_id in saved_discovered:
+			var data := region_data(str(region_id))
+			var valid_rooms: Variant = data.get("rooms", [])
+			var entries: Variant = saved_discovered[region_id]
+			if not valid_rooms is Array or not entries is Array:
+				continue
+			var clean_entries: Array = []
+			for room_name in entries:
+				var normalized_room := str(room_name).strip_edges()
+				if valid_rooms.has(normalized_room) and not clean_entries.has(normalized_room):
+					clean_entries.append(normalized_room)
+			if not clean_entries.is_empty():
+				discovered_rooms[str(region_id)] = clean_entries
 	var saved_abilities: Variant = config.get_value("world", "unlocked_abilities", START_ABILITIES)
 	if saved_abilities is Array:
 		unlocked_abilities = START_ABILITIES.duplicate()
