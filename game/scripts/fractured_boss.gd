@@ -471,6 +471,8 @@ static func parry_vulnerability_duration() -> float:
 func _set_vulnerable(duration: float) -> void:
 	var was_vulnerable := vulnerability_timer > 0.0
 	vulnerability_timer = maxf(duration, 0.0)
+	if vulnerability_timer <= 0.0:
+		parry_vulnerability_bonus = false
 	if was_vulnerable != (vulnerability_timer > 0.0):
 		vulnerability_changed.emit(vulnerability_timer > 0.0)
 
