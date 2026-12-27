@@ -194,6 +194,8 @@ func _physics_process(delta: float) -> void:
 		visual.modulate = Color(1.0, 0.78, 0.28, 1.0)
 	elif hurt_flash_timer <= 0.0 and attack_state != AttackState.WINDUP:
 		visual.modulate = Color.WHITE
+	elif attack_state == AttackState.WINDUP and String(name) == "PolarityDrone":
+		visual.modulate = Color(0.42, 0.86, 1.0, 1.0)
 	elif attack_state == AttackState.WINDUP:
 		visual.modulate = Color(1.0, 0.78, 0.28, 1.0)
 
