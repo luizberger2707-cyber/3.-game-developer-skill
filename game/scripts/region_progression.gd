@@ -51,6 +51,17 @@ func region_data(region_id: String) -> Dictionary:
 			return region
 	return {}
 
+static func gate_requirements_met(gate: String, available_abilities: Array) -> bool:
+	var normalized_gate := gate.strip_edges()
+	if normalized_gate.is_empty():
+		return true
+	# A slash in the manifest lists alternate traversal abilities, not cumulative requirements.
+	for requirement in normalized_gate.split("/"):
+		var ability := str(requirement).strip_edges()
+		if not ability.is_empty() and available_abilities.has(ability):
+			return true
+	return false
+
 func can_travel(from_region: String, to_region: String) -> bool:
 	if not region_exists(from_region) or not region_exists(to_region):
 		return false
@@ -60,13 +71,7 @@ func can_travel(from_region: String, to_region: String) -> bool:
 		if not forward and not backward:
 			continue
 		var gate := str(link.get("gate", ""))
-		if gate.is_empty():
-			return true
-		for requirement in gate.split("/"):
-			var ability := str(requirement).strip_edges()
-			if not unlocked_abilities.has(ability):
-				return false
-		return true
+		return gate_requirements_met(gate, unlocked_abilities)
 	return false
 
 func capture_player_state(player: VeyrController, spawn_position: Vector2) -> void:
