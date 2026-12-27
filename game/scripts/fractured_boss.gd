@@ -192,6 +192,13 @@ static func is_echo_repeat_move(move_name: String) -> bool:
 	var move := move_name.to_lower()
 	return _contains_any(move, ["echo", "repeat", "projection", "delayed_mirror", "two_part", "rhythm"])
 
+static func has_phase_followup(boss_identifier: String, move_name: String, phase_number: int) -> bool:
+	if boss_identifier == "empty_regent" and move_name == "regional_sequence":
+		return phase_number >= 2
+	if boss_identifier == "fourfold_sentinel" and move_name == "dash_trial":
+		return phase_number >= 3
+	return false
+
 static func echo_replay_delay(phase_number: int) -> float:
 	return maxf(0.22, 0.42 - 0.04 * float(maxi(0, phase_number - 1)))
 
@@ -577,7 +584,7 @@ func _activate_attack() -> void:
 			attack_area.set_deferred("monitoring", false)
 		_:
 			attack_area.set_deferred("monitoring", true)
-	if is_echo_repeat_move(current_move) and move_family(current_move) not in ["ranged", "area"]:
+	if (is_echo_repeat_move(current_move) or has_phase_followup(boss_id, current_move, phase)) and move_family(current_move) not in ["ranged", "area"]:
 		echo_replay_timer = timer + echo_replay_delay(phase)
 		echo_replay_active = false
 	if boss_id == "unmade_veyr" and current_move == "cooldown_feint" and target != null and is_instance_valid(target):
