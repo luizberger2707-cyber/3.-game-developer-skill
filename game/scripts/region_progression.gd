@@ -4,7 +4,7 @@ signal region_changed(region_id: String)
 signal ability_unlocked(ability_id: String)
 
 const MANIFEST_PATH := "res://data/region_manifest.json"
-const SAVE_PATH := "user://region_progress.cfg"
+var save_path: String = "user://region_progress.cfg"
 const START_REGION := "ashen"
 const START_ABILITIES := ["Impulso"]
 
@@ -157,13 +157,13 @@ func save_progress() -> void:
 	config.set_value("player", "has_pending_spawn", has_pending_spawn)
 	config.set_value("player", "pending_spawn_x", pending_spawn_position.x)
 	config.set_value("player", "pending_spawn_y", pending_spawn_position.y)
-	var error := config.save(SAVE_PATH)
+	var error := config.save(save_path)
 	if error != OK:
 		push_warning("Could not save world progression: %s" % error)
 
 func load_progress() -> void:
 	var config := ConfigFile.new()
-	if config.load(SAVE_PATH) != OK:
+	if config.load(save_path) != OK:
 		return
 	var saved_region := str(config.get_value("world", "current_region", START_REGION))
 	if region_exists(saved_region):
