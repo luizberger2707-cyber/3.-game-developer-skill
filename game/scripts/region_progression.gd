@@ -165,17 +165,38 @@ func travel_to(region_id: String) -> bool:
 func has_visited(region_id: String) -> bool:
 	return visited_regions.has(region_id)
 
-func rollback_failed_travel(previous_region: String, destination_region: String, was_destination_visited: bool) -> void:
+func capture_travel_rollback_state() -> Dictionary:
+	return {
+		"current_region": current_region,
+		"visited_regions": visited_regions.duplicate(),
+		"carried_health": carried_health,
+		"carried_heal_charges": carried_heal_charges,
+		"has_player_snapshot": has_player_snapshot,
+		"checkpoint_position": checkpoint_position,
+		"has_checkpoint": has_checkpoint,
+		"pending_spawn_position": pending_spawn_position,
+		"has_pending_spawn": has_pending_spawn
+	}
+
+func rollback_failed_travel(previous_state: Dictionary) -> void:
 	# SceneTree.change_scene_to_file() can fail after travel_to() has updated
-	# the canonical region. Restore the old route state so gates, music and
-	# future travel checks cannot disagree with the scene that is still loaded.
+	# the canonical region and queued a destination spawn. Restore the entire
+	# pre-transition snapshot so the still-loaded scene keeps its own checkpoint.
+	var previous_region := str(previous_state.get("current_region", START_REGION))
 	if not region_exists(previous_region):
 		return
 	current_region = previous_region
-	if not was_destination_visited:
-		visited_regions.erase(destination_region)
-	if not visited_regions.has(previous_region):
-		visited_regions.append(previous_region)
+	visited_regions.clear()
+	for region_id in previous_state.get("visited_regions", [START_REGION]):
+		if region_exists(str(region_id)) and not visited_regions.has(str(region_id)):
+			visited_regions.append(str(region_id))
+	carried_health = int(previous_state.get("carried_health", carried_health))
+	carried_heal_charges = int(previous_state.get("carried_heal_charges", carried_heal_charges))
+	has_player_snapshot = bool(previous_state.get("has_player_snapshot", has_player_snapshot))
+	checkpoint_position = previous_state.get("checkpoint_position", checkpoint_position)
+	has_checkpoint = bool(previous_state.get("has_checkpoint", has_checkpoint))
+	pending_spawn_position = previous_state.get("pending_spawn_position", pending_spawn_position)
+	has_pending_spawn = bool(previous_state.get("has_pending_spawn", has_pending_spawn))
 	region_changed.emit(previous_region)
 	save_progress()
 

@@ -160,7 +160,14 @@ func _run() -> void:
 
 	# If loading the destination scene fails, the old scene remains active.
 	# Roll back both the current region and a first-time visit entry.
-	progression.rollback_failed_travel("ashen", "sunken_abyss", false)
+	var rollback_snapshot := progression.capture_travel_rollback_state()
+	rollback_snapshot["current_region"] = "ashen"
+	rollback_snapshot["visited_regions"] = ["ashen", "emerald_forest"]
+	rollback_snapshot["checkpoint_position"] = Vector2(42.0, 84.0)
+	rollback_snapshot["has_checkpoint"] = true
+	rollback_snapshot["pending_spawn_position"] = Vector2.ZERO
+	rollback_snapshot["has_pending_spawn"] = false
+	progression.rollback_failed_travel(rollback_snapshot)
 	assert(progression.current_region == "ashen",
 		"Failed scene changes must restore the region matching the active scene.")
 	assert(not progression.has_visited("sunken_abyss"),
