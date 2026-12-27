@@ -50,6 +50,8 @@ func _run() -> void:
 	assert(not objective.monitoring, "Collected evidence must disable further overlap events.")
 	assert(objective.visual.color == StoryQuestObjective.evidence_color_for_npc("maera"),
 		"Each NPC evidence pickup should use its assigned identity color.")
+	assert(StoryQuestObjective.evidence_color_for_npc("maera") != StoryQuestObjective.evidence_color_for_npc("talo"),
+		"Different NPCs should receive distinguishable evidence colors.")
 	assert(objective.glow.color.a > 0.0 and objective.glow.color.a < objective.visual.color.a,
 		"Evidence glow should remain translucent behind the collectible.")
 	assert(objective.has_node("CollectionFeedback"), "Collection should identify whose evidence was found.")
