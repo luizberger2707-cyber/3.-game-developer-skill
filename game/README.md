@@ -104,3 +104,5 @@ This repository contains a growing playable foundation and connected progression
 - Active checkpoint shrines now act as field vendors: for 8 fragments, Veyr can purchase one missing healing charge, with live affordability/capacity feedback and a persistent currency deduction.
 
 - First-time discovery of each canonical room awards 2 persistent fragments. The regional HUD announces the reward, and repeated visits cannot farm the same room reward.
+
+- Emerald Forest now hides a one-time collectible cache above the central canopy platform. Opening it permanently records the secret, awards 25 fragments and adds a Forest Seed relic to the inventory; revisiting cannot duplicate the reward.
