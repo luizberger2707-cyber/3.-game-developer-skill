@@ -312,3 +312,18 @@ room_name = "Espelho Oceânico"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery10"]
 shape = SubResource("RoomDiscoveryShape1")
+
+[node name="ShortcutGateToSunkenAbyss" parent="." instance=ExtResource("2_gate")]
+position = Vector2(-400, 340)
+destination_region = "sunken_abyss"
+destination_scene = "res://scenes/regions/sunken_abyss.tscn"
+destination_spawn = Vector2(0, 250)
+locked_hint = "Mergulho de Pressão"
+
+[node name="ShortcutGateToMushroomKingdom" parent="." instance=ExtResource("2_gate")]
+position = Vector2(400, 340)
+destination_region = "mushroom_kingdom"
+destination_scene = "res://scenes/regions/mushroom_kingdom.tscn"
+destination_spawn = Vector2(0, 250)
+locked_hint = "Passo Micelial / Maré Reversa"
+

@@ -333,3 +333,11 @@ room_name = "Portal Boreal"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery09"]
 shape = SubResource("RoomDiscoveryShape1")
+
+[node name="ShortcutGateToFracturedDimension" parent="." instance=ExtResource("2_gate")]
+position = Vector2(0, 340)
+destination_region = "fractured_dimension"
+destination_scene = "res://scenes/regions/fractured_dimension.tscn"
+destination_spawn = Vector2(-400, 250)
+locked_hint = "Chave de Fase"
+

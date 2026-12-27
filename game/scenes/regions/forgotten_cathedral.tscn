@@ -277,3 +277,11 @@ room_name = "Jardim dos Nomes"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery10"]
 shape = SubResource("RoomDiscoveryShape1")
+
+[node name="ShortcutGateToAshen" parent="." instance=ExtResource("2_gate")]
+position = Vector2(0, 340)
+destination_region = "ashen"
+destination_scene = "res://scenes/world.tscn"
+destination_spawn = Vector2(0, 250)
+locked_hint = "Ressonância"
+

@@ -290,3 +290,10 @@ room_name = "Arena do Guardião Cinéreo"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery10"]
 shape = SubResource("RoomDiscoveryShape")
 
+[node name="ShortcutGateToForgottenCathedral" parent="." instance=ExtResource("11_gate")]
+position = Vector2(0, 340)
+destination_region = "forgotten_cathedral"
+destination_scene = "res://scenes/regions/forgotten_cathedral.tscn"
+destination_spawn = Vector2(0, 250)
+locked_hint = "Ressonância"
+

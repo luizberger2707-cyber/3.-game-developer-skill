@@ -305,3 +305,11 @@ room_name = "Doca de Sal"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery10"]
 shape = SubResource("RoomDiscoveryShape1")
+
+[node name="ShortcutGateToEternalVolcano" parent="." instance=ExtResource("2_gate")]
+position = Vector2(0, 340)
+destination_region = "eternal_volcano"
+destination_scene = "res://scenes/regions/eternal_volcano.tscn"
+destination_spawn = Vector2(0, 250)
+locked_hint = "Núcleo Térmico"
+

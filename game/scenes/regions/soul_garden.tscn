@@ -283,3 +283,18 @@ room_name = "Passagem da Fratura"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery09"]
 shape = SubResource("RoomDiscoveryShape1")
+
+[node name="ShortcutGateToEmeraldForest" parent="." instance=ExtResource("2_gate")]
+position = Vector2(-400, 340)
+destination_region = "emerald_forest"
+destination_scene = "res://scenes/regions/emerald_forest.tscn"
+destination_spawn = Vector2(400, 250)
+locked_hint = "Passagem Etérea"
+
+[node name="ShortcutGateToFracturedDimension" parent="." instance=ExtResource("2_gate")]
+position = Vector2(400, 340)
+destination_region = "fractured_dimension"
+destination_scene = "res://scenes/regions/fractured_dimension.tscn"
+destination_spawn = Vector2(400, 250)
+locked_hint = "Passagem Etérea"
+
