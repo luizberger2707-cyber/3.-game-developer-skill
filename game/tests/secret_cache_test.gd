@@ -48,7 +48,7 @@ func _run() -> void:
 		"Duplicate discovery attempts must not change currency or inventory.")
 
 	var progression_script := load("res://scripts/region_progression.gd")
-	var restored: Node = progression_script.new()
+	var restored: Variant = progression_script.new()
 	restored.save_path = REGION_SAVE
 	root.add_child(restored)
 	await process_frame
