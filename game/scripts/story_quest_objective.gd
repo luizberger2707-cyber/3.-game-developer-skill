@@ -6,11 +6,19 @@ class_name StoryQuestObjective
 
 const SAVE_PATH := "user://elyndra_quest_objectives.cfg"
 const PICKUP_FEEDBACK_DURATION := 0.48
+const EVIDENCE_COLORS := [
+	Color(0.52, 0.88, 0.84, 1.0),
+	Color(0.72, 0.78, 1.0, 1.0),
+	Color(1.0, 0.78, 0.48, 1.0),
+	Color(0.82, 0.68, 1.0, 1.0),
+	Color(0.72, 0.94, 0.58, 1.0)
+]
 
 var taken: bool = false
 var idle_tween: Tween
 
 @onready var visual: Polygon2D = $Visual
+@onready var glow: Polygon2D = $Glow
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 func _ready() -> void:
@@ -19,7 +27,19 @@ func _ready() -> void:
 		queue_free()
 		return
 	body_entered.connect(_on_body_entered)
+	_apply_identity_color()
 	_start_idle_animation()
+
+static func evidence_color_for_npc(owner_id: String) -> Color:
+	var palette_index := posmod(owner_id.hash(), EVIDENCE_COLORS.size())
+	return EVIDENCE_COLORS[palette_index]
+
+func _apply_identity_color() -> void:
+	var identity_color := evidence_color_for_npc(npc_id)
+	visual.color = identity_color
+	var glow_color := identity_color
+	glow_color.a = 0.18
+	glow.color = glow_color
 
 func _unique_id() -> String:
 	return npc_id + "_" + str(objective_index)
