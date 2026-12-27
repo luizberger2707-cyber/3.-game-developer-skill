@@ -14,6 +14,11 @@ func _run() -> void:
 	assert(BossProjectile.return_speed_multiplier(0.2) == 1.0, "Return speed should never become slower than the base projectile")
 	assert(BossProjectile.return_velocity(Vector2.ZERO, Vector2(100, 0), 100, 1.5) == Vector2(150, 0), "Parried projectile velocity should use its configured multiplier")
 	assert(BossProjectile.can_damage_player(false), "An outbound projectile should retain its player threat")
+	assert(BossProjectile.should_consume_on_body(false, false), "Outbound projectiles should stop on solid world geometry")
+	assert(BossProjectile.should_consume_on_body(true, false), "Outbound projectiles should be consumed after hitting the player")
+	assert(not BossProjectile.should_consume_on_body(true, true), "Returning projectiles should pass through the player without damage")
+	assert(BossProjectile.should_consume_on_body(false, true), "Returning projectiles should still stop at solid geometry")
+	assert(not BossProjectile.should_consume_on_body(false, false, true), "A projectile should not consume itself against its firing boss")
 	var projectile_scene := load("res://scenes/boss_projectile.tscn") as PackedScene
 	assert(projectile_scene != null, "Boss projectile scene should load")
 	var projectile := projectile_scene.instantiate() as BossProjectile
@@ -29,6 +34,23 @@ func _run() -> void:
 	assert(projectile.return_visual_active, "Parrying should immediately activate the distinct return visual")
 	assert(projectile.visual.scale.x > 1.0, "A parried projectile should become easier to read")
 	assert(not projectile.parry_from_player(Vector2.ZERO, 1), "A returning projectile must reject a second parry")
+	projectile.queue_free()
+	var wall := StaticBody2D.new()
+	wall.collision_layer = 1
+	var wall_shape := CollisionShape2D.new()
+	var wall_circle := CircleShape2D.new()
+	wall_circle.radius = 24.0
+	wall_shape.shape = wall_circle
+	wall.add_child(wall_shape)
+	root.add_child(wall)
+	var wall_shot := projectile_scene.instantiate() as BossProjectile
+	root.add_child(wall_shot)
+	wall_shot.global_position = Vector2.ZERO
+	wall.global_position = Vector2.ZERO
+	await physics_frame
+	assert(wall_shot.consumed, "Boss projectiles should be consumed when they strike solid world geometry")
+	wall_shot.queue_free()
+	wall.queue_free()
 	projectile.queue_free()
 	var impact_projectile := projectile_scene.instantiate() as BossProjectile
 	root.add_child(impact_projectile)
