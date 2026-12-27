@@ -53,3 +53,6 @@ GitHub Actions runs Godot 4.3 headlessly to import the project and launch the ma
 
 ## Current scope and honest status
 This repository contains a growing playable foundation and connected progression systems, not the finished 15-region game. The remaining major production work includes completing and balancing region layouts, connecting and polishing all boss encounters, expanding enemy variety, secrets and endings, original art/animation/audio, accessibility, and release builds. Visuals in the current chapter are procedural placeholder shapes and should be replaced with a cohesive original art set before release.
+
+
+- Boss hazard hitboxes are disabled as soon as their active window ends, preventing lingering collision during cleanup.
