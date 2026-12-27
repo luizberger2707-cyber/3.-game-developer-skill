@@ -176,6 +176,27 @@ func world_discovery_percentage() -> int:
 		return 0
 	return roundi(float(total_discovered_room_count()) * 100.0 / float(total))
 
+func total_boss_count() -> int:
+	var total := 0
+	for region: Dictionary in manifest.get("regions", []):
+		if not str(region.get("boss_id", "")).is_empty():
+			total += 1
+	return total
+
+func total_defeated_boss_count() -> int:
+	var total := 0
+	for region: Dictionary in manifest.get("regions", []):
+		var boss_id := str(region.get("boss_id", ""))
+		if not boss_id.is_empty() and is_boss_defeated(boss_id):
+			total += 1
+	return total
+
+func boss_completion_percentage() -> int:
+	var total := total_boss_count()
+	if total <= 0:
+		return 0
+	return roundi(float(total_defeated_boss_count()) * 100.0 / float(total))
+
 func save_progress() -> void:
 	var config := ConfigFile.new()
 	config.set_value("world", "current_region", current_region)
