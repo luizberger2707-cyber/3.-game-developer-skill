@@ -12,7 +12,7 @@
           "id": "crawler_hunt",
           "event": "enemy:ashen_crawler",
           "required": 2,
-          "description": "Derrote 3 Rastejantes das Cinzas"
+          "description": "Derrote 2 Rastejantes das Cinzas"
         },
         {
           "id": "gate_scout",
