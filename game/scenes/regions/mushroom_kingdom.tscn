@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="2_gate"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/capling.tscn" id="9_enemy"]
 
 [ext_resource type="Script" path="res://scripts/room_discovery_zone.gd" id="10_room_zone"]
+[ext_resource type="Script" path="res://scripts/mushroom_spring.gd" id="11_spring"]
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2400, 100)
 [sub_resource type="RectangleShape2D" id="PlatformShape"]
@@ -18,6 +19,8 @@ size = Vector2(290, 26)
 
 [sub_resource type="RectangleShape2D" id="RoomDiscoveryShape1"]
 size = Vector2(267, 700)
+[sub_resource type="RectangleShape2D" id="SpringShape"]
+size = Vector2(130, 58)
 
 [node name="MushroomKingdom" type="Node2D"]
 script = ExtResource("4_world")
@@ -72,6 +75,35 @@ color = Color(0.66, 0.36, 0.63, 1)
 shape = SubResource("PlatformShape")
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(-900, 250)
+[node name="BounceMushroom" type="Area2D" parent="."]
+position = Vector2(110, 325)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("11_spring")
+bounce_velocity = -790.0
+minimum_fall_speed = -80.0
+
+[node name="Cap" type="Polygon2D" parent="BounceMushroom"]
+polygon = PackedVector2Array(-65, 12, -55, -18, -30, -30, 0, -34, 30, -30, 55, -18, 65, 12)
+color = Color(0.9, 0.28, 0.72, 1)
+
+[node name="Stem" type="Polygon2D" parent="BounceMushroom"]
+polygon = PackedVector2Array(-22, 10, 22, 10, 15, 32, -15, 32)
+color = Color(0.92, 0.78, 0.72, 1)
+
+[node name="Spot1" type="Polygon2D" parent="BounceMushroom"]
+position = Vector2(-25, -15)
+polygon = PackedVector2Array(-7, 0, -4, -7, 4, -7, 7, 0, 4, 7, -4, 7)
+color = Color(1, 0.91, 0.9, 1)
+
+[node name="Spot2" type="Polygon2D" parent="BounceMushroom"]
+position = Vector2(24, -17)
+polygon = PackedVector2Array(-6, 0, -3, -6, 3, -6, 6, 0, 3, 6, -3, 6)
+color = Color(1, 0.91, 0.9, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BounceMushroom"]
+shape = SubResource("SpringShape")
+
 [node name="ReturnGate" parent="." instance=ExtResource("2_gate")]
 position = Vector2(-1080, 340)
 destination_region = "cursed_swamp"
