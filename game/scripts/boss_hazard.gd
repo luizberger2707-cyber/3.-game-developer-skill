@@ -175,8 +175,8 @@ func _physics_process(delta: float) -> void:
 	elapsed += delta
 	if not armed:
 		var phase_scale := 1.0 + 0.08 * float(maxi(0, phase_number - 1))
-		var pulse := warning_pulse_scale(maxf(0.0, elapsed), warning_pulse_strength)
-		visual.scale = Vector2.ONE * phase_scale * pulse
+		var warning_pulse := warning_pulse_scale(maxf(0.0, elapsed), warning_pulse_strength)
+		visual.scale = Vector2.ONE * phase_scale * warning_pulse
 		if elapsed >= telegraph_duration:
 			armed = true
 			active_elapsed = 0.0
@@ -187,8 +187,8 @@ func _physics_process(delta: float) -> void:
 		var active_color := visual.modulate
 		active_color.a = active_warning_alpha(active_elapsed, active_duration)
 		visual.modulate = active_color
-		var pulse := warning_pulse_scale(active_elapsed, 0.035)
-		visual.scale = Vector2.ONE * (1.0 + 0.08 * float(maxi(0, phase_number - 1))) * pulse
+		var active_pulse := warning_pulse_scale(active_elapsed, 0.035)
+		visual.scale = Vector2.ONE * (1.0 + 0.08 * float(maxi(0, phase_number - 1))) * active_pulse
 	if armed and elapsed >= telegraph_duration + active_duration:
 		queue_free()
 
