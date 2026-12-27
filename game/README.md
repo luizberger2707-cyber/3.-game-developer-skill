@@ -90,3 +90,5 @@ This repository contains a growing playable foundation and connected progression
 - A completed three-hit melee combo now breaks the active or winding-up shields of Sky Sentinel and Anchor Guard, opening a short stagger window; ordinary strikes and dash strikes still respect their guard rules.
 
 - The Ancient Throne timed seal gate now tracks doorway occupancy: when its opening timer expires, it stays passable until Veyr has fully crossed, then safely reseals. This prevents the moving barrier from trapping the player.
+
+- Discovering a room now emits a one-time progression event and displays its canonical name in the region HUD; revisiting a room does not repeat the discovery toast.
