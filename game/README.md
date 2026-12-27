@@ -38,6 +38,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - The Seraph of the Broken Lift uses a directional crosswind attack that pushes Veyr during its active window.
 - Orun's "Vozes nas Cinzas" quest now includes the Cinder Wisp encounter in the Ashen World; defeating the wisp advances the objective.
 - Regional boss victories are saved in world progression; revisiting a cleared region no longer respawns its guardian.
+- The Frozen Hour's Ice Sweep leaves three staggered frost patches after its melee arc; Drowned Bell's Current Drift leaves two delayed tidal eddies. Both follow-ups have distinct warning colors and timing.
 - Defeating regional bosses can unlock traversal abilities; the Return Wing grants a mid-air double jump.
 - Traversal abilities now also affect hazards: Thermal Core blocks lava-vent damage, Purifying Breath negates mire slowdown, Sand Veil weakens desert gusts, Gravitational Anchor stabilizes gravity rifts, Tide Pulse reduces ocean-current force, Reverse Tide flips flood and ebb currents, Mycelial Step strengthens mushroom-spring launches, Resonance expands memory-shard pickup reach, and Phase Key shortens spirit-platform downtime.
 - Activating a Shrine restores all health and healing charges, grants a brief protection window, and saves a respawn point. Entering a new region also establishes its entrance as a fallback checkpoint until its Shrine is activated.
