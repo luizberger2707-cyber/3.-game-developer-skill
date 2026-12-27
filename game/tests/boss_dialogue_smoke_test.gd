@@ -254,6 +254,10 @@ func _run_tests() -> void:
 	assert(current_neutral == Vector2(30.0, -60.0), "Reverse current should preserve velocity at the boss centerline")
 	assert(FracturedBoss.signature_attack_velocity("leviathan_lost_port", "current_surge", 1, 160.0) == 280.0, "Leviathan Current Surge should drive forward at 1.75x movement speed")
 	assert(FracturedBoss.signature_attack_velocity("leviathan_lost_port", "current_surge", -1, 160.0) == -280.0, "Leviathan Current Surge should preserve left-facing direction")
+	assert(FracturedBoss.signature_attack_velocity("mire_matron", "slow_sweep", 1, 200.0) == 44.0, "Mire Matron Slow Sweep should advance deliberately at 0.22x speed")
+	assert(FracturedBoss.signature_attack_velocity("mire_matron", "slow_sweep", -1, 200.0) == -44.0, "Mire Matron Slow Sweep should preserve left-facing direction")
+	assert(FracturedBoss.signature_attack_velocity("ashan_warden", "slow_sweep", 1, 200.0) == 0.0, "Slow Sweep movement should remain exclusive to Mire Matron")
+
 	assert(FracturedBoss.signature_attack_velocity("drowned_bell", "current_surge", 1, 160.0) == 0.0, "Current Surge movement should remain exclusive to the Lost Port Leviathan")
 	assert(FracturedBoss.vulnerability_duration_for_move("wall_charge", "charge") > FracturedBoss.vulnerability_duration_for_move("memory_orb", "charge"), "Committed rush moves should create longer counterattack windows than ranged moves")
 	assert(FracturedBoss.vulnerability_duration_for_move("root_eruption", "roots") < FracturedBoss.vulnerability_duration_for_move("root_sweep", "roots"), "Area hazards should create shorter counterattack windows than close sweeps")
