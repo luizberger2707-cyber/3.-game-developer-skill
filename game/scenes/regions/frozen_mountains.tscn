@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="2_gate"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/frost_ram.tscn" id="9_enemy"]
 
 [ext_resource type="Script" path="res://scripts/room_discovery_zone.gd" id="10_room_zone"]
+[ext_resource type="Script" path="res://scripts/ice_surface.gd" id="11_ice"]
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2400, 100)
 [sub_resource type="RectangleShape2D" id="PlatformShape"]
@@ -18,6 +19,8 @@ size = Vector2(290, 26)
 
 [sub_resource type="RectangleShape2D" id="RoomDiscoveryShape1"]
 size = Vector2(267, 700)
+[sub_resource type="RectangleShape2D" id="IceSurfaceShape"]
+size = Vector2(920, 92)
 
 [node name="FrozenMountains" type="Node2D"]
 script = ExtResource("4_world")
@@ -73,6 +76,35 @@ shape = SubResource("PlatformShape")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(-900, 250)
+[node name="GlacierSlide" type="Area2D" parent="."]
+position = Vector2(260, 330)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("11_ice")
+friction_multiplier = 0.22
+
+[node name="IceVisual" type="Polygon2D" parent="GlacierSlide"]
+polygon = PackedVector2Array(-460, -46, 460, -46, 460, 46, -460, 46)
+color = Color(0.5, 0.84, 0.98, 0.2)
+
+[node name="IceLine1" type="Line2D" parent="GlacierSlide"]
+points = PackedVector2Array(-400, -20, -280, -20)
+width = 3.0
+default_color = Color(0.78, 0.94, 1, 0.55)
+
+[node name="IceLine2" type="Line2D" parent="GlacierSlide"]
+points = PackedVector2Array(-120, 15, 30, 15)
+width = 3.0
+default_color = Color(0.78, 0.94, 1, 0.55)
+
+[node name="IceLine3" type="Line2D" parent="GlacierSlide"]
+points = PackedVector2Array(190, -12, 390, -12)
+width = 3.0
+default_color = Color(0.78, 0.94, 1, 0.55)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GlacierSlide"]
+shape = SubResource("IceSurfaceShape")
+
 [node name="ReturnGate" parent="." instance=ExtResource("2_gate")]
 position = Vector2(-1080, 340)
 destination_region = "sky_city"
