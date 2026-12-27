@@ -56,6 +56,8 @@ func activate() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if not armed or not body.is_in_group("player"):
 		return
+	if body.has_method("has_ability") and body.has_ability("Núcleo Térmico"):
+		return
 	var target_id := body.get_instance_id()
 	if damaged_targets.has(target_id):
 		return
