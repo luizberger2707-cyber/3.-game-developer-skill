@@ -15,6 +15,8 @@ var base_warning_color: Color = Color(1.0, 0.35, 0.12, 0.42)
 
 static func telegraph_duration_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
+	if move == "marked_stomp":
+		return 1.02
 	if move.contains("lane") or move.contains("column") or move.contains("bubble"):
 		return 0.82
 	if move.contains("ring") or move.contains("pulse") or move.contains("wave"):
@@ -25,6 +27,8 @@ static func telegraph_duration_for_move(move_name: String) -> float:
 
 static func warning_color_for_move(move_name: String) -> Color:
 	var move := move_name.to_lower()
+	if move == "marked_stomp":
+		return Color(1.0, 0.82, 0.18, 0.58)
 	if move.contains("column") or move.contains("bubble"):
 		return Color(0.28, 0.72, 1.0, 0.48)
 	if move.contains("root") or move.contains("tendril") or move.contains("spore"):
@@ -37,6 +41,8 @@ static func warning_color_for_move(move_name: String) -> Color:
 
 static func width_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
+	if move == "marked_stomp":
+		return 0.84
 	if move.contains("lane") or move.contains("tendril") or move.contains("eruption"):
 		return 1.65
 	if move.contains("column") or move.contains("bubble"):
@@ -63,6 +69,8 @@ static func sequence_delay_for_move(move_name: String, hazard_index: int) -> flo
 
 static func active_duration_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
+	if move == "marked_stomp":
+		return 0.3
 	if move.contains("lane") or move.contains("column") or move.contains("bubble"):
 		return 0.58
 	if move.contains("pulse") or move.contains("ring") or move.contains("wave"):
