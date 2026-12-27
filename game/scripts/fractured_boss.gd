@@ -228,6 +228,11 @@ static func mirror_step_destination(boss_position: Vector2, target_position: Vec
 	var forward := 1.0 if direction >= 0 else -1.0
 	return target_position + Vector2(forward * 105.0, 0.0)
 
+static func leviathan_wreck_shift_destination(target_position: Vector2, current_facing: int, phase_number: int) -> Vector2:
+	var side := -1.0 if current_facing >= 0 else 1.0
+	var distance := 150.0 + 18.0 * float(maxi(0, phase_number - 1))
+	return target_position + Vector2(side * distance, -12.0)
+
 static func move_family(move_name: String) -> String:
 	var move := move_name.to_lower()
 	if _contains_any(move, ["charge", "dive", "dash", "burrow", "roll", "hop"]):
@@ -575,6 +580,11 @@ func _activate_attack() -> void:
 		_spawn_mirror_afterimage()
 		global_position = signature_swap_destination(boss_id, current_move, target.global_position, facing, phase)
 		facing = -facing
+		visual.scale.x = float(facing)
+	if boss_id == "leviathan_lost_port" and current_move == "wreck_shift" and target != null and is_instance_valid(target):
+		_spawn_mirror_afterimage()
+		global_position = leviathan_wreck_shift_destination(target.global_position, facing, phase)
+		facing = -1 if global_position.x > target.global_position.x else 1
 		visual.scale.x = float(facing)
 	if is_mirror_step_move(current_move) and target != null and is_instance_valid(target):
 		_spawn_mirror_afterimage()
