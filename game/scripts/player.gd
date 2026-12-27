@@ -63,6 +63,9 @@ func _ready() -> void:
 	health_changed.emit(health, max_health)
 	charges_changed.emit(heal_charges, max_heal_charges)
 	_build_gameplay_ui()
+	QuestManager.objective_updated.connect(_on_quest_progress_changed)
+	QuestManager.quest_updated.connect(_on_quest_progress_changed)
+	QuestManager.currency_changed.connect(_on_quest_currency_changed)
 
 func _physics_process(delta: float) -> void:
 	if health <= 0:
@@ -110,6 +113,14 @@ func _build_gameplay_ui() -> void:
 	quest_journal_label.custom_minimum_size = Vector2(380.0, 260.0)
 	quest_journal_label.add_theme_font_size_override("font_size", 17)
 	quest_journal_panel.add_child(quest_journal_label)
+
+func _on_quest_progress_changed(_quest_id: String, _status: String = "") -> void:
+	if quest_journal_panel.visible:
+		_refresh_quest_journal()
+
+func _on_quest_currency_changed(_total: int) -> void:
+	if quest_journal_panel.visible:
+		_refresh_quest_journal()
 
 func _toggle_quest_journal() -> void:
 	if not Input.is_action_just_pressed("journal"):
