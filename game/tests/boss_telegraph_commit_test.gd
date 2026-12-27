@@ -15,6 +15,11 @@ func _run() -> void:
 		"Undertow should not create directional force on the boss centerline.")
 	assert(FracturedBoss.drowned_bell_undertow_velocity(Vector2.ZERO, 120.0, 0.0, 0.0, 1) == Vector2.ZERO,
 		"Undertow should not change velocity when no attack frame has elapsed.")
+	var protected_undertow := FracturedBoss.drowned_bell_undertow_velocity(Vector2.ZERO, 120.0, 0.0, 0.1, 2, 0.4)
+	assert(absf(protected_undertow.x) < absf(undertow_phase_two.x),
+		"Tide Pulse resistance should weaken the boss undertow.")
+	assert(FracturedBoss.drowned_bell_undertow_velocity(Vector2.ZERO, 120.0, 0.0, 0.1, 2, 0.0) == Vector2.ZERO,
+		"Full current resistance should completely negate undertow acceleration.")
 	var scene := load("res://scenes/fractured_boss.tscn") as PackedScene
 	assert(scene != null, "The boss scene must load for telegraph commitment coverage.")
 	var boss := scene.instantiate() as FracturedBoss
