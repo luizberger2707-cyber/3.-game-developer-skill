@@ -65,6 +65,17 @@ func start_quest(quest_id: String) -> bool:
 	save_progress()
 	return true
 
+func start_available_for_npc(npc_id: String) -> Array[String]:
+	var started: Array[String] = []
+	var definitions: Dictionary = catalog.get("quests", {})
+	for quest_id in definitions.keys():
+		var definition: Dictionary = definitions[quest_id]
+		if str(definition.get("giver", "")) != npc_id:
+			continue
+		if can_start_quest(str(quest_id)) and start_quest(str(quest_id)):
+			started.append(str(quest_id))
+	return started
+
 func report_event(event_id: String, amount: int = 1) -> int:
 	if event_id.strip_edges().is_empty() or amount <= 0:
 		return 0
