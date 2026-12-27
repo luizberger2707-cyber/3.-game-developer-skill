@@ -524,6 +524,10 @@ func _physics_process(delta: float) -> void:
 				var current_target := target as CharacterBody2D
 				if current_target.global_position.distance_to(global_position) <= 420.0:
 					current_target.velocity = reverse_current_velocity(current_target.velocity, current_target.global_position.x, global_position.x)
+			if boss_id == "fourfold_sentinel" and current_move == "gravity_pulse" and target is CharacterBody2D:
+				var gravity_target := target as CharacterBody2D
+				var pulse_distance := gravity_target.global_position.distance_to(global_position)
+				gravity_target.velocity = gravity_pulse_velocity(gravity_target.velocity, pulse_distance, 320.0, 260.0)
 			_damage_overlapping_targets()
 			if timer <= 0.0:
 				attack_area.set_deferred("monitoring", false)
@@ -874,6 +878,11 @@ static func polarity_pull_velocity(current_velocity: Vector2, target_x: float, b
 	if is_zero_approx(direction):
 		return current_velocity
 	return Vector2(move_toward(current_velocity.x, direction * pull_strength, pull_strength), current_velocity.y)
+
+static func gravity_pulse_velocity(current_velocity: Vector2, distance_to_boss: float, radius: float = 320.0, downward_speed: float = 260.0) -> Vector2:
+	if distance_to_boss > radius or current_velocity.y >= downward_speed:
+		return current_velocity
+	return Vector2(current_velocity.x, downward_speed)
 
 static func incoming_damage_multiplier(boss_identifier: String, move_name: String, boss_state: String) -> float:
 	if boss_state == "attack":
