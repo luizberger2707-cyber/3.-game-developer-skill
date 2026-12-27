@@ -168,6 +168,10 @@ func _run_tests() -> void:
 	var phase_test: FracturedBoss = phase_test_scene.instantiate()
 	root.add_child(phase_test)
 	await process_frame
+	phase_test.base_visual_color = Color(0.8, 0.8, 0.8, 1.0)
+	phase_test.phase = 3
+	assert(phase_test._phase_visual_color() == phase_test.base_visual_color * FracturedBoss.phase_visual_tint(3), "Boss phase tint should preserve its identity color while applying the phase palette")
+	phase_test.phase = 1
 	phase_test.take_damage(17, 1)
 	assert(phase_test.phase == 2, "Regent phase transition failed")
 	phase_test.take_damage(17, 1)
