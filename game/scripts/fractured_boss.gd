@@ -674,6 +674,10 @@ static func signature_hazard_offset(boss_identifier: String, move_name: String, 
 	if boss_identifier == "glasswing_matriarch" and move_name == "glass_columns" and count > 1:
 		var centered_lane := float(index) - float(count - 1) * 0.5
 		return Vector2(centered_lane * spacing * 0.35, centered_lane * 64.0)
+	if boss_identifier == "silent_choir" and move_name == "silence_pillar" and count > 1:
+		var centered_pillar := float(index) - float(count - 1) * 0.5
+		var vertical_stagger := 54.0 if index % 2 == 0 else -54.0
+		return Vector2(centered_pillar * spacing * 0.55, vertical_stagger)
 	return hazard_offset_for_move(move_name, index, count, spacing)
 
 static func hazard_offset_for_move(move_name: String, index: int, count: int, spacing: float) -> Vector2:
