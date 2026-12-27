@@ -125,6 +125,10 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/region_content_smoke_test.gd --quit-after 8
 
+      - name: Run all 15 region scene coverage tests
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/region_scene_coverage_test.gd --quit-after 12
+
       - name: Run Sunken Abyss environmental current test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/sunken_abyss_current_test.gd --quit-after 5
