@@ -143,6 +143,7 @@ func _refresh() -> void:
 	summary.text = LocaleManager.tr_key("map_progress") % [discovered_total, room_total, percent]
 	summary.text += "\nGUARDIÕES: %d/%d derrotados  •  %d%%" % [defeated_bosses, total_bosses, RegionProgression.boss_completion_percentage()]
 	summary.text += "\nREGIÕES VISITADAS: %d/%d  •  %d%%" % [RegionProgression.total_visited_region_count(), RegionProgression.total_region_count(), RegionProgression.region_visit_percentage()]
+	summary.text += "\nSEGREDOS DESCOBERTOS: %d" % RegionProgression.discovered_secrets.size()
 	summary.text += "\nFRAGMENTOS DISPONÍVEIS: %d" % QuestManager.currency
 
 	var abilities_heading := Label.new()
