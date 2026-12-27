@@ -4,6 +4,7 @@ class_name ElderNPC
 var met: bool = false
 var quest_resolved: bool = false
 var epilogue: bool = false
+var quest_marker: Polygon2D
 
 func _ready() -> void:
 	add_to_group("interactable")
@@ -13,6 +14,31 @@ func _ready() -> void:
 	if QuestManager.has_quests_for_npc("orun"):
 		met = met or QuestManager.get_quest_status("embers_on_the_road") != "available"
 		quest_resolved = QuestManager.get_quest_status("embers_on_the_road") == "completed"
+	quest_marker = Polygon2D.new()
+	quest_marker.name = "QuestMarker"
+	quest_marker.polygon = PackedVector2Array([Vector2(0, -10), Vector2(8, 0), Vector2(0, 10), Vector2(-8, 0)])
+	quest_marker.position = Vector2(0, -68)
+	quest_marker.z_index = 20
+	add_child(quest_marker)
+	QuestManager.quest_updated.connect(_on_quest_marker_update)
+	_refresh_quest_marker()
+
+func _on_quest_marker_update(_quest_id: String, _status: String) -> void:
+	_refresh_quest_marker()
+
+func _refresh_quest_marker() -> void:
+	if not is_instance_valid(quest_marker):
+		return
+	var ready_to_claim := QuestManager.has_ready_to_claim_for_npc("orun")
+	var available := QuestManager.has_available_for_npc("orun")
+	var active := QuestManager.has_active_for_npc("orun")
+	quest_marker.visible = ready_to_claim or available or active
+	if ready_to_claim:
+		quest_marker.color = Color(1.0, 0.78, 0.22, 1.0)
+	elif available:
+		quest_marker.color = Color(0.35, 0.95, 0.68, 1.0)
+	else:
+		quest_marker.color = Color(0.42, 0.72, 1.0, 1.0)
 
 func interact() -> String:
 	if QuestManager.has_quests_for_npc("orun"):
