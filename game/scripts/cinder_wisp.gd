@@ -26,7 +26,7 @@ func _physics_process(delta: float) -> void:
 	var players := get_tree().get_nodes_in_group("player")
 	if not players.is_empty():
 		target = players[0] as Node2D
-	if target and global_position.distance_to(target.global_position) < 220.0:
+	if is_instance_valid(target) and global_position.distance_to(target.global_position) < 220.0:
 		desired = target.global_position + Vector2(-signf(target.global_position.x - global_position.x) * 90.0, -48.0)
 	velocity = (desired - global_position) * drift_speed * 0.035
 	move_and_slide()
@@ -42,6 +42,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	visual.modulate = Color(1.0, 0.5, 0.35, 1.0)
 	velocity = Vector2(attack_direction * 210.0, -120.0)
 	if health <= 0:
+		QuestManager.report_enemy_defeated("cinder_wisp")
 		queue_free()
 
 func _on_contact(body: Node2D) -> void:
