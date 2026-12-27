@@ -22,7 +22,7 @@ func _ready() -> void:
 			npcs_by_id[child.npc_id] = child
 
 	for npc_id in NPCDialogueCatalog.ids_for_region(region_id):
-		if npc_id == "orun" or QuestManager.has_quests_for_npc(npc_id):
+		if npc_id == "orun" or npc_id == "aru":
 			continue
 		var npc: StoryNPC = npcs_by_id.get(npc_id)
 		if npc == null:
