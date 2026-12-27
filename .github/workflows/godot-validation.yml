@@ -71,6 +71,10 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/quest_objective_persistence_test.gd --quit-after 5
 
+      - name: Run NPC quest summary regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/story_npc_quest_summary_test.gd --quit-after 5
+
       - name: Run quest journal reward display test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/quest_journal_display_test.gd --quit-after 5
