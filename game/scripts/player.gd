@@ -507,8 +507,11 @@ func _check_attack_hits() -> void:
 		if target.has_method("take_damage"):
 			hit_targets.append(target)
 			if dash_strike_active:
+				var dash_strike_allowed := true
+				if target.has_method("can_receive_dash_strike"):
+					dash_strike_allowed = target.can_receive_dash_strike(facing)
 				target.take_damage(maxi(1, dash_strike_damage), facing)
-				if target.has_method("apply_dash_strike"):
+				if dash_strike_allowed and target.has_method("apply_dash_strike"):
 					target.apply_dash_strike(facing)
 				continue
 			target.take_damage(active_attack_damage, facing)
