@@ -259,6 +259,23 @@ func _run() -> void:
 	var ram_center_impact := AshenCrawler.frost_ram_impact_velocity(Vector2.ZERO, Vector2.ZERO, -1)
 	assert(ram_center_impact.x == -420.0, "Centered impacts should use the Ram's facing direction")
 
+	assert(AshenCrawler.combo_finisher_velocity(1) == Vector2(270.0, -155.0), "Right-facing combo finisher should launch enemies away and upward")
+	assert(AshenCrawler.combo_finisher_velocity(-1) == Vector2(-270.0, -155.0), "Left-facing combo finisher should mirror its impact")
+	assert(AshenCrawler.combo_finisher_velocity(0).x > 0.0, "Neutral finisher direction should use a stable fallback")
+	assert(AshenCrawler.combo_finisher_velocity(1, 900.0, -900.0) == Vector2(320.0, -210.0), "Finisher impact should respect force bounds")
+	assert(AshenCrawler.combo_finisher_stagger(0.5) > 0.5, "Combo finisher should extend enemy stagger")
+	assert(AshenCrawler.combo_finisher_stagger(2.0) <= 1.4, "Combo stagger should remain capped")
+	var finisher_scene := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
+	var finisher_enemy := finisher_scene.instantiate() as AshenCrawler
+	root.add_child(finisher_enemy)
+	await process_frame
+	finisher_enemy._start_attack()
+	finisher_enemy.apply_combo_finisher(1)
+	assert(finisher_enemy.attack_state == AshenCrawler.AttackState.READY, "Finisher should interrupt an enemy attack")
+	assert(finisher_enemy.knockback_timer > finisher_enemy.knockback_recovery, "Finisher should create a longer stagger window")
+	assert(finisher_enemy.velocity.x > 0.0 and finisher_enemy.velocity.y < 0.0, "Finisher should push enemies away and slightly upward")
+	finisher_enemy.queue_free()
+
 	assert(AshenCrawler.is_front_guard_hit(-1, 1), "A hit from the front should meet the Anchor Guard shield")
 	assert(not AshenCrawler.is_front_guard_hit(-1, -1), "A hit from behind should bypass the Anchor Guard shield")
 	var anchor_scene := load("res://scenes/enemies/anchor_guard.tscn") as PackedScene
