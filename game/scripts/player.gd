@@ -264,6 +264,23 @@ static func inventory_display_lines(total_currency: int, owned_items: Dictionary
 func _refresh_inventory() -> void:
 	inventory_label.text = "\n".join(inventory_display_lines(QuestManager.currency, QuestManager.inventory, RegionProgression.unlocked_abilities, health, max_health, heal_charges, max_heal_charges))
 
+static func quest_reward_display_lines(reward: Dictionary) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var currency_reward := maxi(0, int(reward.get("currency", 0)))
+	if currency_reward > 0:
+		lines.append("Recompensa: +%d fragmentos" % currency_reward)
+	for item_id in reward.get("items", []):
+		var normalized_item := str(item_id).strip_edges()
+		if not normalized_item.is_empty():
+			lines.append("Relíquia: " + normalized_item.replace("_", " ").capitalize())
+	for ability_id in reward.get("abilities", []):
+		var normalized_ability := str(ability_id).strip_edges()
+		if not normalized_ability.is_empty():
+			lines.append("Habilidade: " + normalized_ability)
+	if lines.is_empty():
+		lines.append("Recompensa: nenhuma registrada.")
+	return lines
+
 func _refresh_quest_journal() -> void:
 	var lines: PackedStringArray = ["DIÁRIO DE MISSÕES", "K: fechar", "Fragmentos: %d" % QuestManager.currency]
 	var active_quests: Array[String] = QuestManager.get_active_quests()
@@ -275,8 +292,14 @@ func _refresh_quest_journal() -> void:
 		var state: Dictionary = QuestManager.get_quest_state(quest_id)
 		lines.append("")
 		lines.append(str(definition.get("name", quest_id)))
+		var description := str(definition.get("description", ""))
+		if not description.is_empty():
+			lines.append(description)
 		var giver_id := str(definition.get("giver", ""))
 		lines.append("NPC: " + NPCDialogueCatalog.display_name(giver_id))
+		var reward: Dictionary = definition.get("reward", {})
+		for reward_line in quest_reward_display_lines(reward):
+			lines.append(reward_line)
 		if str(state.get("status", "")) == "ready_to_claim":
 			lines.append("Objetivos concluídos — volte ao NPC para receber a recompensa.")
 		var objectives: Dictionary = state.get("objectives", {})
