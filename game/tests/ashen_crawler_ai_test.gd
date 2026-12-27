@@ -154,6 +154,8 @@ func _run() -> void:
 	var attack_candidates: Array[Vector2] = [Vector2(80, 0), Vector2(-80, 0)]
 	assert(not AshenCrawler.is_closest_attack_candidate(Vector2.ZERO, Vector2(100, 0), attack_candidates), "A farther enemy should wait for the closest attacker")
 	attack_candidates = [Vector2(140, 0)]
+	assert(not AshenCrawler.is_closest_attack_candidate(Vector2.ZERO, Vector2(100, 0), attack_candidates), "An enemy farther from the target should wait")
+	attack_candidates = [Vector2(250, 0)]
 	assert(AshenCrawler.is_closest_attack_candidate(Vector2.ZERO, Vector2(100, 0), attack_candidates), "The closest enemy should receive attack priority")
 	attack_candidates = [Vector2(-100, 0)]
 	assert(not AshenCrawler.is_closest_attack_candidate(Vector2.ZERO, Vector2(100, 0), attack_candidates), "Equal-distance ties should resolve consistently by position")
