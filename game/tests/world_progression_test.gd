@@ -10,6 +10,10 @@ func _run() -> void:
 		quit(1)
 		return
 	var progression: Node = progression_script.new()
+	progression.save_path = "user://world_progression_test.cfg"
+	var test_save_path := ProjectSettings.globalize_path(progression.save_path)
+	if FileAccess.file_exists(progression.save_path):
+		DirAccess.remove_absolute(test_save_path)
 	root.add_child(progression)
 	await process_frame
 	assert(progression.region_exists("ashen"))
@@ -36,5 +40,7 @@ func _run() -> void:
 	assert(progression.has_visited("ashen"))
 	assert(progression.has_visited("emerald_forest"))
 	assert(not progression.travel_to("ancient_throne"), "Locked or non-adjacent travel must fail")
-	print("PASS: region manifest lookup, ability gates, explicit adjacency, visited regions and persistent progression API.")
+	print("PASS: region manifest lookup, ability gates, explicit adjacency, room discovery metrics and persistent progression API.")
+	if FileAccess.file_exists(progression.save_path):
+		DirAccess.remove_absolute(test_save_path)
 	quit(0)
