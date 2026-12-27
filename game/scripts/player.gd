@@ -394,9 +394,11 @@ func _start_attack() -> void:
 	attack_timer = attack_duration
 	hit_targets.clear()
 	attack_area.position.x = 38.0 * float(facing) * reach_scale
+	attack_area.position.y = -10.0 if combo_step == 3 and active_attack_airborne else 0.0
 	var rectangle := attack_shape.shape as RectangleShape2D
 	if rectangle != null:
-		rectangle.size = Vector2(66.0 * reach_scale, 34.0)
+		var attack_height := 42.0 if combo_step == 3 and active_attack_airborne else 34.0
+		rectangle.size = Vector2(66.0 * reach_scale, attack_height)
 	slash_visual.scale = Vector2(float(facing) * reach_scale, reach_scale)
 	slash_visual.color = Color(1.0, 0.78, 0.38, 0.92) if combo_step == 3 else Color(0.48, 0.96, 0.88, 0.78)
 	attack_area.set_deferred("monitoring", true)
@@ -412,6 +414,7 @@ func _start_attack() -> void:
 		var current_shape := attack_shape.shape as RectangleShape2D
 		if current_shape != null:
 			current_shape.size = Vector2(66.0, 34.0)
+		attack_area.position.y = 0.0
 	)
 
 func _check_attack_hits() -> void:
