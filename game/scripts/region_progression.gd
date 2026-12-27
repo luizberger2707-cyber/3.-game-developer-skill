@@ -126,6 +126,7 @@ func discover_room(region_id: String, room_name: String) -> bool:
 		return false
 	discovered.append(normalized_room)
 	discovered_rooms[region_id] = discovered
+	QuestManager.report_room_discovered(region_id, normalized_room)
 	save_progress()
 	return true
 
