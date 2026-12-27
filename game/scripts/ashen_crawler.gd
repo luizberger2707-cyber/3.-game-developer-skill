@@ -650,11 +650,21 @@ static func frost_ram_impact_velocity(player_position: Vector2, ram_position: Ve
 		horizontal_direction = 1.0 if ram_facing >= 0 else -1.0
 	return Vector2(horizontal_direction * 420.0, -240.0)
 
+static func heavy_attack_impact_velocity(player_position: Vector2, enemy_position: Vector2, enemy_identifier: String, facing_direction: int) -> Vector2:
+	if enemy_identifier == "FrostRam":
+		return frost_ram_impact_velocity(player_position, enemy_position, facing_direction)
+	var horizontal_direction := signf(player_position.x - enemy_position.x)
+	if is_zero_approx(horizontal_direction):
+		horizontal_direction = 1.0 if facing_direction >= 0 else -1.0
+	if enemy_identifier == "SlagWalker":
+		return Vector2(horizontal_direction * 350.0, -195.0)
+	return Vector2(horizontal_direction * 300.0, -160.0)
+
 func _on_contact_body_entered(body: Node2D) -> void:
 	if not body.has_method("take_damage"):
 		return
 	body.take_damage(contact_damage, global_position)
-	if String(name) == "FrostRam" and attack_state == AttackState.LUNGE and body is CharacterBody2D:
-		(body as CharacterBody2D).velocity = frost_ram_impact_velocity(
-			body.global_position, global_position, direction
+	if attack_pattern == AttackPattern.HEAVY and attack_state == AttackState.LUNGE and body is CharacterBody2D:
+		(body as CharacterBody2D).velocity = heavy_attack_impact_velocity(
+			body.global_position, global_position, String(name), direction
 		)
