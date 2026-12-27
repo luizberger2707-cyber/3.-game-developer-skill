@@ -144,6 +144,8 @@ func _refresh_quest_journal() -> void:
 		var state: Dictionary = QuestManager.get_quest_state(quest_id)
 		lines.append("")
 		lines.append(str(definition.get("name", quest_id)))
+		var giver_id := str(definition.get("giver", ""))
+		lines.append("NPC: " + NPCDialogueCatalog.display_name(giver_id))
 		if str(state.get("status", "")) == "ready_to_claim":
 			lines.append("Objetivos concluídos — volte ao NPC para receber a recompensa.")
 		var objectives: Dictionary = state.get("objectives", {})
