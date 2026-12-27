@@ -90,6 +90,13 @@ static func choose_move_index(moves: Array, phase_number: int, attack_number: in
 			best_index = candidate_index
 	return best_index
 
+static func idle_reposition_velocity(family: String, distance: float, direction_to_player: float, move_speed: float) -> float:
+	if family in ["ranged", "area", "trick"] and distance < 155.0:
+		return -signf(direction_to_player) * move_speed * 0.55
+	if family in ["rush", "sweep", "slam", "precision"] and distance > 245.0:
+		return signf(direction_to_player) * move_speed * 0.45
+	return 0.0
+
 static func move_family(move_name: String) -> String:
 	var move := move_name.to_lower()
 	if _contains_any(move, ["charge", "dive", "dash", "burrow", "roll", "hop"]):
@@ -183,8 +190,16 @@ func _physics_process(delta: float) -> void:
 	match state:
 		"idle":
 			velocity.x = move_toward(velocity.x, 0.0, 950.0 * delta)
-			if target and attack_cooldown <= 0.0 and global_position.distance_to(target.global_position) < 560.0:
-				_begin_telegraph()
+			if target and is_instance_valid(target):
+				var to_player := target.global_position - global_position
+				var distance := to_player.length()
+				if distance > 0.001:
+					facing = 1 if to_player.x > 0.0 else -1
+					visual.scale.x = float(facing)
+					if distance < 420.0:
+						velocity.x = idle_reposition_velocity(move_family(current_move), distance, to_player.x, float(definition.speed))
+				if attack_cooldown <= 0.0 and distance < 560.0:
+					_begin_telegraph()
 		"tell":
 			velocity.x = move_toward(velocity.x, 0.0, 1200.0 * delta)
 			if target and is_instance_valid(target):
