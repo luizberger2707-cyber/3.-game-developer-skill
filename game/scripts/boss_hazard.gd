@@ -47,6 +47,16 @@ static func width_for_move(move_name: String) -> float:
 		return 1.15
 	return 1.0
 
+static func sequence_delay_for_move(move_name: String, hazard_index: int) -> float:
+	var move := move_name.to_lower()
+	if hazard_index <= 0:
+		return 0.0
+	if move.contains("paired_rings") or move.contains("delayed_repeat"):
+		return minf(0.24 * float(hazard_index), 0.48)
+	if move.contains("rhythm") or move.contains("sequence"):
+		return minf(0.18 * float(hazard_index), 0.36)
+	return 0.0
+
 static func active_duration_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
 	if move.contains("lane") or move.contains("column") or move.contains("bubble"):
@@ -78,6 +88,10 @@ func configure_for_phase(phase_value: int) -> void:
 	phase_number = maxi(1, phase_value)
 	telegraph_duration = telegraph_for_phase(base_telegraph_duration, phase_number)
 	scale = Vector2(width_scale_for_phase(phase_number) * move_width_scale, 1.0)
+
+func configure_sequence(index: int) -> void:
+	elapsed = -sequence_delay_for_move(name, index)
+
 
 func _ready() -> void:
 	monitoring = false
