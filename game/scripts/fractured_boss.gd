@@ -468,6 +468,8 @@ func _physics_process(delta: float) -> void:
 				velocity.x = facing * speed * 1.85
 			elif current_move == "skill_copy" and skill_copy_action == "jump":
 				velocity.x = facing * speed * 0.72
+			elif boss_id == "white_ram" and current_move == "long_charge":
+				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
 			elif family == "rush":
 				velocity.x = facing * speed * 1.65
 			elif family == "sweep" or family == "slam":
@@ -773,6 +775,8 @@ static func signature_attack_velocity(boss_identifier: String, move_name: String
 		return direction * move_speed * 0.9
 	if boss_identifier == "frozen_hour" and move_name == "ice_sweep":
 		return direction * move_speed * 0.85
+	if boss_identifier == "white_ram" and move_name == "long_charge":
+		return direction * move_speed * 2.15
 	return 0.0
 
 static func incoming_damage_multiplier(boss_identifier: String, move_name: String, boss_state: String) -> float:
