@@ -73,6 +73,10 @@ func _run() -> void:
 	assert(AshenCrawler.is_target_in_attack_lane(Vector2.ZERO, Vector2(60, 20), enemy.attack_range), "Enemy should attack a nearby target in its lane")
 	assert(not AshenCrawler.is_target_in_attack_lane(Vector2.ZERO, Vector2(60, 100), enemy.attack_range), "Enemy should not trigger a ground lunge against a target far above or below")
 	assert(not AshenCrawler.is_target_in_attack_lane(Vector2.ZERO, Vector2(100, 0), enemy.attack_range), "Enemy should respect horizontal attack reach")
+	var nearby_attackers: Array[Vector2] = [Vector2(120, 0)]
+	assert(AshenCrawler.group_attack_is_blocked(Vector2(20, 0), nearby_attackers), "Nearby enemies should wait while another enemy attacks")
+	assert(not AshenCrawler.group_attack_is_blocked(Vector2(500, 0), nearby_attackers), "Distant encounters should not block each other")
+	assert(not AshenCrawler.group_attack_is_blocked(Vector2(400, 0), nearby_attackers, 100.0), "Coordination radius should be configurable")
 
 	enemy._start_attack()
 	assert(enemy.attack_state == 1, "Enemy should telegraph before lunging")
