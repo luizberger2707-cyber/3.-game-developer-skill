@@ -150,6 +150,9 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	if health <= 0:
 		return
 	health = maxi(health - amount, 0)
+	attack_state = AttackState.READY
+	attack_timer = 0.0
+	attack_cooldown_timer = maxf(attack_cooldown_timer, 0.25)
 	knockback_timer = knockback_recovery
 	velocity.x = attack_direction * 190.0
 	velocity.y = -110.0

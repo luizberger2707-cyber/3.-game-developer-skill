@@ -16,6 +16,7 @@ func _run() -> void:
 		var enemy_scene := load("res://scenes/enemies/%s.tscn" % enemy_id) as PackedScene
 		assert(enemy_scene != null, "Missing enemy scene: " + enemy_id)
 		var profile := enemy_scene.instantiate() as AshenCrawler
+		profile._apply_attack_profile()
 		assert(profile.detection_range > 0.0 and profile.lose_target_range >= profile.detection_range)
 		assert(profile.chase_speed > 0.0 and profile.engage_distance > 0.0)
 		observed_speeds.append(profile.chase_speed)
@@ -60,6 +61,12 @@ func _run() -> void:
 	assert(enemy.attack_state == 0, "Enemy should return to ready after recovery")
 	assert(enemy.attack_cooldown_timer > 0.0, "Enemy should observe an attack cooldown")
 
+	enemy._start_attack()
+	enemy.take_damage(1, -1)
+	assert(enemy.attack_state == 0, "Taking damage should interrupt an enemy windup or lunge")
+	assert(enemy.attack_timer == 0.0, "Interrupted attacks should clear their state timer")
+	assert(enemy.knockback_timer > 0.0, "Interrupted attacks should enter knockback recovery")
+
 	player.global_position = Vector2(-120, 0)
 	enemy._update_target_state(player)
 	assert(enemy.direction == -1, "Enemy should turn toward a player to its left")
@@ -72,5 +79,5 @@ func _run() -> void:
 	player.queue_free()
 	enemy.queue_free()
 	await process_frame
-	print("PASS: 13 enemy profiles validated with distinct attack timings and speeds; pursuit, telegraphed lunge, recovery, cooldown and target leash verified.")
+	print("PASS: 13 enemy profiles validated with distinct attack timings and speeds; pursuit, telegraphed lunge, recovery, cooldown, interruption and target leash verified.")
 	quit(0)
