@@ -10,6 +10,29 @@ var elapsed: float = 0.0
 var armed: bool = false
 var damaged_targets: Dictionary = {}
 var move_width_scale: float = 1.0
+var base_telegraph_duration: float = 0.68
+
+static func telegraph_duration_for_move(move_name: String) -> float:
+	var move := move_name.to_lower()
+	if move.contains("lane") or move.contains("column") or move.contains("bubble"):
+		return 0.82
+	if move.contains("ring") or move.contains("pulse") or move.contains("wave"):
+		return 0.62
+	if move.contains("root") or move.contains("tendril") or move.contains("eruption"):
+		return 0.74
+	return 0.68
+
+static func warning_color_for_move(move_name: String) -> Color:
+	var move := move_name.to_lower()
+	if move.contains("column") or move.contains("bubble"):
+		return Color(0.28, 0.72, 1.0, 0.48)
+	if move.contains("root") or move.contains("tendril") or move.contains("spore"):
+		return Color(0.35, 0.9, 0.38, 0.48)
+	if move.contains("ring") or move.contains("pulse") or move.contains("wave"):
+		return Color(0.9, 0.48, 1.0, 0.48)
+	if move.contains("lane") or move.contains("eruption"):
+		return Color(1.0, 0.35, 0.12, 0.48)
+	return Color(1.0, 0.58, 0.2, 0.48)
 
 static func width_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
@@ -36,6 +59,10 @@ static func active_duration_for_move(move_name: String) -> float:
 func configure_for_move(move_name: String) -> void:
 	move_width_scale = width_for_move(move_name)
 	active_duration = active_duration_for_move(move_name)
+	base_telegraph_duration = telegraph_duration_for_move(move_name)
+	telegraph_duration = base_telegraph_duration
+	if is_node_ready():
+		visual.modulate = warning_color_for_move(move_name)
 
 @onready var visual: Polygon2D = $Visual
 
@@ -47,12 +74,13 @@ static func width_scale_for_phase(phase_value: int) -> float:
 
 func configure_for_phase(phase_value: int) -> void:
 	phase_number = maxi(1, phase_value)
-	telegraph_duration = telegraph_for_phase(0.68, phase_number)
+	telegraph_duration = telegraph_for_phase(base_telegraph_duration, phase_number)
 	scale = Vector2(width_scale_for_phase(phase_number) * move_width_scale, 1.0)
 
 func _ready() -> void:
 	monitoring = false
-	visual.modulate = Color(1.0, 0.35, 0.12, 0.42)
+	if visual.modulate == Color(1.0, 0.35, 0.12, 0.42):
+		visual.modulate = Color(1.0, 0.35, 0.12, 0.42)
 	body_entered.connect(_on_body_entered)
 
 func _physics_process(delta: float) -> void:
