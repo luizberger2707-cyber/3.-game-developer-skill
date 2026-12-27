@@ -26,11 +26,13 @@ var facing: int = 1
 
 @onready var visual: Polygon2D = $Visual
 @onready var core: Polygon2D = $Core
+@onready var charge_halo: Polygon2D = $ChargeHalo
 
 func _ready() -> void:
 	health = max_health
 	origin = global_position
 	phase = randf() * TAU
+	charge_halo.visible = false
 	$ContactArea.body_entered.connect(_on_contact)
 
 func _physics_process(delta: float) -> void:
@@ -47,6 +49,7 @@ func _physics_process(delta: float) -> void:
 		if attack_state == AttackState.HOVER and should_begin_ember_burst(target_distance, attack_cooldown_timer):
 			attack_state = AttackState.WINDUP
 			attack_timer = ember_windup
+			charge_halo.visible = true
 			visual.modulate = Color(1.0, 0.72, 0.32, 1.0)
 	var desired := origin + Vector2(sin(phase * 0.7) * 55.0, sin(phase * 1.8) * hover_height)
 	if has_target and target_distance < detection_range:
@@ -55,10 +58,13 @@ func _physics_process(delta: float) -> void:
 			retreat_direction = -float(facing)
 		desired = target.global_position + Vector2(retreat_direction * preferred_distance, -58.0)
 	if attack_state == AttackState.WINDUP:
+		var charge_pulse := 1.0 + (sin(phase * 9.0) + 1.0) * 0.08
+		charge_halo.scale = Vector2.ONE * charge_pulse
 		attack_timer = maxf(attack_timer - delta, 0.0)
 		velocity = Vector2.ZERO
 		if attack_timer <= 0.0:
 			_fire_ember()
+			charge_halo.visible = false
 			attack_state = AttackState.COOLDOWN
 			attack_cooldown_timer = ember_cooldown
 			visual.modulate = Color(1.0, 0.58, 0.25, 1.0)
@@ -88,6 +94,10 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	if health <= 0:
 		return
 	health = maxi(health - amount, 0)
+	if attack_state == AttackState.WINDUP:
+		attack_state = AttackState.HOVER
+		attack_timer = 0.0
+		charge_halo.visible = false
 	hurt_timer = 0.16
 	visual.modulate = Color(1.0, 0.5, 0.35, 1.0)
 	velocity = Vector2(attack_direction * 210.0, -120.0)
