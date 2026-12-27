@@ -67,6 +67,8 @@ func _ready() -> void:
 	health_changed.emit(health, max_health)
 	charges_changed.emit(heal_charges, max_heal_charges)
 	_build_gameplay_ui()
+	health_changed.connect(_on_health_changed)
+	charges_changed.connect(_on_charges_changed)
 	QuestManager.objective_updated.connect(_on_quest_objective_updated)
 	QuestManager.quest_updated.connect(_on_quest_updated)
 	QuestManager.currency_changed.connect(_on_quest_currency_changed)
