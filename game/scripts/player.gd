@@ -71,6 +71,7 @@ func _ready() -> void:
 	QuestManager.quest_updated.connect(_on_quest_updated)
 	QuestManager.currency_changed.connect(_on_quest_currency_changed)
 	QuestManager.reward_claimed.connect(_on_quest_reward_claimed)
+	RegionProgression.ability_unlocked.connect(_on_inventory_ability_unlocked)
 
 func _physics_process(delta: float) -> void:
 	if health <= 0:
@@ -155,6 +156,18 @@ func _on_quest_reward_claimed(_quest_id: String, _reward: Dictionary) -> void:
 	if inventory_panel.visible:
 		_refresh_inventory()
 
+func _on_inventory_ability_unlocked(_ability_id: String) -> void:
+	if inventory_panel.visible:
+		_refresh_inventory()
+
+func _on_health_changed(current: int, maximum: int) -> void:
+	if inventory_panel.visible:
+		_refresh_inventory()
+
+func _on_charges_changed(current: int, maximum: int) -> void:
+	if inventory_panel.visible:
+		_refresh_inventory()
+
 func _toggle_quest_journal() -> void:
 	if not Input.is_action_just_pressed("journal"):
 		return
@@ -170,8 +183,12 @@ func _toggle_inventory() -> void:
 			_refresh_inventory()
 	inventory_key_was_down = key_down
 
-static func inventory_display_lines(total_currency: int, owned_items: Dictionary, unlocked_abilities: Array = []) -> PackedStringArray:
+static func inventory_display_lines(total_currency: int, owned_items: Dictionary, unlocked_abilities: Array = [], current_health: int = -1, maximum_health: int = -1, current_charges: int = -1, maximum_charges: int = -1) -> PackedStringArray:
 	var lines: PackedStringArray = ["INVENTÁRIO", "I: fechar", "Fragmentos: %d" % maxi(0, total_currency), "", "RELÍQUIAS"]
+	if maximum_health > 0:
+		lines.append("Vida: %d/%d" % [clampi(current_health, 0, maximum_health), maximum_health])
+	if maximum_charges >= 0:
+		lines.append("Essência: %d/%d" % [clampi(current_charges, 0, maximum_charges), maximum_charges])
 	var item_ids: Array = owned_items.keys()
 	item_ids.sort()
 	if item_ids.is_empty():
@@ -197,7 +214,7 @@ static func inventory_display_lines(total_currency: int, owned_items: Dictionary
 	return lines
 
 func _refresh_inventory() -> void:
-	inventory_label.text = "\n".join(inventory_display_lines(QuestManager.currency, QuestManager.inventory, RegionProgression.unlocked_abilities))
+	inventory_label.text = "\n".join(inventory_display_lines(QuestManager.currency, QuestManager.inventory, RegionProgression.unlocked_abilities, health, max_health, heal_charges, max_heal_charges))
 
 func _refresh_quest_journal() -> void:
 	var lines: PackedStringArray = ["DIÁRIO DE MISSÕES", "K: fechar", "Fragmentos: %d" % QuestManager.currency]
