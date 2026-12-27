@@ -664,6 +664,12 @@ static func hazard_spacing_for_phase(move_name: String, phase_number: int) -> fl
 	var phase_scale := minf(1.0 + float(maxi(0, phase_number - 1)) * 0.08, 1.24)
 	return hazard_spacing_for_move(move_name) * phase_scale
 
+static func signature_hazard_offset(boss_identifier: String, move_name: String, index: int, count: int, spacing: float) -> Vector2:
+	if boss_identifier == "glasswing_matriarch" and move_name == "glass_columns" and count > 1:
+		var centered_lane := float(index) - float(count - 1) * 0.5
+		return Vector2(centered_lane * spacing * 0.35, centered_lane * 64.0)
+	return hazard_offset_for_move(move_name, index, count, spacing)
+
 static func hazard_offset_for_move(move_name: String, index: int, count: int, spacing: float) -> Vector2:
 	if count <= 1:
 		return Vector2.ZERO
@@ -701,7 +707,7 @@ func _spawn_area_hazards() -> void:
 		parent.add_child(hazard)
 		hazard.rotation = hazard_rotation_for_move(current_move)
 		var spacing := hazard_spacing_for_phase(current_move, phase)
-		var arena_offset := hazard_offset_for_move(current_move, index, hazard_count, spacing)
+		var arena_offset := signature_hazard_offset(boss_id, current_move, index, hazard_count, spacing)
 		hazard.global_position = Vector2(center_x, center_y) + arena_offset
 
 func _spawn_projectiles() -> void:
