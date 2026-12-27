@@ -21,12 +21,12 @@ def scene_for(region_id: str) -> Path:
 
 def room_zones(scene_text: str) -> dict[str, list[str]]:
     zones: dict[str, list[str]] = {}
-    blocks = re.split(r"(?=^\\[node )", scene_text, flags=re.MULTILINE)
+    blocks = re.split(r"(?=^\[node )", scene_text, flags=re.MULTILINE)
     for block in blocks:
         if 'script = ExtResource(' not in block or 'room_name = ' not in block:
             continue
         region_match = re.search(r'^region_id = "([^"]+)"$', block, re.MULTILINE)
-        room_match = re.search(r'^room_name = "((?:[^"\\\\]|\\\\.)*)"$', block, re.MULTILINE)
+        room_match = re.search(r'^room_name = "(.*)"$', block, re.MULTILINE)
         if region_match and room_match:
             room_name = json.loads('"' + room_match.group(1) + '"')
             zones.setdefault(region_match.group(1), []).append(room_name)
