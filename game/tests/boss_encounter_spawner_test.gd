@@ -4,6 +4,12 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	# Keep integration checks isolated from the player's real save data.
+	var previous_save_path := RegionProgression.save_path
+	var previous_defeated_bosses: Array[String] = RegionProgression.defeated_bosses.duplicate()
+	var previous_abilities: Array[String] = RegionProgression.unlocked_abilities.duplicate()
+	var previous_currency := QuestManager.currency
+	RegionProgression.save_path = "user://boss_encounter_spawner_test_progress.cfg"
 	assert(AdventureRegion.boss_health_label_text("Thornmother Vire", 8, 10) == "Thornmother Vire  " + "■ ".repeat(8) + "□ ".repeat(2),
 		"Boss HUD text should show the full starting health before the first damage event.")
 	assert(AdventureRegion.boss_health_label_text("Guardian", 12, 10) == "Guardian  " + "■ ".repeat(10),
@@ -119,5 +125,10 @@ func _run() -> void:
 		RegionProgression.defeated_bosses.erase(ABYSS_BOSS_ID)
 	if not previously_had_tide_ability:
 		RegionProgression.unlocked_abilities.erase("Pulso de Maré")
+	RegionProgression.defeated_bosses = previous_defeated_bosses
+	RegionProgression.unlocked_abilities = previous_abilities
+	RegionProgression.save_path = previous_save_path
+	QuestManager.currency = previous_currency
+	QuestManager.save_progress()
 	print("PASS: boss HUD initializes correctly and completed guardian states persist in both region controllers.")
 	quit(0)
