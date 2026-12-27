@@ -2,6 +2,9 @@ extends Node2D
 class_name QuestObjectiveSpawner
 
 @export var region_id: String = "ashen"
+# Retained for compatibility with existing region scene overrides.
+@export var spacing: float = 115.0
+@export var start_position: Vector2 = Vector2(0, -90)
 
 const OBJECTIVE_SCENE := preload("res://scenes/quest_objective.tscn")
 const PICKUP_OFFSET := Vector2(48.0, -54.0)
