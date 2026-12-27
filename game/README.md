@@ -70,3 +70,5 @@ This repository contains a growing playable foundation and connected progression
 - World-map shortcuts whose manifest gate lists abilities separated by a slash accept either listed traversal ability; the main route's single-ability gates remain individually locked.
 
 - The world map labels alternate shortcut requirements as “one of” the listed abilities, so route hints match the actual gate logic.
+
+- Boss wind-ups now commit to the direction shown when the warning begins; crossing behind the boss during the tell can dodge the attack instead of having its hitbox turn at the last moment.
