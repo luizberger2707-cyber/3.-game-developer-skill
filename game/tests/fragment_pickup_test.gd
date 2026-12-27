@@ -16,6 +16,12 @@ func _run() -> void:
 	await process_frame
 	var events := [0]
 	QuestManager.currency_changed.connect(func(total: int) -> void: events[0] = total)
+	var wrong_collector := Node2D.new()
+	root.add_child(wrong_collector)
+	pickup._on_body_entered(wrong_collector)
+	assert(not pickup.taken and QuestManager.currency == original_currency,
+		"Non-player bodies must not collect fragment currency.")
+	wrong_collector.queue_free()
 	var collected := [0]
 	pickup.collected.connect(func(amount: int) -> void: collected[0] += amount)
 	pickup._on_body_entered(collector)
