@@ -38,6 +38,7 @@ func _run() -> void:
 	assert(wisp_scene != null and ember_scene != null, "Cinder Wisp and Ember scenes should both load")
 	var wisp := wisp_scene.instantiate() as CinderWisp
 	assert(wisp != null and wisp.ember_projectile_scene != null, "Cinder Wisp should own its ember projectile scene")
+	assert(wisp.aim_line != null and not wisp.aim_line.visible, "Cinder Wisp should have a hidden aim telegraph before winding up")
 	assert(wisp.ember_windup >= 0.4 and wisp.ember_cooldown >= 2.5, "Ranged attack should have a readable warning and recovery")
 	root.add_child(wisp)
 	await process_frame
