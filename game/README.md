@@ -92,3 +92,5 @@ This repository contains a growing playable foundation and connected progression
 - The Ancient Throne timed seal gate now tracks doorway occupancy: when its opening timer expires, it stays passable until Veyr has fully crossed, then safely reseals. This prevents the moving barrier from trapping the player.
 
 - Discovering a room now emits a one-time progression event and displays its canonical name in the region HUD; revisiting a room does not repeat the discovery toast.
+
+- The region HUD now reports quest starts, live objective progress, ready-to-claim milestones, and completed turn-ins, so quest progress is visible during exploration without reopening the journal.
