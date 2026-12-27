@@ -171,6 +171,14 @@ func _all_objectives_complete(objectives: Dictionary) -> bool:
 			return false
 	return true
 
+func spend_currency(amount: int) -> bool:
+	if amount <= 0 or currency < amount:
+		return false
+	currency -= amount
+	currency_changed.emit(currency)
+	save_progress()
+	return true
+
 func add_currency(amount: int) -> int:
 	var safe_amount := maxi(0, amount)
 	if safe_amount <= 0:
