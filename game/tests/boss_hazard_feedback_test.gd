@@ -25,5 +25,18 @@ func _run() -> void:
 	assert(not hazard.monitoring, "Finished hazards must stop monitoring player collisions")
 	assert(hazard.collision_shape.disabled, "Finished hazards must disable their collision shape")
 	hazard.queue_free()
+	var boss_scene := load("res://scenes/fractured_boss.tscn") as PackedScene
+	assert(boss_scene != null, "Fractured Boss scene should load for hazard cleanup coverage")
+	var boss := boss_scene.instantiate() as FracturedBoss
+	root.add_child(boss)
+	var lingering_hazard := scene.instantiate() as BossHazard
+	root.add_child(lingering_hazard)
+	await process_frame
+	assert(lingering_hazard.is_in_group("boss_hazards"), "Active boss hazards should register for encounter cleanup")
+	boss._clear_active_boss_hazards()
+	assert(lingering_hazard.finished, "Boss cleanup should immediately finish all active arena hazards")
+	await process_frame
+	assert(not lingering_hazard.monitoring, "Encounter cleanup must disable hazard collisions before freeing them")
+	boss.queue_free()
 	print("Boss hazard feedback checks passed")
 	quit()
