@@ -4,6 +4,17 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var undertow_from_right := FracturedBoss.drowned_bell_undertow_velocity(Vector2(0.0, 35.0), 120.0, 0.0, 0.1, 1)
+	assert(undertow_from_right.x < 0.0 and undertow_from_right.y == 35.0,
+		"Undertow should pull a player toward the boss without changing vertical movement.")
+	var undertow_from_left := FracturedBoss.drowned_bell_undertow_velocity(Vector2.ZERO, -120.0, 0.0, 0.1, 1)
+	assert(undertow_from_left.x > 0.0, "Undertow should pull correctly from either side.")
+	var undertow_phase_two := FracturedBoss.drowned_bell_undertow_velocity(Vector2.ZERO, 120.0, 0.0, 0.1, 2)
+	assert(absf(undertow_phase_two.x) > absf(undertow_from_right.x), "Phase two should strengthen the undertow.")
+	assert(FracturedBoss.drowned_bell_undertow_velocity(Vector2(25.0, -12.0), 0.0, 0.0, 0.1, 2) == Vector2(25.0, -12.0),
+		"Undertow should not create directional force on the boss centerline.")
+	assert(FracturedBoss.drowned_bell_undertow_velocity(Vector2.ZERO, 120.0, 0.0, 0.0, 1) == Vector2.ZERO,
+		"Undertow should not change velocity when no attack frame has elapsed.")
 	var scene := load("res://scenes/fractured_boss.tscn") as PackedScene
 	assert(scene != null, "The boss scene must load for telegraph commitment coverage.")
 	var boss := scene.instantiate() as FracturedBoss
