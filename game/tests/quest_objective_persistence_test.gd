@@ -94,11 +94,15 @@ func _run() -> void:
 	assert(not npc.interact().is_empty(), "NPC should offer the quest.")
 	assert(npc.dialogue_state == 3, "Accepting the quest should activate it.")
 	assert(QuestManager.report_event("npc_objective:maera", 3) == 1)
+	assert(quest_events.has("maera:ready_to_claim"),
+		"Completing all objectives should emit the ready-to-claim HUD state.")
 	var completion_line := npc.interact()
 	assert(not completion_line.is_empty())
 	assert(npc.dialogue_state == 4, "Returning with enough evidence should claim the reward.")
 	assert(QuestManager.get_quest_status("maera") == "completed",
 		"NPC turn-in should mark the journal quest complete.")
+	assert(quest_events.has("maera:completed"),
+		"Claiming the reward should emit the completed HUD state.")
 	var epilogue_line := npc.interact()
 	assert(not epilogue_line.is_empty())
 	assert(npc.dialogue_state == 5, "The next interaction should unlock the epilogue.")
