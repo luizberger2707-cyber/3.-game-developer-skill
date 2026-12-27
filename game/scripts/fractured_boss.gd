@@ -291,6 +291,8 @@ static func hazard_count_for_move(move_name: String) -> int:
 	var move := move_name.to_lower()
 	if move == "high_pulse":
 		return 2
+	if move == "shockwave":
+		return 3
 	if move.contains("lane_eruption"):
 		return 5
 	if move.contains("paired_rings"):
