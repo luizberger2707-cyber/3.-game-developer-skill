@@ -9,6 +9,8 @@ func _ready() -> void:
 func display_name() -> String:
 	return NPCDialogueCatalog.display_name(npc_id)
 func interact() -> String:
+	if QuestManager.has_quests_for_npc(npc_id):
+		return _interact_with_quest_manager()
 	var line := NPCDialogueCatalog.line_for(npc_id, dialogue_state)
 	QuestManager.report_npc_spoken(npc_id)
 	match dialogue_state:
@@ -17,17 +19,34 @@ func interact() -> String:
 		1, 2:
 			if StoryQuestRegistry.start(npc_id):
 				dialogue_state = 3
-			3:
+		3:
 			var status := quest_status()
 			if int(status.get("progress", 0)) >= int(status.get("target", 1)) and resolve_quest():
 				line = NPCDialogueCatalog.line_for(npc_id, 4)
 		4:
 			set_epilogue()
 			line = NPCDialogueCatalog.line_for(npc_id, 5)
-	if dialogue_state >= 3:
+	_save_state()
+	return line
+
+func _interact_with_quest_manager() -> String:
+	QuestManager.report_npc_spoken(npc_id)
+	var line := NPCDialogueCatalog.line_for(npc_id, dialogue_state)
+	if dialogue_state >= 1:
 		QuestManager.start_available_for_npc(npc_id)
-		if QuestManager.claim_ready_for_npc(npc_id) > 0:
-			line += "\n\nMissão concluída! Recompensa recebida."
+	if QuestManager.claim_ready_for_npc(npc_id) > 0:
+		dialogue_state = 4
+		line = NPCDialogueCatalog.line_for(npc_id, 4) + "\\n\\nMissão concluída! Recompensa recebida."
+	elif dialogue_state == 0:
+		dialogue_state = 1
+	elif QuestManager.has_active_for_npc(npc_id):
+		dialogue_state = 3
+		line = NPCDialogueCatalog.line_for(npc_id, 2)
+	elif dialogue_state >= 4:
+		dialogue_state = 5
+		line = NPCDialogueCatalog.line_for(npc_id, 5)
+	else:
+		line = NPCDialogueCatalog.line_for(npc_id, 1)
 	_save_state()
 	return line
 func set_quest_available() -> void:
