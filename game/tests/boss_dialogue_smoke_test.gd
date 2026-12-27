@@ -47,6 +47,8 @@ func _run_tests() -> void:
 	assert(FracturedBoss.hazard_rotation_for_move("glass_columns") > 1.5, "Column hazards should be vertical")
 	assert(FracturedBoss.hazard_rotation_for_move("sound_lanes") == 0.0, "Lane hazards should remain horizontal")
 	assert(FracturedBoss.hazard_spacing_for_move("lane_eruption") > FracturedBoss.hazard_spacing_for_move("bubble_column"), "Lane hazards should be spaced wider than columns")
+	assert(FracturedBoss.hazard_spacing_for_phase("lane_eruption", 2) > FracturedBoss.hazard_spacing_for_phase("lane_eruption", 1), "Later phases should spread arena hazards farther apart")
+	assert(FracturedBoss.hazard_spacing_for_phase("bubble_column", 4) <= FracturedBoss.hazard_spacing_for_move("bubble_column") * 1.24, "Arena hazard spacing growth must stay capped")
 	assert(FracturedBoss.move_index_for_phase(0, 1, 3) == 0, "Opening phase should preserve its move order")
 	assert(FracturedBoss.move_index_for_phase(0, 2, 3) == 1, "Second phase should rotate its opening move")
 	var adaptive_moves: Array = ["short_charge", "memory_orb", "ground_slam"]
