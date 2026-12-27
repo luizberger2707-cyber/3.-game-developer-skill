@@ -100,3 +100,5 @@ This repository contains a growing playable foundation and connected progression
 - Common enemies can drop 1–3 collectible fragments (52% chance for common archetypes, 78% for elite archetypes); collecting them adds currency to the persistent quest economy. Every regional guardian also guarantees a 12-fragment reward alongside its Memory Shard.
 
 - Fragment pickups display a short floating "+N FRAGMENTOS" message when collected, while the inventory currency total updates immediately.
+
+- Active checkpoint shrines now act as field vendors: for 8 fragments, Veyr can purchase one missing healing charge, with live affordability/capacity feedback and a persistent currency deduction.
