@@ -23,6 +23,8 @@ var attack_index: int = 0
 var current_move: String = ""
 var previous_move: String = ""
 var previous_family: String = ""
+var echo_replay_timer: float = -1.0
+var echo_replay_active: bool = false
 # One hit per player per attack prevents a single overlap from draining health every frame.
 var hit_targets: Dictionary = {}
 @onready var visual: Polygon2D = $Visual
@@ -130,6 +132,16 @@ static func predict_target_position(target_position: Vector2, target_velocity: V
 	# A short, capped lead rewards movement without making shots unavoidable.
 	var lead_time := clampf(target_position.length() / projectile_speed * 0.18, 0.0, 0.22)
 	return target_position + target_velocity * lead_time
+
+static func is_echo_repeat_move(move_name: String) -> bool:
+	var move := move_name.to_lower()
+	return _contains_any(move, ["echo", "repeat", "projection", "delayed_mirror"])
+
+static func echo_replay_delay(phase_number: int) -> float:
+	return maxf(0.22, 0.42 - 0.04 * float(maxi(0, phase_number - 1)))
+
+static func echo_replay_duration(phase_number: int) -> float:
+	return minf(0.28, 0.18 + 0.025 * float(maxi(0, phase_number - 1)))
 
 static func is_mirror_step_move(move_name: String) -> bool:
 	var move := move_name.to_lower()
@@ -257,6 +269,18 @@ func _physics_process(delta: float) -> void:
 		if not players.is_empty(): target = players[0]
 	timer -= delta
 	attack_cooldown = maxf(attack_cooldown - delta, 0.0)
+	if echo_replay_timer >= 0.0:
+		echo_replay_timer -= delta
+		if echo_replay_timer <= 0.0:
+			if echo_replay_active:
+				attack_area.set_deferred("monitoring", false)
+				echo_replay_active = false
+				echo_replay_timer = -1.0
+			else:
+				hit_targets.clear()
+				attack_area.set_deferred("monitoring", true)
+				echo_replay_active = true
+				echo_replay_timer = echo_replay_duration(phase)
 	match state:
 		"idle":
 			velocity.x = move_toward(velocity.x, 0.0, 950.0 * delta)
@@ -407,6 +431,9 @@ func _activate_attack() -> void:
 			attack_area.set_deferred("monitoring", false)
 		_:
 			attack_area.set_deferred("monitoring", true)
+	if is_echo_repeat_move(current_move) and move_family(current_move) not in ["ranged", "area"]:
+		echo_replay_timer = echo_replay_delay(phase)
+		echo_replay_active = false
 
 static func hazard_rotation_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
