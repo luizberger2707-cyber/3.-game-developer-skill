@@ -298,3 +298,8 @@ All 15 canonical regions now have a scene file in the repository (Ashen Kingdom 
 - [x] Fix the validator's scene-node parsing so it splits actual Godot `[node ...]` blocks.
 - [ ] Await GitHub Actions run #326 and inspect the Godot import/headless results.
 - [ ] Playtest trigger overlap, boundaries, and map discovery in the Godot editor/runtime; static manifest checks do not prove in-game collision behavior.
+
+
+## World-map lifecycle correction — 2026-12-27
+- [x] Remove a duplicate map-overlay instantiation in the Ashen world controller; the duplicate could create two CanvasLayers responding to the same map input and pause state.
+- [ ] Verify the single-overlay behavior in the Godot runtime and confirm the latest CI run completes.
