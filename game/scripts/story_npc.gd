@@ -17,14 +17,17 @@ func interact() -> String:
 		1, 2:
 			if StoryQuestRegistry.start(npc_id):
 				dialogue_state = 3
-			QuestManager.start_available_for_npc(npc_id)
-		3:
+			3:
 			var status := quest_status()
 			if int(status.get("progress", 0)) >= int(status.get("target", 1)) and resolve_quest():
 				line = NPCDialogueCatalog.line_for(npc_id, 4)
 		4:
 			set_epilogue()
 			line = NPCDialogueCatalog.line_for(npc_id, 5)
+	if dialogue_state >= 3:
+		QuestManager.start_available_for_npc(npc_id)
+		if QuestManager.claim_ready_for_npc(npc_id) > 0:
+			line += "\n\nMissão concluída! Recompensa recebida."
 	_save_state()
 	return line
 func set_quest_available() -> void:
