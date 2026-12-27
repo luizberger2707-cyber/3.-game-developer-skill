@@ -30,7 +30,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - Frost Rams commit to a slow, heavy charge; a direct collision during the lunge launches Veyr away and upward, while a head-on crash into arena geometry leaves the Ram staggered for 0.85 seconds; collisions from behind, with Veyr, or with floors and ceilings do not trigger the crash punish.
 - Vellum Wisps can phase-step away from a strike on a cooldown, but their escape is checked against nearby collision so they do not intentionally blink through solid walls.
 - Polarity Drones telegraph a magnetic lunge that pulls Veyr toward them at close range, changing how the player should time a dodge.
-- Cinder Wisp is a flying enemy that drifts and approaches the player.
+- Cinder Wisp is a flying ranged enemy that maintains distance, telegraphs an ember burst, and fires a slow, visible projectile after a short wind-up; it backs away to preserve space and has a clear cooldown between shots.
 - The Ashen Warden is the first boss, with a visible wind-up and charging attack.
 - The Salt Archivist's Orb Return sends its projectile back to its owner after the outbound pass. Catching the returning orb interrupts the move and briefly exposes the Archivist for a 1.35-second counterattack window; the returning projectile itself cannot damage Veyr.
 - NPC conversations can start and turn in persistent journal quests; 28 questlines are currently catalogued.
