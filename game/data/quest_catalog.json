@@ -97,9 +97,9 @@
       "objectives": [
         {
           "id": "namekeeper",
-          "event": "boss:namekeeper",
+          "event": "boss:unwritten_bishop",
           "required": 1,
-          "description": "Derrote o Guardião dos Nomes"
+          "description": "Derrote o Bispo Rasurado"
         },
         {
           "id": "name_archive",
