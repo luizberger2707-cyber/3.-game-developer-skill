@@ -59,3 +59,6 @@ This repository contains a growing playable foundation and connected progression
 
 
 - During damage invulnerability, Veyr briefly flashes to communicate the protected window; incoming damage is clamped so negative values cannot restore health.
+
+
+- Bosses take 22% more damage from rear strikes, rewarding players who reposition around an enemy; frontal hits remain unchanged.
