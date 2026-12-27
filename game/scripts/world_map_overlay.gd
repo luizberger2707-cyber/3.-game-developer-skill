@@ -104,14 +104,15 @@ func _refresh() -> void:
 		name_label.text = ("▶ " if is_current else "● " if visited else "◇ ") + str(region.get("name", region_id))
 		row.add_child(name_label)
 		var progress_label := Label.new()
-		progress_label.text = LocaleManager.tr_key("map_rooms") % [found, rooms] if visited else LocaleManager.tr_key("map_not_explored")
+		progress_label.text = "EXPLORAÇÃO %d/%d • %d%%" % [found, rooms, RegionProgression.room_discovery_percentage(region_id)] if visited else LocaleManager.tr_key("map_not_explored")
 		progress_label.custom_minimum_size.x = 180
 		progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(progress_label)
 		var boss_status := Label.new()
 		var boss_id := str(region.get("boss_id", ""))
 		if not boss_id.is_empty():
-			boss_status.text = "CHEFE DERROTADO" if RegionProgression.is_boss_defeated(boss_id) else "CHEFE PENDENTE"
+			var region_complete := visited and found == rooms and RegionProgression.is_boss_defeated(boss_id)
+			boss_status.text = "REGIÃO 100%" if region_complete else ("CHEFE DERROTADO" if RegionProgression.is_boss_defeated(boss_id) else "CHEFE PENDENTE")
 			boss_status.modulate = Color(0.55, 0.95, 0.68) if RegionProgression.is_boss_defeated(boss_id) else Color(0.92, 0.72, 0.48)
 			boss_status.custom_minimum_size.x = 150
 			boss_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
