@@ -303,3 +303,8 @@ All 15 canonical regions now have a scene file in the repository (Ashen Kingdom 
 ## World-map lifecycle correction — 2026-12-27
 - [x] Remove a duplicate map-overlay instantiation in the Ashen world controller; the duplicate could create two CanvasLayers responding to the same map input and pause state.
 - [ ] Verify the single-overlay behavior in the Godot runtime and confirm the latest CI run completes.
+
+
+## Unmade Veyr — coordinated clone feint
+
+The `cooldown_feint` move creates two short-lived spectral clones on opposite sides of the player. Their attacks are staggered, then each clone dashes across the player's initial position with a brief active collision window. Clone count is capped and the positioning/destination helpers are covered by the boss smoke test. This is a prototype combat behavior; final animation, audio, and in-game playtesting remain pending.
