@@ -49,7 +49,7 @@ func _build_ui() -> void:
 	panel.add_child(outer)
 
 	var heading := Label.new()
-	heading.text = "MAPA DE ELYNDRA"
+	heading.text = LocaleManager.tr_key("map_title")
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size", 28)
 	outer.add_child(heading)
@@ -67,9 +67,10 @@ func _build_ui() -> void:
 	scroll.add_child(list)
 
 	var footer := Label.new()
-	footer.text = "M ou ESC — fechar mapa    •    Regiões ainda não visitadas permanecem não exploradas"
+	footer.text = LocaleManager.tr_key("map_close_hint")
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	outer.add_child(footer)
+	LocaleManager.apply_layout(panel)
 
 func _refresh() -> void:
 	for child in list.get_children():
@@ -90,7 +91,7 @@ func _refresh() -> void:
 		name_label.text = ("▶ " if is_current else "● " if visited else "◇ ") + str(region.get("name", region_id))
 		row.add_child(name_label)
 		var progress_label := Label.new()
-		progress_label.text = "%d/%d salas" % [found, rooms] if visited else "NÃO EXPLORADA"
+		progress_label.text = LocaleManager.tr_key("map_rooms") % [found, rooms] if visited else LocaleManager.tr_key("map_not_explored")
 		progress_label.custom_minimum_size.x = 180
 		progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(progress_label)
@@ -112,10 +113,10 @@ func _refresh() -> void:
 					room_label.modulate = Color(0.65, 0.95, 0.78) if known else Color(0.48, 0.55, 0.62)
 					room_grid.add_child(room_label)
 	var percent := RegionProgression.world_discovery_percentage()
-	summary.text = "%d de %d salas descobertas  •  %d%% do mapa" % [discovered_total, room_total, percent]
+	summary.text = LocaleManager.tr_key("map_progress") % [discovered_total, room_total, percent]
 
 	var routes_heading := Label.new()
-	routes_heading.text = "ROTAS E ATALHOS"
+	routes_heading.text = LocaleManager.tr_key("map_routes")
 	routes_heading.add_theme_font_size_override("font_size", 19)
 	list.add_child(routes_heading)
 	for link: Dictionary in RegionProgression.manifest.get("links", []):
@@ -123,12 +124,12 @@ func _refresh() -> void:
 		var to_id := str(link.get("to", ""))
 		var from_name := str(RegionProgression.region_data(from_id).get("name", from_id))
 		var to_name := str(RegionProgression.region_data(to_id).get("name", to_id))
-		var route_type := "ATALHO" if str(link.get("type", "main")) == "shortcut" else "ROTA PRINCIPAL"
+		var route_type := LocaleManager.tr_key("map_shortcut") if str(link.get("type", "main")) == "shortcut" else LocaleManager.tr_key("map_main_route")
 		var is_open := RegionProgression.can_travel(from_id, to_id)
 		var gate := str(link.get("gate", ""))
 		var route_row := Label.new()
 		route_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		route_row.text = "%s  %s -> %s  •  %s" % [("ABERTA" if is_open else "SELADA"), from_name, to_name, route_type]
+		route_row.text = "%s  %s → %s  •  %s" % [LocaleManager.tr_key("map_open") if is_open else LocaleManager.tr_key("map_sealed"), from_name, to_name, route_type]
 		if not is_open and not gate.is_empty():
-			route_row.text += "  •  Requer: " + gate
+			route_row.text += "  •  " + (LocaleManager.tr_key("map_requires") % gate)
 		list.add_child(route_row)
