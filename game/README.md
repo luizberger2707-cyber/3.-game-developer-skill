@@ -35,7 +35,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - NPC conversations can start and turn in persistent journal quests; 28 questlines are currently catalogued.
 - Quest progress can come from enemy defeats, boss victories, room discovery and collectible evidence.
 - NPC markers show available, active and reward-ready quests. The journal displays objectives and rewards.
-- The inventory panel lists collected relics with stack quantities and the current fragment total; it refreshes when a quest reward is claimed.
+- The inventory panel (I) lists collected relics with stack quantities, unlocked traversal abilities, and the current fragment total; it refreshes when a quest reward is claimed.
 - The world map shows visited regions, discovered rooms, unlocked routes, awakened abilities, each guardian's defeat status, and global guardian completion.
 - The Seraph of the Broken Lift uses a directional crosswind attack that pushes Veyr during its active window.
 - Orun's "Vozes nas Cinzas" quest now includes the Cinder Wisp encounter in the Ashen World; defeating the wisp advances the objective.
