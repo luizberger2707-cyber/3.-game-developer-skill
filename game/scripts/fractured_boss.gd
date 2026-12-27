@@ -25,6 +25,8 @@ var previous_move: String = ""
 var previous_family: String = ""
 var echo_replay_timer: float = -1.0
 var echo_replay_active: bool = false
+var copied_player_action: String = ""
+var skill_copy_action: String = "melee"
 # One hit per player per attack prevents a single overlap from draining health every frame.
 var hit_targets: Dictionary = {}
 @onready var visual: Polygon2D = $Visual
@@ -132,6 +134,13 @@ static func predict_target_position(target_position: Vector2, target_velocity: V
 	# A short, capped lead rewards movement without making shots unavoidable.
 	var lead_time := clampf(target_position.length() / projectile_speed * 0.18, 0.0, 0.22)
 	return target_position + target_velocity * lead_time
+
+static func copyable_player_action(attack_active: bool, dash_active: bool) -> String:
+	if dash_active:
+		return "dash"
+	if attack_active:
+		return "melee"
+	return ""
 
 static func is_echo_repeat_move(move_name: String) -> bool:
 	var move := move_name.to_lower()
@@ -267,6 +276,10 @@ func _physics_process(delta: float) -> void:
 	if target == null or not is_instance_valid(target):
 		var players := get_tree().get_nodes_in_group("player")
 		if not players.is_empty(): target = players[0]
+	if target != null and is_instance_valid(target):
+		var observed_action := copyable_player_action(float(target.get("attack_timer")) > 0.0, float(target.get("dash_timer")) > 0.0)
+		if not observed_action.is_empty():
+			copied_player_action = observed_action
 	timer -= delta
 	attack_cooldown = maxf(attack_cooldown - delta, 0.0)
 	if echo_replay_timer >= 0.0:
@@ -307,7 +320,9 @@ func _physics_process(delta: float) -> void:
 		"attack":
 			var speed := float(definition.speed) * (1.0 + 0.12 * float(phase - 1))
 			var family := move_family(current_move)
-			if family == "rush":
+			if current_move == "skill_copy" and skill_copy_action == "dash":
+				velocity.x = facing * speed * 1.85
+			elif family == "rush":
 				velocity.x = facing * speed * 1.65
 			elif family == "sweep" or family == "slam":
 				velocity.x = facing * speed * 0.35
@@ -327,6 +342,7 @@ func _physics_process(delta: float) -> void:
 				phase_transitioning = false
 				attack_index += 1
 				attack_cooldown = cooldown_for_boss_pattern(str(definition.pattern), phase)
+				if not echo_replay_active:
 				attack_area.set_deferred("monitoring", false)
 	move_and_slide()
 func _begin_telegraph() -> void:
@@ -348,6 +364,9 @@ func _begin_telegraph() -> void:
 	visual.modulate = Color(1.0, 0.55, 0.25, 1.0)
 func _activate_attack() -> void:
 	hit_targets.clear()
+	if current_move == "skill_copy":
+		skill_copy_action = copied_player_action if not copied_player_action.is_empty() else "melee"
+		copied_player_action = ""
 	if is_mirror_step_move(current_move) and target != null and is_instance_valid(target):
 		_spawn_mirror_afterimage()
 		global_position = mirror_step_destination(global_position, target.global_position, facing)
