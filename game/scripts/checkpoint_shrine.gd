@@ -26,7 +26,7 @@ func _process(_delta: float) -> void:
 	$Prompt.visible = true
 	if player_inside.heal_charges >= player_inside.max_heal_charges:
 		$Prompt.text = "ESSÊNCIA COMPLETA"
-	elif QuestManager.currency < HEAL_CHARGE_COST:
+	elif not can_purchase_heal_charge(QuestManager.currency, player_inside.heal_charges, player_inside.max_heal_charges):
 		$Prompt.text = "E — ESSÊNCIA (+1) • %d/%d FRAGMENTOS" % [QuestManager.currency, HEAL_CHARGE_COST]
 	else:
 		$Prompt.text = "E — COMPRAR ESSÊNCIA (+1) • %d FRAGMENTOS" % HEAL_CHARGE_COST
@@ -44,8 +44,15 @@ func _update_visual() -> void:
 	visual.color = ACTIVE_COLOR if active else INACTIVE_COLOR
 
 func _on_body_entered(body: Node2D) -> void:
-	if active or not body.is_in_group("player"):
+	if not body.is_in_group("player") or not body is VeyrController:
+		return
+	player_inside = body
+	if active:
 		return
 	active = true
 	activated.emit(global_position + SPAWN_OFFSET)
 	_update_visual()
+
+func _on_body_exited(body: Node2D) -> void:
+	if body == player_inside:
+		player_inside = null
