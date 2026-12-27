@@ -554,6 +554,41 @@ func _physics_process(delta: float) -> void:
 				if not echo_replay_active:
 					attack_area.set_deferred("monitoring", false)
 	move_and_slide()
+	_handle_signature_wall_impact()
+
+static func wall_impact_should_stagger(boss_identifier: String, move_name: String, collision_normal: Vector2, facing_direction: int, collider_is_player: bool = false) -> bool:
+	if boss_identifier != "ashen_warden" or move_name != "wall_charge" or collider_is_player:
+		return false
+	var direction := 1.0 if facing_direction >= 0 else -1.0
+	return collision_normal.x * direction <= -0.7
+
+static func wall_impact_vulnerability_duration() -> float:
+	return 1.55
+
+static func wall_impact_recovery_duration() -> float:
+	return 1.65
+
+func _handle_signature_wall_impact() -> void:
+	if state != "attack" or boss_id != "ashen_warden" or current_move != "wall_charge":
+		return
+	for collision_index in range(get_slide_collision_count()):
+		var collision := get_slide_collision(collision_index)
+		var collider := collision.get_collider()
+		var collider_is_player := collider is Node and (collider as Node).is_in_group("player")
+		if not wall_impact_should_stagger(boss_id, current_move, collision.get_normal(), facing, collider_is_player):
+			continue
+		# A missed charge into arena geometry leaves the Warden open to a punish.
+		velocity.x = 0.0
+		state = "recover"
+		timer = wall_impact_recovery_duration()
+		attack_cooldown = maxf(attack_cooldown, 0.85)
+		_set_vulnerable(wall_impact_vulnerability_duration())
+		attack_area.set_deferred("monitoring", false)
+		warning.visible = false
+		hit_targets.clear()
+		visual.modulate = Color(0.45, 0.88, 1.0, 1.0)
+		return
+
 func _begin_telegraph() -> void:
 	state = "tell"
 	if target != null and is_instance_valid(target):
