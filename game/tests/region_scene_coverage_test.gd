@@ -58,7 +58,7 @@ func _run() -> void:
 
 		var room_zone_count := 0
 		for child in region.get_children():
-			if child is Area2D and child.name.begins_with("RoomDiscovery"):
+			if child is Area2D and str(child.name).begins_with("RoomDiscovery"):
 				room_zone_count += 1
 		var expected_rooms := RegionProgression.region_room_count(region_id)
 		assert(room_zone_count == expected_rooms,
