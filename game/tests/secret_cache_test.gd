@@ -21,6 +21,10 @@ func _run() -> void:
 	QuestManager.save_progress()
 	RegionProgression.save_progress()
 
+	var inventory_events: Array[String] = []
+	QuestManager.inventory_changed.connect(func(item_id: String, amount: int, total: int) -> void:
+		inventory_events.append("%s:%d:%d" % [item_id, amount, total])
+	)
 	var opened_events: Array[String] = []
 	var cache: SecretCache = CACHE_SCENE.instantiate()
 	cache.secret_id = "secret_cache_test_unique"
@@ -41,6 +45,8 @@ func _run() -> void:
 		"The secret cache should award its configured fragment reward.")
 	assert(int(QuestManager.inventory.get("forest_seed_test", 0)) == 1,
 		"The secret cache should add its unique relic to the inventory.")
+	assert(inventory_events == ["forest_seed_test:1:1"],
+		"Adding a relic should notify the live inventory UI with the new stack total.")
 	assert(QuestManager.add_item("", 1) == 0,
 		"Inventory must reject items without an identifier.")
 	assert(QuestManager.add_item("forest_seed_test", 0) == 1,
