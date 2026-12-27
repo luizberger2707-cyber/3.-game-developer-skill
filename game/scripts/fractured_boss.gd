@@ -886,6 +886,9 @@ func _clear_active_boss_hazards() -> void:
 	for echo_clone in get_tree().get_nodes_in_group("boss_echo_clones"):
 		if is_instance_valid(echo_clone) and int(echo_clone.get_meta("boss_owner_instance_id", -1)) == get_instance_id():
 			echo_clone.queue_free()
+	for echo_effect in get_tree().get_nodes_in_group("boss_echo_effects"):
+		if is_instance_valid(echo_effect) and int(echo_effect.get_meta("boss_owner_instance_id", -1)) == get_instance_id():
+			echo_effect.queue_free()
 	for projectile_node in get_tree().get_nodes_in_group("boss_projectiles"):
 		if is_instance_valid(projectile_node) and projectile_node.get("source_boss") == self and projectile_node.has_method("_consume"):
 			projectile_node._consume()
@@ -1001,12 +1004,15 @@ func _spawn_mirror_afterimage() -> void:
 			if hazard == null:
 				continue
 			hazard.configure_for_move(current_move)
+			hazard.configure_encounter_owner(self)
 			hazard.configure_for_phase(phase)
 			hazard.configure_sequence(current_move, index)
 			parent.add_child(hazard)
 			var offset := signature_hazard_offset(boss_id, current_move, index, hazard_count, 125.0)
 			hazard.global_position = global_position + offset
 	var echo := Polygon2D.new()
+	echo.add_to_group("boss_echo_effects")
+	echo.set_meta("boss_owner_instance_id", get_instance_id())
 	echo.polygon = visual.polygon
 	echo.color = visual.color
 	echo.color.a = 0.48

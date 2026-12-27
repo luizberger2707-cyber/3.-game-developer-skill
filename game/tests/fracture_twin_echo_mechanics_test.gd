@@ -54,6 +54,18 @@ func _run() -> void:
 	var other_projectile := projectile_scene.instantiate() as BossProjectile
 	other_projectile.configure_source(second_boss)
 	root.add_child(other_projectile)
+	# Delayed Mirror creates both an owned strike hazard and a visual echo.
+	# Both must be removed if the encounter ends before their timers finish.
+	boss.boss_id = "fracture_twin"
+	boss.current_move = "delayed_mirror"
+	boss._spawn_mirror_afterimage()
+	assert(get_nodes_in_group("boss_echo_effects").size() == 1,
+		"Delayed Mirror must register its temporary visual echo for encounter cleanup.")
+	var mirror_hazards := get_nodes_in_group("boss_hazards").filter(
+		func(node: Node) -> bool: return node.get("encounter_owner") == boss
+	)
+	assert(mirror_hazards.size() == 2,
+		"Both delayed mirror strike zones must be owned by the encounter.")
 	var hazard_scene: PackedScene = preload("res://scenes/boss_hazard.tscn")
 	var hazard := hazard_scene.instantiate() as BossHazard
 	hazard.configure_encounter_owner(boss)
@@ -72,6 +84,8 @@ func _run() -> void:
 		"Encounter cleanup must disable only the owning boss's projectiles.")
 	assert(hazard.finished and not other_hazard.finished,
 		"Encounter cleanup must finish only hazards owned by the defeated boss.")
+	assert(get_nodes_in_group("boss_echo_effects").is_empty(),
+		"Encounter cleanup must remove delayed visual echoes even when their boss is freed.")
 	second_boss._clear_active_boss_hazards()
 	await create_timer(BossProjectile.impact_fade_duration() + 0.02).timeout
 	assert(get_nodes_in_group("boss_projectiles").is_empty(),
