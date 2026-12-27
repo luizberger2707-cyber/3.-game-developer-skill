@@ -264,6 +264,20 @@ func _activate_attack() -> void:
 		_:
 			attack_area.set_deferred("monitoring", true)
 
+static func hazard_rotation_for_move(move_name: String) -> float:
+	var move := move_name.to_lower()
+	if move.contains("column") or move.contains("vertical") or move.contains("bubble"):
+		return PI * 0.5
+	return 0.0
+
+static func hazard_spacing_for_move(move_name: String) -> float:
+	var move := move_name.to_lower()
+	if move.contains("lane") or move.contains("root") or move.contains("tendril"):
+		return 150.0
+	if move.contains("column") or move.contains("bubble"):
+		return 105.0
+	return 125.0
+
 func _spawn_area_hazards() -> void:
 	var hazard_count := hazard_count_for_move(current_move)
 	var center_x := global_position.x + float(facing) * 100.0
@@ -279,8 +293,11 @@ func _spawn_area_hazards() -> void:
 		if hazard == null:
 			continue
 		parent.add_child(hazard)
+		hazard.configure_for_phase(phase)
+		hazard.rotation = hazard_rotation_for_move(current_move)
 		var spread_index := float(index) - float(hazard_count - 1) * 0.5
-		hazard.global_position = Vector2(center_x + spread_index * 125.0, center_y)
+		var spacing := hazard_spacing_for_move(current_move)
+		hazard.global_position = Vector2(center_x + spread_index * spacing, center_y)
 
 func _spawn_projectiles() -> void:
 	var projectile_count := projectile_count_for_move(current_move)
