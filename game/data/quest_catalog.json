@@ -11,7 +11,7 @@
         {
           "id": "crawler_hunt",
           "event": "enemy:ashen_crawler",
-          "required": 3,
+          "required": 2,
           "description": "Derrote 3 Rastejantes das Cinzas"
         },
         {
@@ -68,9 +68,9 @@
       "objectives": [
         {
           "id": "root_keeper",
-          "event": "enemy:petal_echo",
+          "event": "enemy:thornling",
           "required": 2,
-          "description": "Derrote 2 Ecos de Pétala"
+          "description": "Derrote 2 Espinholins"
         },
         {
           "id": "living_spring",
