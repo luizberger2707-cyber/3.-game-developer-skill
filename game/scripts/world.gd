@@ -16,6 +16,7 @@ var boss_defeated: bool = false
 var memory_delivered: bool = false
 var message_timer: float = 0.0
 var save_path: String = "user://elyndra_save.cfg"
+var map_overlay: CanvasLayer
 
 func _ready() -> void:
 	MusicDirector.play_region("ashen")
@@ -31,6 +32,11 @@ func _ready() -> void:
 	quest_label.text = "MISSÃO: encontre a Memória Cristalina"
 	message_label.text = "Fale com o Ancião usando E."
 	_load_progress()
+	var first_rooms: Variant = RegionProgression.region_data("ashen").get("rooms", [])
+	if first_rooms is Array and not first_rooms.is_empty():
+		RegionProgression.discover_room("ashen", str(first_rooms[0]))
+	map_overlay = preload("res://scripts/world_map_overlay.gd").new()
+	add_child(map_overlay)
 	if RegionProgression.has_pending_spawn:
 		RegionProgression.apply_player_state(player)
 		player.global_position = RegionProgression.consume_pending_spawn()
