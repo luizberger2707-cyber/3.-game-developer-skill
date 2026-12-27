@@ -188,7 +188,7 @@ static func inventory_display_lines(total_currency: int, owned_items: Dictionary
 	return lines
 
 func _refresh_inventory() -> void:
-	inventory_label.text = "\\n".join(inventory_display_lines(QuestManager.currency, QuestManager.inventory))
+	inventory_label.text = "\n".join(inventory_display_lines(QuestManager.currency, QuestManager.inventory))
 
 func _refresh_quest_journal() -> void:
 	var lines: PackedStringArray = ["DIÁRIO DE MISSÕES", "K: fechar", "Fragmentos: %d" % QuestManager.currency]
