@@ -174,6 +174,10 @@ func _run() -> void:
 		"Failed scene changes must not count the destination as visited.")
 	assert(progression.has_visited("emerald_forest"),
 		"Rollback must preserve regions visited before the failed transition.")
+	assert(progression.checkpoint_position == Vector2(42.0, 84.0) and progression.has_checkpoint,
+		"Failed scene changes must restore the previous checkpoint instead of leaving the destination spawn active.")
+	assert(not progression.has_pending_spawn and progression.pending_spawn_position == Vector2.ZERO,
+		"Failed scene changes must clear the destination's pending spawn.")
 	assert(progression.travel_to("emerald_forest"),
 		"Travel should continue working after a failed transition has been rolled back.")
 	assert(not progression.travel_to("ancient_throne"), "Locked or non-adjacent travel must fail")
