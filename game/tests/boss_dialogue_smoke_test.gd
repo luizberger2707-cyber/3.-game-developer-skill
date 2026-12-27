@@ -3,6 +3,7 @@ const BossRosterData = preload("res://scripts/boss_roster.gd")
 const DialogueCatalog = preload("res://scripts/npc_dialogue_catalog.gd")
 const DamageDummy = preload("res://tests/boss_damage_test_dummy.gd")
 const BossProjectileScene = preload("res://scenes/boss_projectile.tscn")
+const BossHazardScene = preload("res://scenes/boss_hazard.tscn")
 func _initialize() -> void:
 	call_deferred("_run_tests")
 func _run_tests() -> void:
@@ -46,6 +47,15 @@ func _run_tests() -> void:
 	assert(BossHazard.warning_color_for_move("bubble_column") != BossHazard.warning_color_for_move("sound_lanes"), "Vertical columns and horizontal lanes should use distinct warning colors")
 	assert(BossHazard.warning_color_for_move("root_sweep") != BossHazard.warning_color_for_move("sound_ring"), "Root hazards and resonance hazards should be visually distinguishable")
 	assert(BossHazard.warning_color_for_move("unknown_move").a > 0.0, "Unknown hazards should retain a visible warning color")
+	var configured_hazard := BossHazardScene.instantiate() as BossHazard
+	configured_hazard.configure_for_move("bubble_column")
+	configured_hazard.configure_for_phase(2)
+	root.add_child(configured_hazard)
+	await process_frame
+	assert(configured_hazard.telegraph_duration == BossHazard.telegraph_for_phase(BossHazard.telegraph_duration_for_move("bubble_column"), 2), "Configured hazards should retain move-specific timing across phase setup")
+	assert(configured_hazard.visual.modulate == BossHazard.warning_color_for_move("bubble_column"), "Configured hazards should retain their unique warning color after entering the scene tree")
+	configured_hazard.queue_free()
+	await process_frame
 	assert(BossHazard.telegraph_for_phase(0.68, 3) < BossHazard.telegraph_for_phase(0.68, 2), "Later phases should shorten arena hazard warning")
 	assert(BossHazard.telegraph_for_phase(0.68, 4) >= 0.38, "Arena hazard warning must retain a readable minimum")
 	assert(BossHazard.width_scale_for_phase(3) > BossHazard.width_scale_for_phase(2), "Later phases should widen arena hazards")
