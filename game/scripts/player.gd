@@ -416,7 +416,7 @@ static func aerial_finisher_rebound_velocity(current_velocity: Vector2, attack_f
 	var safe_facing := 1 if attack_facing >= 0 else -1
 	var upward_speed := clampf(rebound_speed, -520.0, -220.0)
 	var boost := clampf(horizontal_boost, 0.0, 100.0)
-	return Vector2(clampf(current_velocity.x + float(safe_facing) * boost, -move_toward(0.0, 520.0, 520.0), 520.0), minf(current_velocity.y, upward_speed))
+	return Vector2(clampf(current_velocity.x + float(safe_facing) * boost, -520.0, 520.0), minf(current_velocity.y, upward_speed))
 
 static func combo_display_text(step: int) -> String:
 	if step <= 0:
