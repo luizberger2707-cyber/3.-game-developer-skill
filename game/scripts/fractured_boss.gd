@@ -191,6 +191,21 @@ static func attack_duration_for_move(move_name: String, phase_number: int) -> fl
 		_: base = 0.5
 	return base + 0.04 * float(maxi(0, phase_number - 1))
 
+static func cooldown_for_boss_pattern(pattern: String, phase_number: int) -> float:
+	var base := 1.0
+	match pattern:
+		"charge", "echo", "mirror", "dive", "burrow":
+			base = 0.82
+		"roots", "spores", "shards", "tide":
+			base = 1.28
+		"slam", "resonance", "pulse", "vent":
+			base = 1.12
+		"gears", "linked", "trial":
+			base = 1.0
+		"regent":
+			base = 1.18
+	return maxf(0.58, base - 0.08 * float(maxi(0, phase_number - 1)))
+
 func _physics_process(delta: float) -> void:
 	if defeated_once or definition.is_empty(): return
 	if not is_on_floor(): velocity.y = minf(velocity.y + gravity * delta, 900.0)
@@ -243,7 +258,7 @@ func _physics_process(delta: float) -> void:
 				state = "idle"
 				phase_transitioning = false
 				attack_index += 1
-				attack_cooldown = maxf(0.35, 1.05 - 0.12 * float(phase - 1))
+				attack_cooldown = cooldown_for_boss_pattern(str(definition.pattern), phase)
 				attack_area.set_deferred("monitoring", false)
 	move_and_slide()
 func _begin_telegraph() -> void:
