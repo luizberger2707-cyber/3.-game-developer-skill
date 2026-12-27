@@ -36,7 +36,11 @@ Legend: [x] implemented in repository; [ ] not implemented or still requires in-
 
 ## Metroidvania expansion
 - [ ] Build the remaining 13 major regions and their connected room graphs; Ashen and Emerald Forest now have playable scenes.
-- [x] Add persistent room-discovery tracking to the world progression service, validating room names against the canonical region manifest; map rendering and fog-of-war presentation remain pending.
+- [x] Add persistent room-discovery tracking to the world progression service, validating room names against the canonical region manifest.
+- [x] Add an in-game world-map overlay with region visitation, room counts, route/gate status and global exploration percentage.
+- [x] Pause gameplay while the map is open; allow closing with M or Escape and ensure scene exit cannot leave the game paused.
+- [x] Centralize total/discovered room counts and world exploration percentage in the progression service, with smoke-test coverage.
+- [ ] Discover every individual room through room-volume triggers and render per-room fog-of-war; current region entry records only the first manifest room.
 - [x] Extend the world progression smoke test to cover first discovery, duplicate discovery, unknown rooms and unknown regions.
 - [ ] Complete the full ability-gated progression network and prevent softlocks; bidirectional travel and the first two region gates are implemented.
 - [ ] Add the planned weapon set and expanded combat moves.
@@ -256,3 +260,12 @@ All 15 canonical regions now have a scene file in the repository (Ashen Kingdom 
 - [ ] Build spatially accurate room boundaries and reveal triggers after the level layouts are authored; the current two playable regions are still continuous prototype spaces.
 
 - [x] Extend progression smoke coverage to reload a second service instance and verify region, visited-room, discovery, and ability persistence round-trip.
+
+
+## World-map interaction and exploration metrics — 2026-12-27
+- [x] World-map overlay now pauses gameplay and can be dismissed with M or Escape.
+- [x] Overlay cleanup always releases the pause state when its scene is removed.
+- [x] Progression service exposes total room count, discovered room count and global discovery percentage for consistent UI use.
+- [x] Smoke test covers world-wide exploration metrics in addition to save/load and room validation.
+- [ ] The map still needs a spatial room layout, per-room discovery triggers, and visual fog-of-war. The current overlay is a functional region/route summary, not the finished navigable cartographic map.
+- [ ] Latest commits have not yet produced a GitHub Actions run in the connector response; automated validation is unconfirmed.
