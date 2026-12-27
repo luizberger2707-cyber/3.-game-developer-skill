@@ -257,3 +257,52 @@ func load_progress() -> void:
 	for quest_id in quest_states.keys():
 		if get_quest_definition(str(quest_id)).is_empty():
 			quest_states.erase(quest_id)
+	_migrate_legacy_progress()
+
+
+func _migrate_legacy_progress() -> void:
+	# Preserve progress from saves created before the journal replaced the
+	# legacy NPC quest registry. Orun and Aru use dedicated story chains.
+	var legacy := ConfigFile.new()
+	var load_error := legacy.load(StoryQuestRegistry.SAVE_PATH)
+	if load_error != OK:
+		return
+	var definitions: Dictionary = catalog.get("quests", {})
+	for quest_id in definitions.keys():
+		var quest_key := str(quest_id)
+		if quest_states.has(quest_key):
+			continue
+		var definition: Dictionary = definitions[quest_key]
+		var giver := str(definition.get("giver", ""))
+		if giver.is_empty() or giver in ["orun", "aru"]:
+			continue
+		var legacy_definition := StoryQuestRegistry.definition(giver)
+		if legacy_definition.is_empty():
+			continue
+		var legacy_status := str(legacy.get_value("quests", giver + ".state", "available"))
+		if legacy_status == "available":
+			continue
+		var legacy_progress := maxi(0, int(legacy.get_value("quests", giver + ".progress", 0)))
+		var legacy_target := maxi(1, int(legacy_definition.get("target", 1)))
+		var objectives: Dictionary = {}
+		for objective in definition.get("objectives", []):
+			var objective_id := str(objective.get("id", ""))
+			if objective_id.is_empty():
+				continue
+			var required := maxi(1, int(objective.get("required", 1)))
+			var current := mini(legacy_progress, required)
+			objectives[objective_id] = {
+				"event": str(objective.get("event", "")),
+				"required": required,
+				"current": current,
+				"description": str(objective.get("description", ""))
+			}
+		var status := "active"
+		if legacy_status == "complete":
+			status = "completed"
+		elif legacy_progress >= legacy_target and not objectives.is_empty():
+			status = "ready_to_claim"
+		quest_states[quest_key] = {"status": status, "objectives": objectives}
+		quest_updated.emit(quest_key, status)
+	if not quest_states.is_empty():
+		save_progress()
