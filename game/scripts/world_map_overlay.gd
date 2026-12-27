@@ -1,4 +1,5 @@
 extends CanvasLayer
+class_name WorldMapOverlay
 ## In-game world map. It displays only regions already present in the canonical manifest.
 const MAP_ACTION := "world_map"
 
@@ -8,7 +9,7 @@ var list: VBoxContainer
 var summary: Label
 
 static func format_gate_hint(gate: String) -> String:
-	var requirements: Array[String] = []
+	var requirements := PackedStringArray()
 	for requirement in gate.split("/"):
 		var ability := str(requirement).strip_edges()
 		if not ability.is_empty():
