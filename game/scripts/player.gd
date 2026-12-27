@@ -37,6 +37,7 @@ var jump_buffer_timer: float = 0.0
 var facing: int = 1
 var surface_friction_multiplier: float = 1.0
 var movement_speed_multiplier: float = 1.0
+var gravity_multiplier: float = 1.0
 var attack_timer: float = 0.0
 var attack_cooldown_timer: float = 0.0
 var invulnerability_timer: float = 0.0
@@ -106,7 +107,7 @@ func _handle_movement(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, (ground_friction * surface_friction_multiplier if is_on_floor() else air_acceleration * 0.35) * delta)
 	if not is_on_floor():
-		velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
+		velocity.y = minf(velocity.y + gravity * gravity_multiplier * delta, max_fall_speed)
 	if Input.is_action_just_pressed("jump"):
 		jump_buffer_timer = jump_buffer_time
 	if jump_buffer_timer > 0.0 and coyote_timer > 0.0:
@@ -121,6 +122,9 @@ func set_surface_friction_multiplier(multiplier: float) -> void:
 
 func set_movement_speed_multiplier(multiplier: float) -> void:
 	movement_speed_multiplier = clampf(multiplier, 0.1, 1.0)
+
+func set_gravity_multiplier(multiplier: float) -> void:
+	gravity_multiplier = clampf(multiplier, 0.15, 1.5)
 
 func _handle_abilities() -> void:
 	if Input.is_action_just_pressed("dash") and dash_cooldown_timer <= 0.0:
