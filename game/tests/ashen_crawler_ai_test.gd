@@ -39,6 +39,35 @@ func _run() -> void:
 	loot_enemy.queue_free()
 	await process_frame
 
+	assert(is_equal_approx(AshenCrawler.fragment_drop_chance("bone_scuttler"), 0.52),
+		"Common enemies should have a moderate fragment drop chance.")
+	assert(is_equal_approx(AshenCrawler.fragment_drop_chance("frost_ram"), 0.78),
+		"Elite enemies should have a higher fragment drop chance.")
+	assert(AshenCrawler.should_drop_fragments("bone_scuttler", 0.0))
+	assert(not AshenCrawler.should_drop_fragments("bone_scuttler", 0.52))
+	assert(not AshenCrawler.should_drop_fragments("bone_scuttler", -0.1))
+	assert(AshenCrawler.fragment_drop_amount(0.0) == 1)
+	assert(AshenCrawler.fragment_drop_amount(0.5) == 2)
+	assert(AshenCrawler.fragment_drop_amount(0.99) == 3)
+	assert(AshenCrawler.fragment_drop_amount(1.0) == 0)
+	var fragment_enemy_scene := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
+	var fragment_enemy := fragment_enemy_scene.instantiate() as AshenCrawler
+	root.add_child(fragment_enemy)
+	await process_frame
+	fragment_enemy.global_position = Vector2(720.0, 240.0)
+	assert(fragment_enemy._spawn_fragment_drop("bone_scuttler", 0.0, 0.99),
+		"A successful fragment roll should create a pickup.")
+	var pickups := root.get_children().filter(func(node: Node) -> bool: return node is FragmentPickup)
+	assert(pickups.size() == 1 and pickups[0].amount == 3,
+		"Enemy fragment loot should preserve the rolled amount.")
+	assert((pickups[0] as Node2D).global_position == fragment_enemy.global_position)
+	assert(not fragment_enemy._spawn_fragment_drop("bone_scuttler", 0.9, 0.0),
+		"A failed fragment roll should not create a pickup.")
+	for pickup in pickups:
+		pickup.queue_free()
+	fragment_enemy.queue_free()
+	await process_frame
+
 	var enemy_paths := [
 		"abyssal_skitter", "anchor_guard", "bog_maskling", "bone_scuttler",
 		"brine_stalker", "capling", "frost_ram", "petal_echo",
