@@ -79,6 +79,10 @@ func _restore_defeated_boss_state() -> void:
 	quest_label.text = "HABILIDADE DESBLOQUEADA: GANCHO DE ESPOROS"
 
 func _on_boss_defeated(defeated_id: String, reward: String) -> void:
+	# A spawner must never grant this region's reward for a mismatched encounter.
+	if defeated_id != boss_spawner.boss_id:
+		push_warning("Ignoring boss reward %s in region %s; expected %s." % [defeated_id, region_id, boss_spawner.boss_id])
+		return
 	boss_defeated = true
 	RegionProgression.unlock_ability("Gancho de Esporos")
 	boss_label.text = "RAIZ-MÃE LIBERTADA"
