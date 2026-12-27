@@ -289,3 +289,12 @@ All 15 canonical regions now have a scene file in the repository (Ashen Kingdom 
 - [ ] Confirm the new workflow run and inspect its logs; the GitHub connector did not return a run for the latest push at the time of this update.
 - [ ] Validate Area2D entry behavior, map pause/resume, and room boundaries in a real Godot runtime.
 - [ ] Add equivalent room geometry and discovery triggers as additional regions become playable.
+
+
+## Complete canonical room discovery coverage — 2026-12-27
+- [x] Add one manifest-backed discovery volume for every room in the thirteen expanded region scenes.
+- [x] Extend the repository validator to all 15 regions, including the Ashen opening world and Emerald Forest.
+- [x] Check each region scene exists and that its discovery trigger names match the canonical room list exactly.
+- [x] Fix the validator's scene-node parsing so it splits actual Godot `[node ...]` blocks.
+- [ ] Await GitHub Actions run #326 and inspect the Godot import/headless results.
+- [ ] Playtest trigger overlap, boundaries, and map discovery in the Godot editor/runtime; static manifest checks do not prove in-game collision behavior.
