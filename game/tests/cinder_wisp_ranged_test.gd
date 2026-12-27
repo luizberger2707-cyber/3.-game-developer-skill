@@ -19,6 +19,14 @@ func _run() -> void:
 	var wisp := wisp_scene.instantiate() as CinderWisp
 	assert(wisp != null and wisp.ember_projectile_scene != null, "Cinder Wisp should own its ember projectile scene")
 	assert(wisp.ember_windup >= 0.4 and wisp.ember_cooldown >= 2.5, "Ranged attack should have a readable warning and recovery")
-	wisp.free()
+	root.add_child(wisp)
+	await process_frame
+	wisp.attack_state = CinderWisp.AttackState.WINDUP
+	wisp.charge_halo.visible = true
+	wisp.take_damage(1, -1)
+	assert(wisp.health == 1, "Cinder Wisp should take damage during its wind-up")
+	assert(wisp.attack_state == CinderWisp.AttackState.HOVER, "A successful hit should interrupt the ember wind-up")
+	assert(not wisp.charge_halo.visible, "Interrupting the attack should remove its warning halo")
+	wisp.queue_free()
 	print("Cinder Wisp ranged attack checks passed")
 	quit()
