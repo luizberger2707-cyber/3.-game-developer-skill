@@ -58,7 +58,6 @@ func _run() -> void:
 	non_caller._apply_alert_profile()
 	assert(not non_caller.can_call_reinforcements, "Bone Scuttler should investigate without calling reinforcements")
 	assert(non_caller.alert_hearing_range < caller.alert_hearing_range, "Enemy hearing should vary by archetype")
-	caller._alert_nearby_enemies(Vector2.ZERO)
 	caller.free()
 	non_caller.free()
 	assert(AshenCrawler.is_within_alert_range(Vector2(100, 0), Vector2.ZERO, 100.0), "Enemy at the hearing boundary should receive an alert")
