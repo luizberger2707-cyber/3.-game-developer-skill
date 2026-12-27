@@ -12,7 +12,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - **A / D** or **Left / Right**: move
 - **Space**: jump; press while sliding against a wall (or just after leaving one) to kick away from it; after unlocking the Return Wing in Sky City, press again in mid-air for a double jump
 - **J**: melee attack
-- **Shift**: dash
+- **Shift**: dash; the dash also performs one short forward strike against enemies in its path
 - **Q**: spend a healing charge
 - **E**: interact with nearby characters, quest givers and the shrine
 - **K**: open/close the quest journal
@@ -21,8 +21,8 @@ A 2D action Metroidvania built with Godot 4.3+.
 
 ## Implemented gameplay systems
 - Veyr has responsive movement, variable jump, coyote time and jump buffering.
-- Dash gives a short burst of movement and brief protection.
-- Melee attacks use a timed hit window, cooldown and one hit per target per swing.
+- Dash gives a short burst of movement and brief protection; its forward strike can hit each target once during the dash window and briefly knock common enemies back.
+- Melee attacks use a timed hit window, cooldown and one hit per target per swing. The third combo hit deals bonus damage; an airborne finisher launches the target and rebounds Veyr upward to support aerial follow-ups.
 - Healing charges restore health; the Memory Shard grants an extra charge.
 - Ashen Crawlers patrol the ground.
 - Sky Sentinels can raise a brief, clearly telegraphed guard that blocks incoming hits; striking during its warning interrupts the defense.
