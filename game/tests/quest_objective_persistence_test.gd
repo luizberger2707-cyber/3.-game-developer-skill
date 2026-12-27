@@ -46,6 +46,9 @@ func _run() -> void:
 	assert(saved.load(OBJECTIVE_SAVE) == OK)
 	assert(bool(saved.get_value("collected", "maera_999", false)),
 		"Collected evidence must be persisted.")
+	assert(objective.taken, "Collected evidence should enter its one-shot feedback state.")
+	assert(not objective.monitoring, "Collected evidence must disable further overlap events.")
+	assert(objective.has_node("CollectionFeedback"), "Collection should identify whose evidence was found.")
 
 	var duplicate: StoryQuestObjective = ObjectiveScene.instantiate()
 	duplicate.npc_id = "maera"
@@ -54,6 +57,7 @@ func _run() -> void:
 	await process_frame
 	assert(duplicate.is_queued_for_deletion(),
 		"Collected evidence must not respawn after reload.")
+	assert(objective.is_inside_tree(), "Collection feedback should remain visible briefly before the pickup disappears.")
 
 	# Evidence touched before accepting a quest must remain available.
 	QuestManager.quest_states.erase("talo")
