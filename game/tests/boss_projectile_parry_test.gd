@@ -24,6 +24,27 @@ func _run() -> void:
 	assert(projectile.return_target == source, "A parried projectile should target the boss that fired it")
 	assert(not projectile.parry_from_player(Vector2.ZERO, 1), "A returning projectile must reject a second parry")
 	projectile.queue_free()
+	var player_scene := load("res://scenes/player.tscn") as PackedScene
+	assert(player_scene != null, "Player scene should load for melee integration")
+	var player := player_scene.instantiate() as VeyrController
+	root.add_child(player)
+	player.set_physics_process(false)
+	player.attack_area.position = Vector2(38.0, 0.0)
+	player.attack_area.monitoring = true
+	var integration_boss := Node2D.new()
+	root.add_child(integration_boss)
+	var incoming := projectile_scene.instantiate() as BossProjectile
+	root.add_child(incoming)
+	incoming.configure_source(integration_boss)
+	incoming.global_position = player.global_position + Vector2(38.0, 0.0)
+	await physics_frame
+	player.attack_timer = 0.1
+	player._check_attack_hits()
+	assert(incoming.returning, "An active player melee hitbox should detect and parry an overlapping boss projectile")
+	assert(incoming.return_target == integration_boss, "The melee parry should return the projectile to its actual source")
+	incoming.queue_free()
+	player.queue_free()
+	integration_boss.queue_free()
 	source.queue_free()
 	assert(FracturedBoss.phase_visual_tint(2) != FracturedBoss.phase_visual_tint(1), "Boss phase presentation should remain available")
 	print("Boss projectile parry checks passed")
