@@ -67,6 +67,20 @@ func _run() -> void:
 	var flanker := flanker_scene.instantiate() as AshenCrawler
 	flanker._apply_combat_approach_profile()
 	assert(flanker.uses_flanking_approach and flanker.preferred_flank_distance == 72.0, "Petal Echo should use its flanking approach profile")
+	var flank_target := Node2D.new()
+	flank_target.global_position = Vector2(200, 0)
+	flanker.global_position = Vector2(100, 0)
+	flanker._select_flank_side(flank_target)
+	assert(flanker.flank_side == -1.0, "Flanker should choose the side it initially approaches from")
+	flanker.global_position = Vector2(220, 0)
+	flanker._select_flank_side(flank_target)
+	assert(flanker.flank_side == -1.0, "Flanker should keep its assigned side instead of oscillating after crossing the target")
+	var replacement_target := Node2D.new()
+	replacement_target.global_position = Vector2(200, 0)
+	flanker._select_flank_side(replacement_target)
+	assert(flanker.flank_side == 1.0, "Flanker should choose a fresh side when its target changes")
+	flank_target.free()
+	replacement_target.free()
 	var direct_scene := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
 	var direct_enemy := direct_scene.instantiate() as AshenCrawler
 	direct_enemy._apply_combat_approach_profile()
