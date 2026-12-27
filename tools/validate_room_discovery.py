@@ -69,19 +69,20 @@ def main() -> None:
                 scene_text, re.MULTILINE
             )
         }
+        intervals = []
         for zone in actual:
             node_name = str(zone["node"])
             child = next((block for block in blocks
                           if f'parent="{node_name}"' in block and 'type="CollisionShape2D"' in block), None)
             assert child is not None, f"{region_id}/{zone['room']}: missing CollisionShape2D"
-            shape = re.search(r'^shape = SubResource\("([^"]+)"\)$', child, re.MULTILINE)
+            shape = re.search(r'^shape = SubResource\\("([^"]+)"\\)$', child, re.MULTILINE)
             assert shape and shape.group(1) in resources, (
                 f"{region_id}/{zone['room']}: missing valid rectangle collision resource"
             )
+            width = resources[shape.group(1)]
+            intervals.append((float(zone["x"]) - width / 2, float(zone["x"]) + width / 2))
 
-        assert resources, f"{region_id}: no room discovery rectangle resources"
-        width = max(resources.values())
-        intervals = sorted((float(zone["x"]) - width / 2, float(zone["x"]) + width / 2) for zone in actual)
+        intervals.sort()
         for left, right in zip(intervals, intervals[1:]):
             assert right[0] <= left[1] + 0.5, (
                 f"{region_id}: discovery gap between x={left[1]:.1f} and x={right[0]:.1f}"
