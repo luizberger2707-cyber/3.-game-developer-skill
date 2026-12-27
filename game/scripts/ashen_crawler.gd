@@ -574,9 +574,19 @@ func apply_aerial_combo_finisher(attack_direction: int) -> void:
 	hurt_flash_timer = 0.22
 	visual.modulate = Color(0.55, 0.88, 1.0, 1.0)
 
+static func combo_finisher_breaks_guard(enemy_identifier: String, guard_active: bool, guard_winding_up: bool) -> bool:
+	return enemy_identifier in ["SkySentinel", "AnchorGuard"] and (guard_active or guard_winding_up)
+
 func apply_combo_finisher(attack_direction: int) -> void:
 	if health <= 0:
 		return
+	var enemy_identifier := String(name)
+	if combo_finisher_breaks_guard(enemy_identifier, sentinel_guard_timer > 0.0, sentinel_guard_windup_timer > 0.0):
+		sentinel_guard_timer = 0.0
+		sentinel_guard_windup_timer = 0.0
+	if combo_finisher_breaks_guard(enemy_identifier, anchor_guard_timer > 0.0, anchor_guard_windup_timer > 0.0):
+		anchor_guard_timer = 0.0
+		anchor_guard_windup_timer = 0.0
 	velocity = combo_finisher_velocity(attack_direction)
 	knockback_timer = combo_finisher_stagger(knockback_recovery)
 	attack_state = AttackState.READY
