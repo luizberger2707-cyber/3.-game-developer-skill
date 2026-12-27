@@ -31,6 +31,8 @@ func _run() -> void:
 	assert(events[0] == QuestManager.currency,
 		"Currency collection should refresh inventory and journal listeners.")
 	assert(collected[0] == 7, "Pickup should emit the exact collected amount.")
+	assert(pickup.get_node("Feedback").visible and pickup.get_node("Feedback").text == "+7 FRAGMENTOS",
+		"Pickup should show the exact currency amount collected.")
 	pickup._on_body_entered(collector)
 	assert(QuestManager.currency == original_currency + 7 and collected[0] == 7,
 		"Repeated overlap must not duplicate currency.")
