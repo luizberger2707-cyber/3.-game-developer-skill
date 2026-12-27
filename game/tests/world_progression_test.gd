@@ -20,6 +20,8 @@ func _run() -> void:
 	assert(progression.discover_room("ashen", "Pórtico do Despertar"))
 	assert(progression.is_room_discovered("ashen", "Pórtico do Despertar"))
 	assert(progression.discovered_rooms_for_region("ashen").size() == 1)
+	assert(progression.region_room_count("ashen") == 10)
+	assert(progression.room_discovery_percentage("ashen") == 10)
 	assert(not progression.discover_room("ashen", "Pórtico do Despertar"), "Room discovery must be idempotent")
 	assert(not progression.discover_room("ashen", "Sala inexistente"), "Unknown rooms must not be recorded")
 	assert(not progression.discover_room("unknown_region", "Pórtico do Despertar"), "Unknown regions must not be recorded")
