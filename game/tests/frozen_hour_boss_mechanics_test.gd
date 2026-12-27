@@ -19,5 +19,19 @@ func _run() -> void:
 	assert(is_equal_approx(BossHazard.sequence_delay_for_move("ice_sweep", 2), 0.36),
 		"The outer frost patches must warn in a staggered sequence.")
 
-	print("PASS: Frozen Hour combines a melee sweep with three staggered, clearly telegraphed frost patches.")
+	# Drowned Bell's retreating drift now leaves two delayed tidal eddies.
+	assert(FracturedBoss.move_family("current_drift") == "trick",
+		"Drowned Bell must retain its evasive drift behavior.")
+	assert(FracturedBoss.hazard_count_for_move("current_drift") == 2,
+		"Current Drift must leave two tidal eddies.")
+	assert(BossHazard.telegraph_duration_for_move("current_drift") == 0.84,
+		"Tidal eddies must provide a readable warning.")
+	assert(BossHazard.warning_color_for_move("current_drift") == Color(0.22, 0.86, 0.82, 0.56),
+		"Tidal eddies must use a distinct teal warning.")
+	assert(BossHazard.active_duration_for_move("current_drift") == 0.56,
+		"Tidal eddies must remain active briefly.")
+	assert(is_equal_approx(BossHazard.sequence_delay_for_move("current_drift", 1), 0.28),
+		"The second tidal eddy must warn after the first.")
+
+	print("PASS: Frozen Hour frost trails and Drowned Bell tidal eddies add distinct, staggered arena hazards.")
 	quit(0)
