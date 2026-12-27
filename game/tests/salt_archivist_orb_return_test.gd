@@ -21,5 +21,22 @@ func _run() -> void:
 	assert(not BossProjectile.can_damage_player(true),
 		"The returning orb must not damage the player as it is caught.")
 
-	print("PASS: Salt Archivist's returning orb interrupts its attack and opens a 1.35-second punish window.")
+	var boss_scene := load("res://scenes/fractured_boss.tscn") as PackedScene
+	assert(boss_scene != null, "Boss scene must load for the orb-return integration check.")
+	var boss := boss_scene.instantiate() as FracturedBoss
+	boss.boss_id = "salt_archivist"
+	root.add_child(boss)
+	boss.current_move = "orb_return"
+	boss.state = "attack"
+	var returned_orb := Node2D.new()
+	root.add_child(returned_orb)
+	boss.on_signature_projectile_returned(returned_orb)
+	assert(boss.state == "recover" and boss.timer >= FracturedBoss.orb_return_vulnerability_duration(),
+		"The Archivist's recovery must preserve the entire 1.35-second punish window.")
+	assert(boss.vulnerability_timer >= FracturedBoss.orb_return_vulnerability_duration(),
+		"The orb catch must expose the Archivist for the full advertised duration.")
+	returned_orb.queue_free()
+	boss.queue_free()
+
+	print("PASS: Salt Archivist's returning orb interrupts its attack and preserves the full 1.35-second punish window.")
 	quit(0)
