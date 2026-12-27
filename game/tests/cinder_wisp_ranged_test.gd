@@ -26,6 +26,7 @@ func _run() -> void:
 	assert(not CinderEmber.should_damage_body(true, false), "Ember should safely ignore a player without a damage receiver")
 	assert(CinderEmber.should_consume_on_collision(false), "Ember should be consumed when it hits a wall or body")
 	assert(not CinderEmber.should_consume_on_collision(true), "A spent ember should ignore duplicate collision callbacks")
+	assert(CinderEmber.impact_fade_duration() >= 0.1, "Ember impact should remain visible briefly instead of vanishing instantly")
 	var wisp_scene := load("res://scenes/cinder_wisp.tscn") as PackedScene
 	var ember_scene := load("res://scenes/cinder_ember.tscn") as PackedScene
 	assert(wisp_scene != null and ember_scene != null, "Cinder Wisp and Ember scenes should both load")
