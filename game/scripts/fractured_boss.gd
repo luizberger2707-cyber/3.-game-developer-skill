@@ -188,6 +188,16 @@ static func copyable_player_action(attack_active: bool, dash_active: bool, jump_
 static func is_copy_memory_fresh(action_age: float, max_age: float = 1.1) -> bool:
 	return action_age >= 0.0 and action_age <= max_age
 
+static func signature_copies_player_action(boss_identifier: String, move_name: String) -> bool:
+	return boss_identifier == "hollowed_maera" and move_name == "memory_echo"
+
+static func signature_memory_echo_action(boss_identifier: String, move_name: String, copied_action: String, action_age: float) -> String:
+	if not signature_copies_player_action(boss_identifier, move_name):
+		return ""
+	if is_copy_memory_fresh(action_age) and copied_action in ["dash", "jump", "melee"]:
+		return copied_action
+	return "melee"
+
 static func signature_spawns_echo_decoys(boss_identifier: String, move_name: String) -> bool:
 	return boss_identifier == "namekeeper" and move_name == "decoy_echo"
 
@@ -490,9 +500,9 @@ func _physics_process(delta: float) -> void:
 		"attack":
 			var speed := float(definition.speed) * attack_speed_scale_for_phase(phase)
 			var family := move_family(current_move)
-			if current_move == "skill_copy" and skill_copy_action == "dash":
+			if (current_move == "skill_copy" or (boss_id == "hollowed_maera" and current_move == "memory_echo")) and skill_copy_action == "dash":
 				velocity.x = facing * speed * 1.85
-			elif current_move == "skill_copy" and skill_copy_action == "jump":
+			elif (current_move == "skill_copy" or (boss_id == "hollowed_maera" and current_move == "memory_echo")) and skill_copy_action == "jump":
 				velocity.x = facing * speed * 0.72
 			elif boss_id == "white_ram" and current_move == "long_charge":
 				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
@@ -569,6 +579,12 @@ func _activate_attack() -> void:
 		copied_player_action_age = INF
 		if skill_copy_action == "jump":
 			velocity.y = -390.0
+	elif signature_copies_player_action(boss_id, current_move):
+		skill_copy_action = signature_memory_echo_action(boss_id, current_move, copied_player_action, copied_player_action_age)
+		copied_player_action = ""
+		copied_player_action_age = INF
+		if skill_copy_action == "jump":
+			velocity.y = -340.0
 	if boss_id == "capless_king" and current_move == "bounce_slam":
 		velocity = signature_vertical_impulse(velocity, boss_id, current_move)
 	if boss_id == "forgeheart_twin" and current_move == "active_swap" and target != null and is_instance_valid(target):
@@ -627,6 +643,17 @@ func _activate_attack() -> void:
 		"trial_strike", "origin_melee", "measured_melee", "basic_melee":
 			attack_size = Vector2(175, 100)
 			offset = 65.0
+	if signature_copies_player_action(boss_id, current_move):
+		match skill_copy_action:
+			"dash":
+				attack_size = Vector2(250, 90)
+				offset = 125.0
+			"jump":
+				attack_size = Vector2(180, 145)
+				offset = 60.0
+			_:
+				attack_size = Vector2(210, 105)
+				offset = 75.0
 	if attack_size == Vector2(190, 90):
 		if current_move.contains("sweep") or current_move.contains("arc") or current_move.contains("melee") or current_move.contains("strike"):
 			attack_size = Vector2(230, 105)
