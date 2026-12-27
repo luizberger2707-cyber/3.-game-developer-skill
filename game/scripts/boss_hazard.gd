@@ -15,6 +15,8 @@ var base_warning_color: Color = Color(1.0, 0.35, 0.12, 0.42)
 
 static func telegraph_duration_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
+	if move == "silence_pillar":
+		return 0.96
 	if move == "marked_stomp":
 		return 1.02
 	if move.contains("lane") or move.contains("column") or move.contains("bubble"):
@@ -27,6 +29,8 @@ static func telegraph_duration_for_move(move_name: String) -> float:
 
 static func warning_color_for_move(move_name: String) -> Color:
 	var move := move_name.to_lower()
+	if move == "silence_pillar":
+		return Color(0.32, 0.82, 1.0, 0.58)
 	if move == "marked_stomp":
 		return Color(1.0, 0.82, 0.18, 0.58)
 	if move.contains("column") or move.contains("bubble"):
@@ -55,6 +59,8 @@ static func width_for_move(move_name: String) -> float:
 
 static func sequence_delay_for_move(move_name: String, hazard_index: int) -> float:
 	var move := move_name.to_lower()
+	if move == "silence_pillar":
+		return 0.2 * float(maxi(0, hazard_index))
 	if move == "high_pulse":
 		return 0.3 * float(maxi(0, hazard_index))
 	if move == "shockwave":
@@ -73,6 +79,8 @@ static func sequence_delay_for_move(move_name: String, hazard_index: int) -> flo
 
 static func active_duration_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
+	if move == "silence_pillar":
+		return 0.46
 	if move == "marked_stomp":
 		return 0.3
 	if move.contains("lane") or move.contains("column") or move.contains("bubble"):
