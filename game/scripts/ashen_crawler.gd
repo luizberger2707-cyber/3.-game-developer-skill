@@ -295,7 +295,12 @@ func _start_attack() -> void:
 	attack_lunges_remaining = 2 if attack_pattern == AttackPattern.DOUBLE else 1
 	attack_timer = attack_windup
 	velocity.x = 0.0
-	visual.modulate = Color(0.42, 0.86, 1.0, 1.0) if String(name) == "PolarityDrone" else Color(1.0, 0.78, 0.28, 1.0)
+	if String(name) == "PolarityDrone":
+		visual.modulate = Color(0.42, 0.86, 1.0, 1.0)
+	elif String(name) == "FrostRam":
+		visual.modulate = Color(0.55, 0.88, 1.0, 1.0)
+	else:
+		visual.modulate = Color(1.0, 0.78, 0.28, 1.0)
 
 func _apply_polarity_pull(delta: float) -> void:
 	if String(name) != "PolarityDrone" or not is_instance_valid(target) or not target is CharacterBody2D:
@@ -318,6 +323,8 @@ func _advance_attack_state(delta: float) -> bool:
 			if attack_timer <= 0.0:
 				attack_state = AttackState.LUNGE
 				attack_timer = attack_lunge_duration
+				if String(name) == "FrostRam":
+					visual.modulate = Color(0.78, 0.96, 1.0, 1.0)
 		AttackState.LUNGE:
 			velocity.x = float(direction) * attack_lunge_speed
 			_apply_polarity_pull(delta)
