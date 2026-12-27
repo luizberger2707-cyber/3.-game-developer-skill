@@ -9,6 +9,18 @@ class_name RegionGate
 var player_inside: VeyrController
 @onready var prompt: Label = $Prompt
 
+static func locked_gate_prompt(gate: String, fallback_hint: String = "habilidade necessária") -> String:
+	var requirements := PackedStringArray()
+	for requirement in gate.split("/"):
+		var ability := str(requirement).strip_edges()
+		if not ability.is_empty():
+			requirements.append(ability)
+	if requirements.is_empty():
+		return "PASSAGEM SELADA — " + fallback_hint
+	if requirements.size() == 1:
+		return "PASSAGEM SELADA — FALTA: " + requirements[0]
+	return "PASSAGEM SELADA — FALTA UMA DESTAS: " + " OU ".join(requirements)
+
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
@@ -26,7 +38,8 @@ func _process(_delta: float) -> void:
 		if Input.is_action_just_pressed("interact"):
 			_travel()
 	else:
-		prompt.text = "PASSAGEM SELADA — " + locked_hint
+		var gate := RegionProgression.gate_for_route(RegionProgression.current_region, destination_region)
+		prompt.text = locked_gate_prompt(gate, locked_hint)
 
 func _travel() -> void:
 	if not ResourceLoader.exists(destination_scene):
