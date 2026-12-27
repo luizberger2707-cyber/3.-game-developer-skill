@@ -10,6 +10,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var original_currency := QuestManager.currency
 	var original_inventory := QuestManager.inventory.duplicate(true)
+	var original_secrets := RegionProgression.discovered_secrets.duplicate()
 	var original_region_save := RegionProgression.save_path
 	var original_quest_save := QuestManager.save_path
 	RegionProgression.save_path = REGION_SAVE
@@ -40,6 +41,10 @@ func _run() -> void:
 		"The secret cache should award its configured fragment reward.")
 	assert(int(QuestManager.inventory.get("forest_seed_test", 0)) == 1,
 		"The secret cache should add its unique relic to the inventory.")
+	assert(QuestManager.add_item("", 1) == 0,
+		"Inventory must reject items without an identifier.")
+	assert(QuestManager.add_item("forest_seed_test", 0) == 1,
+		"Inventory must reject zero-quantity item additions.")
 	assert(opened_events == ["secret_cache_test_unique:25:forest_seed_test"],
 		"A successful cache opening should emit exactly one reward event.")
 	assert(not RegionProgression.discover_secret("secret_cache_test_unique", 25, "forest_seed_test"),
@@ -60,7 +65,7 @@ func _run() -> void:
 	QuestManager.save_path = original_quest_save
 	QuestManager.save_progress()
 	RegionProgression.save_path = original_region_save
-	RegionProgression.discovered_secrets.clear()
+	RegionProgression.discovered_secrets = original_secrets
 	RegionProgression.save_progress()
 	if FileAccess.file_exists(REGION_SAVE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(REGION_SAVE))
