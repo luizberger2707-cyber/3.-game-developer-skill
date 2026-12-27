@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/thornling.tscn" id="2_thornling"]
@@ -8,12 +8,16 @@
 [ext_resource type="Script" path="res://scripts/quest_objective_spawner.gd" id="6_quest_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="7_gate"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint_shrine.tscn" id="8_shrine"]
+[ext_resource type="Script" path="res://scripts/room_discovery_zone.gd" id="9_room_zone"]
 
 [sub_resource type="RectangleShape2D" id="ForestFloorShape"]
 size = Vector2(2400, 100)
 
 [sub_resource type="RectangleShape2D" id="ForestPlatformShape"]
 size = Vector2(250, 26)
+
+[sub_resource type="RectangleShape2D" id="ForestRoomDiscoveryShape"]
+size = Vector2(220, 700)
 
 [node name="EmeraldForest" type="Node2D"]
 script = ExtResource("4_world")
@@ -209,3 +213,114 @@ horizontal_alignment = 2
 autowrap_mode = 3
 theme_override_colors/font_color = Color(0.72, 0.82, 0.75, 1)
 text = "A/D: mover   ESPAÇO: pular\nJ: atacar   SHIFT: impulso\nQ: curar   E: interagir"
+
+[node name="RoomDiscovery01" type="Area2D" parent="."]
+position = Vector2(-990, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("9_room_zone")
+region_id = "emerald_forest"
+room_name = "Trilha das Lanternas"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery01"]
+shape = SubResource("ForestRoomDiscoveryShape")
+
+[node name="RoomDiscovery02" type="Area2D" parent="."]
+position = Vector2(-770, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("9_room_zone")
+region_id = "emerald_forest"
+room_name = "Clareira dos Saltos"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery02"]
+shape = SubResource("ForestRoomDiscoveryShape")
+
+[node name="RoomDiscovery03" type="Area2D" parent="."]
+position = Vector2(-550, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("9_room_zone")
+region_id = "emerald_forest"
+room_name = "Raízes Suspensas"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery03"]
+shape = SubResource("ForestRoomDiscoveryShape")
+
+[node name="RoomDiscovery04" type="Area2D" parent="."]
+position = Vector2(-330, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("9_room_zone")
+region_id = "emerald_forest"
+room_name = "Lago das Lanternas"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery04"]
+shape = SubResource("ForestRoomDiscoveryShape")
+
+[node name="RoomDiscovery05" type="Area2D" parent="."]
+position = Vector2(-110, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("9_room_zone")
+region_id = "emerald_forest"
+room_name = "Bosque dos Espinhos"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery05"]
+shape = SubResource("ForestRoomDiscoveryShape")
+
+[node name="RoomDiscovery06" type="Area2D" parent="."]
+position = Vector2(110, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("9_room_zone")
+region_id = "emerald_forest"
+room_name = "Observatório Coberto"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery06"]
+shape = SubResource("ForestRoomDiscoveryShape")
+
+[node name="RoomDiscovery07" type="Area2D" parent="."]
+position = Vector2(330, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("9_room_zone")
+region_id = "emerald_forest"
+room_name = "Ninho da Raiz-Mãe"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery07"]
+shape = SubResource("ForestRoomDiscoveryShape")
+
+[node name="RoomDiscovery08" type="Area2D" parent="."]
+position = Vector2(550, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("9_room_zone")
+region_id = "emerald_forest"
+room_name = "Árvore de Dentro"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery08"]
+shape = SubResource("ForestRoomDiscoveryShape")
+
+[node name="RoomDiscovery09" type="Area2D" parent="."]
+position = Vector2(770, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("9_room_zone")
+region_id = "emerald_forest"
+room_name = "Jardim das Sementes"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery09"]
+shape = SubResource("ForestRoomDiscoveryShape")
+
+[node name="RoomDiscovery10" type="Area2D" parent="."]
+position = Vector2(990, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("9_room_zone")
+region_id = "emerald_forest"
+room_name = "Passagem do Brejo"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery10"]
+shape = SubResource("ForestRoomDiscoveryShape")
+
