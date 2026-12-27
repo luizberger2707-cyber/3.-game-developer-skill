@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="2_gate"]
@@ -11,10 +11,14 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/anchor_guard.tscn" id="9_enemy"]
 
 [ext_resource type="Script" path="res://scripts/room_discovery_zone.gd" id="10_room_zone"]
+[ext_resource type="Script" path="res://scripts/ancient_seal_gate.gd" id="11_seal_gate"]
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2400, 100)
 [sub_resource type="RectangleShape2D" id="PlatformShape"]
 size = Vector2(290, 26)
+
+[sub_resource type="RectangleShape2D" id="AncientSealShape"]
+size = Vector2(36, 230)
 
 [sub_resource type="RectangleShape2D" id="RoomDiscoveryShape1"]
 size = Vector2(300, 700)
@@ -70,6 +74,19 @@ polygon = PackedVector2Array(-145, -13, 145, -13, 145, 13, -145, 13)
 color = Color(0.52, 0.42, 0.25, 1)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform4"]
 shape = SubResource("PlatformShape")
+
+[node name="AncientSealGate" type="StaticBody2D" parent="."]
+position = Vector2(760, 260)
+script = ExtResource("11_seal_gate")
+sealed_duration = 3.2
+open_duration = 1.9
+
+[node name="Visual" type="Polygon2D" parent="AncientSealGate"]
+polygon = PackedVector2Array(-18, -115, 18, -115, 18, 115, -18, 115)
+color = Color(0.9, 0.58, 0.22, 0.95)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AncientSealGate"]
+shape = SubResource("AncientSealShape")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(-900, 250)
