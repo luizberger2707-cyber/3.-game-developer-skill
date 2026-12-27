@@ -12,6 +12,8 @@ var damaged_targets: Dictionary = {}
 var move_width_scale: float = 1.0
 var base_telegraph_duration: float = 0.68
 var base_warning_color: Color = Color(1.0, 0.35, 0.12, 0.42)
+var active_elapsed: float = 0.0
+var warning_pulse_strength: float = 0.075
 
 static func telegraph_duration_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
@@ -123,6 +125,19 @@ static func active_duration_for_move(move_name: String) -> float:
 		return 0.5
 	return 0.42
 
+static func warning_pulse_scale(time_seconds: float, strength: float = 0.075) -> float:
+	return 1.0 + sin(maxf(0.0, time_seconds) * TAU * 2.2) * clampf(strength, 0.0, 0.16)
+
+static func active_warning_alpha(active_time: float, duration: float) -> float:
+	if duration <= 0.0:
+		return 0.45
+	var progress := clampf(active_time / duration, 0.0, 1.0)
+	return lerpf(0.9, 0.48, progress)
+
+static func active_color_for_move(move_name: String) -> Color:
+	var color := warning_color_for_move(move_name)
+	return Color(color.r, color.g, color.b, 0.9)
+
 func configure_for_move(move_name: String) -> void:
 	move_width_scale = width_for_move(move_name)
 	active_duration = active_duration_for_move(move_name)
@@ -156,11 +171,22 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	elapsed += delta
-	if not armed and elapsed >= telegraph_duration:
-		armed = true
-		monitoring = true
-		visual.modulate = Color(1.0, 0.12, 0.06, 0.9)
-		visual.scale = Vector2.ONE * (1.0 + 0.08 * float(maxi(0, phase_number - 1)))
+	if not armed:
+		var phase_scale := 1.0 + 0.08 * float(maxi(0, phase_number - 1))
+		var pulse := warning_pulse_scale(maxf(0.0, elapsed), warning_pulse_strength)
+		visual.scale = Vector2.ONE * phase_scale * pulse
+		if elapsed >= telegraph_duration:
+			armed = true
+			active_elapsed = 0.0
+			monitoring = true
+			visual.modulate = active_color_for_move(str(name))
+	else:
+		active_elapsed += delta
+		var active_color := visual.modulate
+		active_color.a = active_warning_alpha(active_elapsed, active_duration)
+		visual.modulate = active_color
+		var pulse := warning_pulse_scale(active_elapsed, 0.035)
+		visual.scale = Vector2.ONE * (1.0 + 0.08 * float(maxi(0, phase_number - 1))) * pulse
 	if armed and elapsed >= telegraph_duration + active_duration:
 		queue_free()
 
