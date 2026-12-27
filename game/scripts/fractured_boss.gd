@@ -520,6 +520,10 @@ func _physics_process(delta: float) -> void:
 				var pull_target := target as CharacterBody2D
 				if pull_target.global_position.distance_to(global_position) <= 360.0:
 					pull_target.velocity = polarity_pull_velocity(pull_target.velocity, pull_target.global_position.x, global_position.x)
+			if boss_id == "tide_without_shore" and current_move == "current_reverse" and target is CharacterBody2D:
+				var current_target := target as CharacterBody2D
+				if current_target.global_position.distance_to(global_position) <= 420.0:
+					current_target.velocity = reverse_current_velocity(current_target.velocity, current_target.global_position.x, global_position.x)
 			_damage_overlapping_targets()
 			if timer <= 0.0:
 				attack_area.set_deferred("monitoring", false)
@@ -858,6 +862,12 @@ static func signature_swap_destination(boss_identifier: String, move_name: Strin
 	var direction := 1.0 if facing_direction >= 0 else -1.0
 	var distance := 135.0 + 20.0 * float(clampi(phase_number - 1, 0, 3))
 	return target_position + Vector2(direction * distance, 0.0)
+
+static func reverse_current_velocity(current_velocity: Vector2, target_x: float, boss_x: float, current_strength: float = 220.0) -> Vector2:
+	var direction := signf(target_x - boss_x)
+	if is_zero_approx(direction):
+		return current_velocity
+	return Vector2(move_toward(current_velocity.x, direction * current_strength, current_strength), current_velocity.y)
 
 static func polarity_pull_velocity(current_velocity: Vector2, target_x: float, boss_x: float, pull_strength: float = 260.0) -> Vector2:
 	var direction := signf(boss_x - target_x)
