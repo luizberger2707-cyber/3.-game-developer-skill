@@ -256,6 +256,10 @@ jobs:
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/secret_cache_test.gd --quit-after 8
 
+      - name: Run interrupted secret reward delivery regression test
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/secret_reward_outbox_test.gd --quit-after 8
+
       - name: Run regional secret cache content regression test
         run: |
           docker run --rm -v "${{ github.workspace }}:/project" -w /project/game barichello/godot-ci:4.3 godot --headless --path . --script res://tests/secret_cache_region_content_test.gd --quit-after 8
