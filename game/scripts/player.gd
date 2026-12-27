@@ -18,6 +18,7 @@ signal charges_changed(current: int, maximum: int)
 @export var wall_jump_horizontal_speed: float = 390.0
 @export var wall_jump_vertical_speed: float = -560.0
 @export var wall_jump_input_lock: float = 0.18
+@export var wall_coyote_time: float = 0.11
 
 @export_category("Abilities")
 @export var dash_speed: float = 760.0
@@ -40,6 +41,8 @@ var coyote_timer: float = 0.0
 var air_jumps_used: int = 0
 var jump_buffer_timer: float = 0.0
 var wall_jump_lock_timer: float = 0.0
+var wall_coyote_timer: float = 0.0
+var last_wall_normal: Vector2 = Vector2.LEFT
 var facing: int = 1
 var surface_friction_multiplier: float = 1.0
 var movement_speed_multiplier: float = 1.0
@@ -287,6 +290,11 @@ func _update_timers(delta: float) -> void:
 	if dash_timer > 0.0:
 		dash_timer = maxf(dash_timer - delta, 0.0)
 	wall_jump_lock_timer = maxf(wall_jump_lock_timer - delta, 0.0)
+	if is_on_wall() and absf(get_wall_normal().x) > 0.7:
+		wall_coyote_timer = maxf(wall_coyote_time, 0.0)
+		last_wall_normal = get_wall_normal()
+	else:
+		wall_coyote_timer = maxf(wall_coyote_timer - delta, 0.0)
 	if attack_timer > 0.0:
 		attack_timer = maxf(attack_timer - delta, 0.0)
 		if attack_timer == 0.0:
@@ -310,12 +318,13 @@ func _handle_movement(delta: float) -> void:
 			velocity.y = wall_slide_vertical_speed(velocity.y, wall_slide_speed)
 	if Input.is_action_just_pressed("jump"):
 		jump_buffer_timer = jump_buffer_time
-	if jump_buffer_timer > 0.0 and is_on_wall() and absf(get_wall_normal().x) > 0.7:
-		var launch := wall_jump_velocity(get_wall_normal(), wall_jump_horizontal_speed, wall_jump_vertical_speed)
+	if jump_buffer_timer > 0.0 and wall_coyote_timer > 0.0 and absf(last_wall_normal.x) > 0.7:
+		var launch := wall_jump_velocity(last_wall_normal, wall_jump_horizontal_speed, wall_jump_vertical_speed)
 		velocity = launch
 		facing = signi(launch.x)
 		body_visual.scale.x = float(facing)
 		wall_jump_lock_timer = wall_jump_input_lock
+		wall_coyote_timer = 0.0
 		jump_buffer_timer = 0.0
 		coyote_timer = 0.0
 		air_jumps_used = 0
