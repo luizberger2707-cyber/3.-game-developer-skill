@@ -16,7 +16,16 @@ func _run() -> void:
 	objective_config.set_value("collected", "maera_999", false)
 	assert(objective_config.save(OBJECTIVE_SAVE) == OK)
 
+	var quest_events: Array[String] = []
+	var objective_events: Array[String] = []
+	QuestManager.quest_updated.connect(func(quest_id: String, status: String) -> void:
+		quest_events.append(quest_id + ":" + status)
+	)
+	QuestManager.objective_updated.connect(func(quest_id: String, objective_id: String, current: int, required: int) -> void:
+		objective_events.append("%s:%s:%d/%d" % [quest_id, objective_id, current, required])
+	)
 	assert(QuestManager.start_quest("maera"), "Maera's journal quest should start.")
+	assert(quest_events.has("maera:active"), "Starting a quest should emit a HUD-friendly status event.")
 	var objective: StoryQuestObjective = ObjectiveScene.instantiate()
 	objective.npc_id = "maera"
 	objective.objective_index = 999
@@ -31,6 +40,8 @@ func _run() -> void:
 	var state := QuestManager.get_quest_state("maera")
 	assert(int(state.objectives.field_evidence.current) == 1,
 		"Collecting active evidence must award exactly one journal progress.")
+	assert(objective_events == ["maera:field_evidence:1/3"],
+		"Collecting evidence should emit the updated objective count for the journal HUD.")
 	var saved := ConfigFile.new()
 	assert(saved.load(OBJECTIVE_SAVE) == OK)
 	assert(bool(saved.get_value("collected", "maera_999", false)),
