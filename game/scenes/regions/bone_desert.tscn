@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="2_gate"]
@@ -12,6 +12,7 @@
 
 [ext_resource type="Script" path="res://scripts/room_discovery_zone.gd" id="10_room_zone"]
 [ext_resource type="Script" path="res://scripts/sandstorm_gust.gd" id="11_sand_gust"]
+[ext_resource type="PackedScene" path="res://scenes/secret_cache.tscn" id="12_secret_cache"]
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2400, 100)
 
@@ -93,6 +94,12 @@ shape = SubResource("PlatformShape")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(-900, 250)
+
+[node name="BuriedFossilCache" parent="." instance=ExtResource("12_secret_cache")]
+position = Vector2(620, 105)
+secret_id = "bone_desert_buried_fossil"
+currency_reward = 30
+item_id = "sandglass_fossil"
 
 [node name="SandstormGust" type="Area2D" parent="."]
 position = Vector2(110, 245)
