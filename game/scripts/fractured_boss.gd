@@ -1058,6 +1058,20 @@ static func incoming_damage_multiplier(boss_identifier: String, move_name: Strin
 			return 0.35
 	return 1.0
 
+func _spawn_victory_memory_shard() -> void:
+	var drop_parent := get_parent()
+	if drop_parent == null:
+		return
+	var shard_scene := load("res://scenes/memory_shard.tscn") as PackedScene
+	if shard_scene == null:
+		push_warning("Memory Shard scene could not be loaded for boss victory reward.")
+		return
+	var shard := shard_scene.instantiate() as MemoryShard
+	if shard == null:
+		return
+	drop_parent.add_child(shard)
+	shard.global_position = global_position
+
 func take_damage(amount: int, attack_direction: int) -> void:
 	if defeated_once or phase_transitioning or amount <= 0: return
 	var applied_damage := maxi(1, int(floor(float(amount) * incoming_damage_multiplier(boss_id, current_move, state))))
@@ -1079,6 +1093,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		defeated.emit(boss_id, str(definition.reward))
 		RegionProgression.mark_boss_defeated(boss_id)
 		QuestManager.report_boss_defeated(boss_id)
+		_spawn_victory_memory_shard()
 		queue_free()
 		return
 	var phase_count := int(definition.phases)
