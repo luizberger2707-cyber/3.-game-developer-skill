@@ -20,6 +20,7 @@ var defeated_once: bool = false
 var attack_cooldown: float = 0.0
 var attack_index: int = 0
 var current_move: String = ""
+var previous_move: String = ""
 # One hit per player per attack prevents a single overlap from draining health every frame.
 var hit_targets: Dictionary = {}
 @onready var visual: Polygon2D = $Visual
@@ -64,6 +65,30 @@ static func move_index_for_phase(index: int, phase_number: int, move_count: int)
 	if phase_number <= 1:
 		return posmod(index, move_count)
 	return posmod(index * 2 + phase_number - 2, move_count)
+
+static func choose_move_index(moves: Array, phase_number: int, attack_number: int, target_distance: float, last_move: String = "") -> int:
+	if moves.is_empty():
+		return 0
+	var preferred_family := "ranged" if target_distance > 300.0 else "sweep"
+	var best_index := move_index_for_phase(attack_number, phase_number, moves.size())
+	var best_score := -INF
+	for candidate in range(moves.size()):
+		var candidate_index := posmod(best_index + candidate, moves.size())
+		var move_name := str(moves[candidate_index])
+		var family := move_family(move_name)
+		var score := 0.0
+		if target_distance > 300.0 and family in ["ranged", "area", "trick"]:
+			score += 2.0
+		elif target_distance <= 300.0 and family in ["rush", "sweep", "slam"]:
+			score += 2.0
+		if move_name == last_move:
+			score -= 5.0
+		# Stable tie-breaking rotates with attack_number instead of repeating a fixed opener.
+		score -= float(candidate) * 0.01
+		if score > best_score:
+			best_score = score
+			best_index = candidate_index
+	return best_index
 
 static func move_family(move_name: String) -> String:
 	var move := move_name.to_lower()
@@ -199,7 +224,10 @@ func _begin_telegraph() -> void:
 		visual.scale.x = float(facing)
 	var moves: Array = definition.get("moves", [])
 	var pattern := str(definition.pattern)
-	current_move = str(moves[move_index_for_phase(attack_index, phase, moves.size())]) if not moves.is_empty() else pattern
+	var target_distance := global_position.distance_to(target.global_position) if target != null and is_instance_valid(target) else 0.0
+	var chosen_index := choose_move_index(moves, phase, attack_index, target_distance, previous_move)
+	current_move = str(moves[chosen_index]) if not moves.is_empty() else pattern
+	previous_move = current_move
 	timer = telegraph_duration_for_move(current_move, phase)
 	warning.visible = true
 	warning.position = warning_offset_for_facing(facing)
