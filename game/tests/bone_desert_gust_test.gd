@@ -14,9 +14,8 @@ func _run() -> void:
 	assert(gust != null, "Desert needs a timed sandstorm gust")
 	assert(gust.monitoring and gust.get_node_or_null("CollisionShape2D") != null)
 	assert(gust.warning_duration > 0.0 and gust.gust_duration > 0.0)
-	var player := CharacterBody2D.new()
-	player.add_to_group("player")
-	root.add_child(player)
+	var player := region.get_node("Player") as VeyrController
+	assert(player != null, "Desert region must contain Veyr")
 	player.velocity = Vector2.ZERO
 	gust.activate_gust()
 	gust.apply_gust(player, 0.25)
