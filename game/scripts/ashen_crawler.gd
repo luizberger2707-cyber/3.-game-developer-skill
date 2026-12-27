@@ -39,6 +39,22 @@ const PERCEPTION_PROFILES := {
 	"VellumWisp": {"detection": 235.0, "leash": 345.0}
 }
 
+const COMBAT_APPROACH_PROFILES := {
+	"AbyssalSkitter": {"flank": true, "distance": 58.0},
+	"AnchorGuard": {"flank": false, "distance": 0.0},
+	"BogMaskling": {"flank": true, "distance": 66.0},
+	"BoneScuttler": {"flank": false, "distance": 0.0},
+	"BrineStalker": {"flank": true, "distance": 48.0},
+	"Capling": {"flank": false, "distance": 0.0},
+	"FrostRam": {"flank": false, "distance": 0.0},
+	"PetalEcho": {"flank": true, "distance": 72.0},
+	"PhaseShade": {"flank": true, "distance": 54.0},
+	"PolarityDrone": {"flank": false, "distance": 0.0},
+	"SkySentinel": {"flank": false, "distance": 0.0},
+	"SlagWalker": {"flank": false, "distance": 0.0},
+	"VellumWisp": {"flank": true, "distance": 70.0}
+}
+
 const ALERT_PROFILES := {
 	"AbyssalSkitter": {"hearing": 150.0, "broadcast": 0.0, "calls": false},
 	"AnchorGuard": {"hearing": 230.0, "broadcast": 280.0, "calls": true},
@@ -77,6 +93,7 @@ var health: int = 3
 var direction: int = -1
 var start_x: float = 0.0
 var target: Node2D
+var flank_side: float = -1.0
 var hurt_flash_timer: float = 0.0
 var knockback_timer: float = 0.0
 var attack_state: AttackState = AttackState.READY
@@ -93,6 +110,8 @@ var investigate_timer: float = 0.0
 @export var alert_hearing_range: float = 190.0
 @export var alert_broadcast_range: float = 0.0
 @export var can_call_reinforcements: bool = false
+@export var uses_flanking_approach: bool = false
+@export var preferred_flank_distance: float = 58.0
 
 @onready var visual: Polygon2D = $Visual
 
@@ -101,6 +120,7 @@ func _ready() -> void:
 	start_x = global_position.x
 	_apply_attack_profile()
 	_apply_alert_profile()
+	_apply_combat_approach_profile()
 	add_to_group("common_enemies")
 	$ContactArea.body_entered.connect(_on_contact_body_entered)
 
@@ -127,6 +147,8 @@ func _physics_process(delta: float) -> void:
 		if _advance_attack_state(delta):
 			pass
 		elif is_instance_valid(target):
+			if uses_flanking_approach:
+				_select_flank_side(target.global_position)
 			direction = 1 if target.global_position.x > global_position.x else -1
 			if wall_recovery_timer > 0.0:
 				velocity.x = wall_recovery_velocity(wall_recovery_direction, chase_speed * 0.55)
@@ -177,6 +199,21 @@ func _apply_alert_profile() -> void:
 	alert_hearing_range = profile["hearing"]
 	alert_broadcast_range = profile["broadcast"]
 	can_call_reinforcements = profile["calls"]
+
+func _apply_combat_approach_profile() -> void:
+	var profile: Dictionary = COMBAT_APPROACH_PROFILES.get(String(name), {})
+	if profile.is_empty():
+		return
+	uses_flanking_approach = profile["flank"]
+	preferred_flank_distance = profile["distance"]
+
+static func flank_goal_x(target_x: float, side: float, distance: float) -> float:
+	var safe_side := -1.0 if side < 0.0 else 1.0
+	return target_x + safe_side * absf(distance)
+
+func _select_flank_side(target_position: Vector2) -> void:
+	if absf(global_position.x - target_position.x) > 1.0:
+		flank_side = -1.0 if global_position.x < target_position.x else 1.0
 
 func _start_attack() -> void:
 	attack_state = AttackState.WINDUP
@@ -260,7 +297,10 @@ func _has_group_attack_priority() -> bool:
 	return not group_attack_is_blocked(global_position, active_positions)
 
 func _chase_velocity(target_position: Vector2) -> float:
-	var horizontal_distance := target_position.x - global_position.x
+	var goal_x := target_position.x
+	if uses_flanking_approach:
+		goal_x = flank_goal_x(target_position.x, flank_side, preferred_flank_distance)
+	var horizontal_distance := goal_x - global_position.x
 	if absf(horizontal_distance) <= engage_distance:
 		return 0.0
 	return signf(horizontal_distance) * chase_speed
