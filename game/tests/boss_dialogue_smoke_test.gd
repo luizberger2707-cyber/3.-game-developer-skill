@@ -208,6 +208,12 @@ func _run_tests() -> void:
 	assert(FracturedBoss.signature_attack_velocity("ashen_warden", "long_charge", 1, 100.0) == 0.0, "Long Charge should remain exclusive to White Ram")
 	assert(FracturedBoss.signature_attack_velocity("drowned_bell", "conveyor_push", 1, 100.0) == 0.0, "Conveyor Push should remain exclusive to Engine Regent")
 	assert(not FracturedBoss.has_phase_followup("ashen_warden", "regional_sequence", 4), "Phase follow-ups must remain exclusive to their intended bosses")
+	assert(FracturedBoss.has_phase_followup("empty_regent", "regional_motif", 2), "Empty Regent should repeat its regional motif from phase two")
+	assert(not FracturedBoss.has_phase_followup("empty_regent", "regional_motif", 1), "Empty Regent should reserve the motif follow-up for later phases")
+	assert(not FracturedBoss.has_phase_followup("origin_regent", "regional_motif", 3), "Regional motif follow-up should remain exclusive to Empty Regent")
+	assert(is_equal_approx(FracturedBoss.signature_followup_delay("empty_regent", 2), 0.4), "Empty Regent should use its own motif follow-up timing")
+	assert(is_equal_approx(FracturedBoss.signature_followup_delay("empty_regent", 4), 0.3), "Empty Regent motif follow-up should tighten in later phases")
+
 	assert(not FracturedBoss.is_echo_repeat_move("basic_melee"), "Ordinary melee attacks should not replay")
 	assert(FracturedBoss.echo_replay_delay(2) < FracturedBoss.echo_replay_delay(1), "Later phases should shorten the echo delay")
 	assert(FracturedBoss.echo_replay_duration(2) > FracturedBoss.echo_replay_duration(1), "Later phases should slightly extend the echo strike")
