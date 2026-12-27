@@ -19,6 +19,36 @@ func _run() -> void:
 	assert(is_equal_approx(BossHazard.sequence_delay_for_move("ice_sweep", 2), 0.36),
 		"The outer frost patches must warn in a staggered sequence.")
 
+	# Ice Sweep now briefly slows Veyr when a frost patch connects; dashing and
+	# existing invulnerability both provide clear counterplay.
+	assert(is_equal_approx(BossHazard.frost_slow_duration_for_phase(1), 1.2),
+		"First-phase frost patches should apply a short slow.")
+	assert(is_equal_approx(BossHazard.frost_slow_duration_for_phase(2), 1.35),
+		"Second-phase frost patches should extend the slow slightly.")
+	assert(is_equal_approx(BossHazard.frost_slow_multiplier_for_phase(1), 0.74),
+		"Frost should reduce movement without immobilizing Veyr.")
+	assert(BossHazard.frost_slow_multiplier_for_phase(2) < BossHazard.frost_slow_multiplier_for_phase(1),
+		"Later phases should apply a slightly stronger but still mobile frost slow.")
+	var player_scene := load("res://scenes/player.tscn") as PackedScene
+	assert(player_scene != null, "Player scene must load for frost status coverage.")
+	var player := player_scene.instantiate() as VeyrController
+	root.add_child(player)
+	await process_frame
+	assert(player.apply_frost_slow(1.2, 0.74), "A valid frost patch should slow an unprotected player.")
+	assert(is_equal_approx(player.frost_slow_multiplier, 0.74), "Frost should combine with the player's ordinary movement multiplier.")
+	assert(player.frost_slow_timer >= 1.19, "Frost slow should persist for its configured duration.")
+	player.dash_timer = 0.1
+	assert(not player.apply_frost_slow(2.0, 0.5), "An active dash should avoid new frost slow applications.")
+	assert(is_equal_approx(player.frost_slow_multiplier, 0.74), "Avoiding frost during a dash should preserve the current status.")
+	player.dash_timer = 0.0
+	player.invulnerability_timer = 0.2
+	assert(not player.apply_frost_slow(2.0, 0.5), "Damage invulnerability should also prevent frost status application.")
+	player.invulnerability_timer = 0.0
+	player.frost_slow_timer = 0.0
+	player._update_timers(0.01)
+	assert(is_equal_approx(player.frost_slow_multiplier, 1.0), "The movement penalty should clear when the frost timer expires.")
+	player.queue_free()
+
 	# Drowned Bell's retreating drift now leaves two delayed tidal eddies.
 	assert(FracturedBoss.move_family("current_drift") == "trick",
 		"Drowned Bell must retain its evasive drift behavior.")
