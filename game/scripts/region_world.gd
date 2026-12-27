@@ -49,7 +49,7 @@ func _process(delta: float) -> void:
 	if message_timer > 0.0:
 		message_timer -= delta
 		if message_timer <= 0.0:
-			message_label.text = "E: conversar / atravessar   J: atacar   SHIFT: impulso"
+			message_label.text = "E: conversar / atravessar   J: atacar   SHIFT: impulso   K: missões"
 	if Input.is_action_just_pressed("interact"):
 		if _interact_with_story_npc():
 			return
@@ -72,11 +72,25 @@ func _on_boss_defeated(defeated_id: String, reward: String) -> void:
 	_show_message("Thornmother Vire foi derrotada. O Gancho de Esporos despertou em Veyr.", 7.0)
 
 func _interact_with_story_npc() -> bool:
-	for npc in get_tree().get_nodes_in_group("story_npcs"):
-		if npc is StoryNPC and npc.overlaps_body(player):
-			_show_message(npc.display_name() + ": " + npc.interact(), 6.0)
-			return true
-	return false
+	var candidates: Array[Node] = []
+	candidates.append_array(get_tree().get_nodes_in_group("story_npcs"))
+	candidates.append_array(get_tree().get_nodes_in_group("interactable"))
+	var nearest: Node2D = null
+	var nearest_distance := 104.0 * 104.0
+	for candidate in candidates:
+		if not is_instance_valid(candidate) or not (candidate is Node2D) or not candidate.has_method("interact"):
+			continue
+		var distance := player.global_position.distance_squared_to((candidate as Node2D).global_position)
+		if distance <= nearest_distance:
+			nearest_distance = distance
+			nearest = candidate as Node2D
+	if nearest == null:
+		return false
+	var npc_name := NPCDialogueCatalog.display_name("aru")
+	if nearest.has_method("display_name"):
+		npc_name = str(nearest.call("display_name"))
+	_show_message(npc_name + ": " + str(nearest.call("interact")), 6.0)
+	return true
 
 func _show_message(message: String, duration: float) -> void:
 	message_label.text = message
