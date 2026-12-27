@@ -62,6 +62,12 @@ func _run() -> void:
 				gate_count += 1
 				assert(RegionProgression.region_exists(child.destination_region),
 					"%s: gate %s targets an unknown region %s" % [region_id, child.name, child.destination_region])
+				var canonical_gate := RegionProgression.gate_for_route(region_id, child.destination_region)
+				assert(not canonical_gate.is_empty(),
+					"%s: gate %s is not present in the canonical world graph" % [region_id, child.name])
+				var expected_scene := "res://scenes/world.tscn" if child.destination_region == "ashen" else "res://scenes/regions/%s.tscn" % child.destination_region
+				assert(child.destination_scene == expected_scene,
+					"%s: gate %s scene does not match its destination region" % [region_id, child.name])
 				assert(ResourceLoader.exists(child.destination_scene),
 					"%s: gate %s points to a missing scene %s" % [region_id, child.name, child.destination_scene])
 		assert(gate_count > 0, region_id + ": no traversable region gate is present")
