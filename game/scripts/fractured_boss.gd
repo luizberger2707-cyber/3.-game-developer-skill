@@ -509,6 +509,10 @@ func _physics_process(delta: float) -> void:
 				velocity.x = signature_attack_velocity(boss_id, current_move, facing, speed)
 			else:
 				velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
+			if boss_id == "d0_first_automaton" and current_move == "polarity_pull" and target is CharacterBody2D:
+				var pull_target := target as CharacterBody2D
+				if pull_target.global_position.distance_to(global_position) <= 360.0:
+					pull_target.velocity = polarity_pull_velocity(pull_target.velocity, pull_target.global_position.x, global_position.x)
 			_damage_overlapping_targets()
 			if timer <= 0.0:
 				attack_area.set_deferred("monitoring", false)
@@ -548,10 +552,6 @@ func _begin_telegraph() -> void:
 	visual.modulate = Color(1.0, 0.55, 0.25, 1.0)
 func _activate_attack() -> void:
 	hit_targets.clear()
-	if boss_id == "d0_first_automaton" and current_move == "polarity_pull" and target is CharacterBody2D:
-		var pull_target := target as CharacterBody2D
-		if pull_target.global_position.distance_to(global_position) <= 360.0:
-			pull_target.velocity = polarity_pull_velocity(pull_target.velocity, pull_target.global_position.x, global_position.x)
 	if current_move == "skill_copy":
 		skill_copy_action = copied_player_action if is_copy_memory_fresh(copied_player_action_age) else "melee"
 		copied_player_action = ""
