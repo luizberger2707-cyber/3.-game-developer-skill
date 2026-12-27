@@ -188,6 +188,9 @@ static func copyable_player_action(attack_active: bool, dash_active: bool, jump_
 static func is_copy_memory_fresh(action_age: float, max_age: float = 1.1) -> bool:
 	return action_age >= 0.0 and action_age <= max_age
 
+static func signature_spawns_echo_decoys(boss_identifier: String, move_name: String) -> bool:
+	return boss_identifier == "namekeeper" and move_name == "decoy_echo"
+
 static func is_echo_repeat_move(move_name: String) -> bool:
 	var move := move_name.to_lower()
 	return _contains_any(move, ["echo", "repeat", "projection", "delayed_mirror", "two_part", "rhythm"])
@@ -659,6 +662,8 @@ func _activate_attack() -> void:
 		echo_replay_timer = timer + followup_delay
 		echo_replay_active = false
 	if boss_id == "unmade_veyr" and current_move == "cooldown_feint" and target != null and is_instance_valid(target):
+		_spawn_veyr_clones()
+	elif signature_spawns_echo_decoys(boss_id, current_move) and target != null and is_instance_valid(target):
 		_spawn_veyr_clones()
 
 static func hazard_rotation_for_move(move_name: String) -> float:
