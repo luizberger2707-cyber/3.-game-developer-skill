@@ -115,6 +115,18 @@ func _refresh() -> void:
 	var percent := RegionProgression.world_discovery_percentage()
 	summary.text = LocaleManager.tr_key("map_progress") % [discovered_total, room_total, percent]
 
+	var abilities_heading := Label.new()
+	abilities_heading.text = "HABILIDADES DESPERTADAS"
+	abilities_heading.add_theme_font_size_override("font_size", 19)
+	list.add_child(abilities_heading)
+	var abilities_label := Label.new()
+	abilities_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var unlocked: Array[String] = []
+	for ability_id in RegionProgression.unlocked_abilities:
+		unlocked.append(str(ability_id))
+	abilities_label.text = " • ".join(unlocked) if not unlocked.is_empty() else "Nenhuma habilidade adicional despertada."
+	list.add_child(abilities_label)
+
 	var routes_heading := Label.new()
 	routes_heading.text = LocaleManager.tr_key("map_routes")
 	routes_heading.add_theme_font_size_override("font_size", 19)
