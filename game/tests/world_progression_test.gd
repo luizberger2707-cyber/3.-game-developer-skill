@@ -59,6 +59,12 @@ func _run() -> void:
 	assert(room_events.size() == 1, "Re-entering a discovered room must not repeat its discovery notification.")
 	assert(not progression.discover_room("ashen", "Sala inexistente"), "Unknown rooms must not be recorded")
 	assert(not progression.discover_room("unknown_region", "Pórtico do Despertar"), "Unknown regions must not be recorded")
+	assert(progression.gate_for_route("ashen", "emerald_forest") == "Impulso",
+		"The gate prompt should read its requirement from the canonical route manifest.")
+	assert(progression.gate_for_route("emerald_forest", "ashen") == "Impulso",
+		"Gate requirements should be consistent when travelling in either direction.")
+	assert(progression.gate_for_route("ashen", "sunken_abyss").is_empty(),
+		"Non-adjacent regions must not expose a fabricated gate requirement.")
 	assert(progression.can_travel("ashen", "emerald_forest"), "Starting Impulso should open the forest route")
 	assert(not progression.can_travel("emerald_forest", "sunken_abyss"), "The forest exit must remain gated")
 	assert(progression.unlock_ability("Gancho de Esporos"))
@@ -88,6 +94,12 @@ func _run() -> void:
 		"Map shortcut hints should explain that slash-separated abilities are alternatives.")
 	assert(WorldMapOverlay.format_gate_hint("Impulso") == "Impulso",
 		"Single-ability map hints should remain concise.")
+	assert(RegionGate.locked_gate_prompt("Impulso") == "PASSAGEM SELADA — FALTA: Impulso",
+		"A locked gate should name its missing traversal ability.")
+	assert(RegionGate.locked_gate_prompt("Véu de Areia / Âncora Gravitacional") == "PASSAGEM SELADA — FALTA UMA DESTAS: Véu de Areia OU Âncora Gravitacional",
+		"Alternate traversal routes should explain that either ability is enough.")
+	assert(RegionGate.locked_gate_prompt("", "rota indisponível") == "PASSAGEM SELADA — rota indisponível",
+		"Gates without manifest requirements should retain their authored fallback hint.")
 	assert(WorldMapOverlay.format_gate_hint("") == "",
 		"Empty map gate hints should stay empty.")
 	assert(QuestManager.currency >= 0, "Exploration currency should never display a negative balance.")
