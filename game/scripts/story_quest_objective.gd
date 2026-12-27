@@ -5,6 +5,13 @@ class_name StoryQuestObjective
 @export var objective_index: int = 0
 
 const SAVE_PATH := "user://elyndra_quest_objectives.cfg"
+const PICKUP_FEEDBACK_DURATION := 0.48
+
+var taken: bool = false
+var idle_tween: Tween
+
+@onready var visual: Polygon2D = $Visual
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 func _ready() -> void:
 	var config := ConfigFile.new()
@@ -12,12 +19,23 @@ func _ready() -> void:
 		queue_free()
 		return
 	body_entered.connect(_on_body_entered)
+	_start_idle_animation()
 
 func _unique_id() -> String:
 	return npc_id + "_" + str(objective_index)
 
+func _start_idle_animation() -> void:
+	if not is_instance_valid(visual):
+		return
+	idle_tween = create_tween().set_loops()
+	idle_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	idle_tween.tween_property(visual, "scale", Vector2(1.12, 1.12), 0.62)
+	idle_tween.parallel().tween_property(visual, "rotation", 0.16, 0.62)
+	idle_tween.tween_property(visual, "scale", Vector2.ONE, 0.62)
+	idle_tween.parallel().tween_property(visual, "rotation", -0.16, 0.62)
+
 func _on_body_entered(body: Node2D) -> void:
-	if not body.is_in_group("player"):
+	if taken or not body.is_in_group("player"):
 		return
 	var config := ConfigFile.new()
 	var load_error := config.load(SAVE_PATH)
@@ -41,4 +59,34 @@ func _on_body_entered(body: Node2D) -> void:
 		if rollback_error != OK:
 			push_warning("Quest objective rollback failed: %s" % rollback_error)
 		return
-	queue_free()
+
+	taken = true
+	monitoring = false
+	monitorable = false
+	if is_instance_valid(collision_shape):
+		collision_shape.set_deferred("disabled", true)
+	if idle_tween != null and idle_tween.is_running():
+		idle_tween.kill()
+	_play_collection_feedback()
+
+func _play_collection_feedback() -> void:
+	var feedback := Label.new()
+	feedback.name = "CollectionFeedback"
+	feedback.text = NPCDialogueCatalog.display_name(npc_id).to_upper() + " • EVIDÊNCIA"
+	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	feedback.position = Vector2(-112.0, -48.0)
+	feedback.size = Vector2(224.0, 24.0)
+	feedback.z_index = 30
+	feedback.add_theme_font_size_override("font_size", 13)
+	feedback.add_theme_color_override("font_color", Color(0.72, 1.0, 0.91, 1.0))
+	feedback.add_theme_color_override("font_outline_color", Color(0.035, 0.07, 0.09, 0.95))
+	feedback.add_theme_constant_override("outline_size", 4)
+	add_child(feedback)
+
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(visual, "scale", Vector2(1.65, 1.65), PICKUP_FEEDBACK_DURATION)
+	tween.tween_property(visual, "modulate:a", 0.0, PICKUP_FEEDBACK_DURATION)
+	tween.tween_property(feedback, "position:y", -82.0, PICKUP_FEEDBACK_DURATION)
+	tween.tween_property(feedback, "modulate:a", 0.0, PICKUP_FEEDBACK_DURATION)
+	tween.chain().tween_callback(queue_free)
