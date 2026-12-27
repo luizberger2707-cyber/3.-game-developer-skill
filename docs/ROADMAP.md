@@ -269,3 +269,14 @@ All 15 canonical regions now have a scene file in the repository (Ashen Kingdom 
 - [x] Smoke test covers world-wide exploration metrics in addition to save/load and room validation.
 - [ ] The map still needs a spatial room layout, per-room discovery triggers, and visual fog-of-war. The current overlay is a functional region/route summary, not the finished navigable cartographic map.
 - [ ] Latest commits have not yet produced a GitHub Actions run in the connector response; automated validation is unconfirmed.
+
+
+## Per-room discovery implementation — 2026-12-27
+- [x] Add reusable Area2D discovery volumes that record a canonical room when Veyr enters.
+- [x] Place ten individual discovery volumes across the Kingdom of Ash playable scene.
+- [x] Place ten individual discovery volumes across the Emerald Forest playable scene.
+- [x] Extend the map overlay to show discovered room names and conceal undiscovered room names for visited regions.
+- [x] Add smoke checks that the room-discovery and map scripts can be loaded.
+- [ ] Add spatially accurate room coordinates and visual connections; current volumes partition the two existing playable regions into broad traversal sections.
+- [ ] Build discovery volumes and playable room scenes for the other thirteen regions.
+- [ ] Validate scene import and collision behavior in Godot CI and perform in-engine playtests.
