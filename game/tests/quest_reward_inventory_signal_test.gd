@@ -31,9 +31,8 @@ func _run() -> void:
 		}
 	}
 	QuestManager.catalog["quests"] = definitions
-	QuestManager.quest_states = {
-		TEST_QUEST: {"status": "ready_to_claim", "objectives": {}}
-	}
+	QuestManager.quest_states.clear()
+	QuestManager.quest_states[TEST_QUEST] = {"status": "ready_to_claim", "objectives": {}}
 	QuestManager.currency = 0
 	QuestManager.inventory.clear()
 	RegionProgression.unlocked_abilities = RegionProgression.START_ABILITIES.duplicate()
