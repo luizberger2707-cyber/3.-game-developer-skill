@@ -59,6 +59,8 @@ static func width_for_move(move_name: String) -> float:
 
 static func sequence_delay_for_move(move_name: String, hazard_index: int) -> float:
 	var move := move_name.to_lower()
+	if move == "resonance_wave":
+		return minf(0.22 * float(maxi(0, hazard_index)), 0.44)
 	if move == "silence_pillar":
 		return 0.2 * float(maxi(0, hazard_index))
 	if move == "high_pulse":
