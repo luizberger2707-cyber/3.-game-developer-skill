@@ -137,6 +137,14 @@ func _run() -> void:
 	heavy_enemy.free()
 	double_enemy.free()
 
+	assert(not AshenCrawler.dash_strike_is_blocked(false, false, -1, 1),
+		"An unguarded enemy should be vulnerable to dash-strike knockback.")
+	assert(AshenCrawler.dash_strike_is_blocked(true, false, -1, 1),
+		"Sky Sentinel's active guard should prevent dash-strike knockback.")
+	assert(AshenCrawler.dash_strike_is_blocked(false, true, -1, 1),
+		"Anchor Guard should block a dash strike from its shielded front.")
+	assert(not AshenCrawler.dash_strike_is_blocked(false, true, -1, -1),
+		"A dash strike from behind should bypass Anchor Guard's shield.")
 	var dash_push_right := AshenCrawler.dash_strike_velocity(1)
 	assert(dash_push_right.x > 0.0 and dash_push_right.y < 0.0,
 		"A dash strike should launch an enemy forward and slightly upward.")
