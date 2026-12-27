@@ -48,6 +48,13 @@ static func warning_scale_for_facing(direction: int, phase_number: int) -> Vecto
 	var sign_x := -1.0 if direction < 0 else 1.0
 	return Vector2(sign_x * (1.0 + float(maxi(0, phase_number - 1)) * 0.2), 1.0)
 
+static func move_index_for_phase(index: int, phase_number: int, move_count: int) -> int:
+	if move_count <= 0:
+		return 0
+	if phase_number <= 1:
+		return posmod(index, move_count)
+	return posmod(index * 2 + phase_number - 2, move_count)
+
 static func move_family(move_name: String) -> String:
 	var move := move_name.to_lower()
 	if _contains_any(move, ["charge", "dive", "dash", "burrow", "roll", "hop"]):
@@ -158,7 +165,7 @@ func _begin_telegraph() -> void:
 		visual.scale.x = float(facing)
 	var moves: Array = definition.get("moves", [])
 	var pattern := str(definition.pattern)
-	current_move = str(moves[attack_index % moves.size()]) if not moves.is_empty() else pattern
+	current_move = str(moves[move_index_for_phase(attack_index, phase, moves.size())]) if not moves.is_empty() else pattern
 	timer = telegraph_duration_for_move(current_move, phase)
 	warning.visible = true
 	warning.position = warning_offset_for_facing(facing)
@@ -307,6 +314,8 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	var next_phase := mini(phase_count, 1 + int((1.0 - float(health) / float(max_health)) * float(phase_count)))
 	if next_phase > phase:
 		phase = next_phase
+		attack_index = 0
+		hit_targets.clear()
 		phase_changed.emit(phase)
 		state = "recover"
 		timer = 1.35
