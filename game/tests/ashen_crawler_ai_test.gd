@@ -309,6 +309,8 @@ func _run() -> void:
 		"Left-facing enemy warning should mirror its direction marker.")
 	committed_enemy.attack_state = AshenCrawler.AttackState.READY
 	committed_enemy._update_attack_warning_visual()
+	committed_enemy.direction = 1
+	committed_enemy._start_attack()
 	committed_enemy._advance_attack_state(committed_enemy.attack_windup)
 	assert(committed_enemy.attack_state == AshenCrawler.AttackState.LUNGE and committed_enemy.attack_committed_direction == 1,
 		"Enemy should commit to the direction shown at the end of its warning.")
