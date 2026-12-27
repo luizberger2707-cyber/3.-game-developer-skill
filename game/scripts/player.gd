@@ -328,6 +328,9 @@ func _handle_movement(delta: float) -> void:
 		jump_buffer_timer = 0.0
 		coyote_timer = 0.0
 		air_jumps_used = 0
+		body_visual.modulate = Color(0.48, 0.88, 1.0, 1.0)
+		var wall_jump_tween := create_tween()
+		wall_jump_tween.tween_property(body_visual, "modulate", Color.WHITE, 0.2)
 	elif jump_buffer_timer > 0.0 and coyote_timer > 0.0:
 		velocity.y = jump_velocity
 		jump_buffer_timer = 0.0
