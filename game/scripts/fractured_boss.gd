@@ -760,8 +760,11 @@ static func signature_attack_velocity(boss_identifier: String, move_name: String
 	return 0.0
 
 static func incoming_damage_multiplier(boss_identifier: String, move_name: String, boss_state: String) -> float:
-	if boss_identifier == "cinder_sovereign" and move_name == "heated_armor" and boss_state == "attack":
-		return 0.6
+	if boss_state == "attack":
+		if boss_identifier == "cinder_sovereign" and move_name == "heated_armor":
+			return 0.6
+		if boss_identifier == "ossuary_colossus" and move_name == "arm_slam":
+			return 0.75
 	return 1.0
 
 func take_damage(amount: int, attack_direction: int) -> void:
