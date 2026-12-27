@@ -135,6 +135,15 @@ static func predict_target_position(target_position: Vector2, target_velocity: V
 	var lead_time := clampf(target_position.length() / projectile_speed * 0.18, 0.0, 0.22)
 	return target_position + target_velocity * lead_time
 
+static func veyr_clone_positions(target_position: Vector2, clone_count: int = 2) -> Array[Vector2]:
+	var positions: Array[Vector2] = []
+	var count := clampi(clone_count, 0, 3)
+	for index in range(count):
+		var side := -1.0 if index % 2 == 0 else 1.0
+		var ring := 125.0 + 70.0 * float(index / 2)
+		positions.append(target_position + Vector2(side * ring, 0.0))
+	return positions
+
 static func copyable_player_action(attack_active: bool, dash_active: bool) -> String:
 	if dash_active:
 		return "dash"
@@ -455,6 +464,8 @@ func _activate_attack() -> void:
 	if is_echo_repeat_move(current_move) and move_family(current_move) not in ["ranged", "area"]:
 		echo_replay_timer = timer + echo_replay_delay(phase)
 		echo_replay_active = false
+	if boss_id == "unmade_veyr" and current_move == "cooldown_feint" and target != null and is_instance_valid(target):
+		_spawn_veyr_clones()
 
 static func hazard_rotation_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
@@ -518,6 +529,43 @@ func _spawn_projectiles() -> void:
 		projectile.speed = projectile_speed_for_move(current_move)
 		parent.add_child(projectile)
 		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0)
+
+func _spawn_veyr_clones() -> void:
+	var parent := get_tree().current_scene
+	if parent == null:
+		parent = get_tree().root
+	for clone_position in veyr_clone_positions(target.global_position, 2):
+		var clone := Node2D.new()
+		clone.global_position = clone_position
+		clone.z_index = 1
+		parent.add_child(clone)
+		var clone_visual := Polygon2D.new()
+		clone_visual.polygon = visual.polygon
+		clone_visual.color = Color(0.42, 0.88, 1.0, 0.48)
+		clone_visual.scale = visual.scale
+		clone.add_child(clone_visual)
+		var clone_area := Area2D.new()
+		clone_area.collision_layer = 0
+		clone_area.collision_mask = 1
+		clone_area.monitoring = false
+		clone.add_child(clone_area)
+		var collision := CollisionShape2D.new()
+		var shape := RectangleShape2D.new()
+		shape.size = Vector2(76.0, 92.0)
+		collision.shape = shape
+		clone_area.add_child(collision)
+		clone_area.body_entered.connect(func(body: Node2D) -> void:
+			if body.is_in_group("player") and body.has_method("take_damage"):
+				body.take_damage(1, clone.global_position)
+		)
+		var tween := clone.create_tween()
+		tween.tween_interval(0.34)
+		tween.tween_callback(func() -> void:
+			if is_instance_valid(clone_area):
+				clone_area.set_deferred("monitoring", true)
+		)
+		tween.tween_interval(0.24)
+		tween.tween_callback(clone.queue_free)
 
 func _spawn_mirror_afterimage() -> void:
 	var echo := Polygon2D.new()
