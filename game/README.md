@@ -88,3 +88,5 @@ This repository contains a growing playable foundation and connected progression
 - Boss projectiles are consumed by solid level geometry on both outbound and return paths; returning shots pass through Veyr without damage but cannot travel through walls.
 
 - A completed three-hit melee combo now breaks the active or winding-up shields of Sky Sentinel and Anchor Guard, opening a short stagger window; ordinary strikes and dash strikes still respect their guard rules.
+
+- The Ancient Throne timed seal gate now tracks doorway occupancy: when its opening timer expires, it stays passable until Veyr has fully crossed, then safely reseals. This prevents the moving barrier from trapping the player.
