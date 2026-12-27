@@ -11,6 +11,9 @@ var summary: Label
 static func is_region_fully_cleared(visited: bool, discovered_rooms: int, total_rooms: int, boss_defeated: bool) -> bool:
 	return visited and total_rooms > 0 and discovered_rooms >= total_rooms and boss_defeated
 
+static func format_exploration_milestone_status(claimed_count: int) -> String:
+	return "MARCOS %d/4" % clampi(claimed_count, 0, 4)
+
 static func format_gate_hint(gate: String) -> String:
 	var requirements := PackedStringArray()
 	for requirement in gate.split("/"):
@@ -111,6 +114,13 @@ func _refresh() -> void:
 		progress_label.custom_minimum_size.x = 180
 		progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(progress_label)
+		var claimed_milestones: Array = RegionProgression.exploration_milestones.get(region_id, [])
+		var milestone_label := Label.new()
+		milestone_label.text = format_exploration_milestone_status(claimed_milestones.size())
+		milestone_label.custom_minimum_size.x = 90
+		milestone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		milestone_label.modulate = Color(0.65, 0.9, 0.78) if claimed_milestones.size() >= 4 else Color(0.72, 0.78, 0.86)
+		row.add_child(milestone_label)
 		var boss_status := Label.new()
 		var boss_id := str(region.get("boss_id", ""))
 		if not boss_id.is_empty():
