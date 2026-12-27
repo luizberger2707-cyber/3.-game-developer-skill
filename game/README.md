@@ -24,6 +24,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 - Dash gives a short burst of movement and brief protection; its forward strike can hit each target once during the dash window and briefly knock common enemies back. Active Sky Sentinel guards and frontal Anchor Guard shields stop the strike's knockback, while a rear hit can break through the Anchor Guard's defense.
 - Melee attacks use a timed hit window, cooldown and one hit per target per swing. The third combo hit deals bonus damage; an airborne finisher launches the target and rebounds Veyr upward to support aerial follow-ups.
 - Healing charges restore health; collecting a Memory Shard restores one healing charge (up to the player's maximum).
+- Common enemies have a 12% Memory Shard drop chance; elite archetypes have a 24% chance, adding a small recovery reward to combat without making every defeat drop loot.
 - Ashen Crawlers patrol the ground.
 - Sky Sentinels can raise a brief, clearly telegraphed guard that blocks incoming hits; striking during its warning interrupts the defense.
 - Anchor Guards periodically raise a directional shield after a visible wind-up. It blocks frontal strikes during the short guard window; a successful strike from behind breaks the shield and opens a punish window.
