@@ -38,10 +38,22 @@ func _run() -> void:
 	boss._spawn_veyr_clones()
 	assert(get_nodes_in_group("boss_echo_clones").size() == 2,
 		"Unmade Veyr must register both temporary echo attackers for encounter cleanup.")
+	var projectile_scene: PackedScene = preload("res://scenes/boss_projectile.tscn")
+	var projectile := projectile_scene.instantiate() as BossProjectile
+	projectile.configure_source(boss)
+	root.add_child(projectile)
+	await process_frame
+	assert(get_nodes_in_group("boss_projectiles").has(projectile),
+		"Boss projectiles must be registered to their encounter.")
 	boss._clear_active_boss_hazards()
 	await process_frame
 	assert(get_nodes_in_group("boss_echo_clones").is_empty(),
 		"Defeating a boss must remove every delayed echo attacker.")
+	assert(projectile.consumed and not projectile.monitoring,
+		"Encounter cleanup must disable outbound and returning projectiles immediately.")
+	await create_timer(BossProjectile.impact_fade_duration() + 0.02).timeout
+	assert(get_nodes_in_group("boss_projectiles").is_empty(),
+		"Consumed boss projectiles must finish cleanup and leave no active encounter objects.")
 	boss.queue_free()
 	target.queue_free()
 	await process_frame

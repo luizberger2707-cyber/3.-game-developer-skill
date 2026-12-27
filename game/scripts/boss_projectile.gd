@@ -73,6 +73,7 @@ func parry_from_player(_player_position: Vector2, _player_facing: int) -> bool:
 
 func _ready() -> void:
 	remaining_lifetime = lifetime
+	add_to_group("boss_projectiles")
 	visual.rotation = orientation_for_direction(direction)
 	body_entered.connect(_on_body_entered)
 

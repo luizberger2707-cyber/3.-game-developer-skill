@@ -886,6 +886,12 @@ func _clear_active_boss_hazards() -> void:
 	for echo_clone in get_tree().get_nodes_in_group("boss_echo_clones"):
 		if is_instance_valid(echo_clone):
 			echo_clone.queue_free()
+	# Outbound and returning shots belong to the encounter too. Without this,
+	# a projectile can outlive its owner and still hit the player after victory
+	# or during a phase transition.
+	for projectile_node in get_tree().get_nodes_in_group("boss_projectiles"):
+		if is_instance_valid(projectile_node) and projectile_node.has_method("_consume"):
+			projectile_node._consume()
 
 func _spawn_area_hazards() -> void:
 	var hazard_count := hazard_count_for_move(current_move)
