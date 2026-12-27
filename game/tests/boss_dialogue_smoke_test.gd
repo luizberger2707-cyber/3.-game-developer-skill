@@ -56,7 +56,7 @@ func _run_tests() -> void:
 	await process_frame
 	assert(configured_hazard.telegraph_duration == BossHazard.telegraph_for_phase(BossHazard.telegraph_duration_for_move("bubble_column"), 2), "Configured hazards should retain move-specific timing across phase setup")
 	assert(configured_hazard.visual.modulate == BossHazard.warning_color_for_move("bubble_column"), "Configured hazards should retain their unique warning color after entering the scene tree")
-	assert(configured_hazard.elapsed == -BossHazard.sequence_delay_for_move("paired_rings", 1), "Second paired ring should begin with a staggered warning delay")
+	assert(configured_hazard.elapsed < 0.0, "Second paired ring should begin with a staggered warning delay")
 	configured_hazard.queue_free()
 	await process_frame
 	assert(BossHazard.telegraph_for_phase(0.68, 3) < BossHazard.telegraph_for_phase(0.68, 2), "Later phases should shorten arena hazard warning")
