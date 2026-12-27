@@ -46,6 +46,8 @@ func _apply_tide(body: CharacterBody2D, delta: float) -> void:
 		direction = -1.0
 	elif phase == TidePhase.SLACK:
 		direction = 0.0
+	if direction != 0.0 and body.has_method("has_ability") and body.has_ability("Maré Reversa"):
+		direction *= -1.0
 	var resistance := 0.4 if body.has_method("has_ability") and body.has_ability("Pulso de Maré") else 1.0
 	body.velocity.x = move_toward(
 		body.velocity.x,
