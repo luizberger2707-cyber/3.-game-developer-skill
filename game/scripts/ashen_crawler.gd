@@ -378,6 +378,9 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	hurt_flash_timer = 0.12
 	visual.modulate = Color(1.0, 0.55, 0.35, 1.0)
 	if health <= 0:
+		var enemy_id := scene_file_path.get_file().get_basename()
+		if not enemy_id.is_empty():
+			QuestManager.report_enemy_defeated(enemy_id)
 		defeated.emit()
 		queue_free()
 
