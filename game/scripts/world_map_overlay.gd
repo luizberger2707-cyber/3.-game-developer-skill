@@ -75,14 +75,12 @@ func _refresh() -> void:
 	for child in list.get_children():
 		child.queue_free()
 	var regions: Array = RegionProgression.manifest.get("regions", [])
-	var discovered_total := 0
-	var room_total := 0
+	var discovered_total := RegionProgression.total_discovered_room_count()
+	var room_total := RegionProgression.total_room_count()
 	for region: Dictionary in regions:
 		var region_id := str(region.get("id", ""))
 		var rooms := RegionProgression.region_room_count(region_id)
 		var found := RegionProgression.discovered_rooms_for_region(region_id).size()
-		discovered_total += found
-		room_total += rooms
 		var is_current := RegionProgression.current_region == region_id
 		var visited := RegionProgression.has_visited(region_id)
 		var row := HBoxContainer.new()
