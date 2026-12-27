@@ -21,6 +21,20 @@ func _run() -> void:
 	var resonant_shape := resonant_shard.get_node("CollisionShape2D") as CollisionShape2D
 	assert(resonant_shape.scale.x > 1.5,
 		"Resonance must expand the memory shard pickup radius")
+	assert(resonant_shard.get_node("ResonanceHalo").visible,
+		"Resonance should visibly communicate the expanded pickup field")
+	var collector := Node2D.new()
+	collector.add_to_group("player")
+	root.add_child(collector)
+	var collected_count := [0]
+	resonant_shard.collected.connect(func() -> void: collected_count[0] += 1)
+	resonant_shard._on_body_entered(collector)
+	assert(resonant_shard.taken, "A valid player contact should mark the shard as collected immediately")
+	assert(collected_count[0] == 1, "A valid pickup should emit exactly one collection signal")
+	resonant_shard._on_body_entered(collector)
+	assert(collected_count[0] == 1, "Repeated overlap must not duplicate the pickup reward signal")
+	assert(not resonant_shard.monitoring, "Collected shards should stop monitoring new overlaps")
+	collector.queue_free()
 	RegionProgression.unlocked_abilities.erase("Ressonância")
 
 	print("PASS: Resonance expands the memory shard collection radius.")
