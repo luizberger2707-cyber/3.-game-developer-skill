@@ -12,6 +12,7 @@ func _run() -> void:
 	var observed_speeds: Array[float] = []
 	var observed_attack_windups: Array[float] = []
 	var observed_attack_speeds: Array[float] = []
+	var observed_detection_ranges: Array[float] = []
 	for enemy_id in enemy_paths:
 		var enemy_scene := load("res://scenes/enemies/%s.tscn" % enemy_id) as PackedScene
 		assert(enemy_scene != null, "Missing enemy scene: " + enemy_id)
@@ -22,6 +23,7 @@ func _run() -> void:
 		observed_speeds.append(profile.chase_speed)
 		observed_attack_windups.append(profile.attack_windup)
 		observed_attack_speeds.append(profile.attack_lunge_speed)
+		observed_detection_ranges.append(profile.detection_range)
 		assert(profile.attack_range > 0.0 and profile.attack_lunge_duration > 0.0)
 		assert(profile.attack_cooldown > 0.0 and profile.attack_recovery > 0.0)
 		profile.free()
@@ -29,8 +31,22 @@ func _run() -> void:
 	assert(observed_speeds[0] < observed_speeds[-1], "Enemy roster should contain distinct pursuit speeds")
 	observed_attack_windups.sort()
 	observed_attack_speeds.sort()
+	observed_detection_ranges.sort()
 	assert(observed_attack_windups[0] < observed_attack_windups[-1], "Enemy attacks should have distinct telegraph timings")
 	assert(observed_attack_speeds[0] < observed_attack_speeds[-1], "Enemy attacks should have distinct lunge speeds")
+	assert(observed_detection_ranges[0] < observed_detection_ranges[-1], "Enemy archetypes should have distinct perception ranges")
+
+	var sentinel_scene := load("res://scenes/enemies/sky_sentinel.tscn") as PackedScene
+	var sentinel := sentinel_scene.instantiate() as AshenCrawler
+	sentinel._apply_attack_profile()
+	assert(sentinel.detection_range == 300.0, "Sky Sentinel should have long-range perception")
+	var scuttler_scene := load("res://scenes/enemies/bone_scuttler.tscn") as PackedScene
+	var scuttler := scuttler_scene.instantiate() as AshenCrawler
+	scuttler._apply_attack_profile()
+	assert(scuttler.detection_range < sentinel.detection_range, "Bone Scuttler should detect the player from a shorter distance")
+	assert(sentinel.lose_target_range >= sentinel.detection_range, "Perception leash should never be shorter than acquisition range")
+	sentinel.free()
+	scuttler.free()
 
 	var double_scene := load("res://scenes/enemies/brine_stalker.tscn") as PackedScene
 	assert(double_scene != null, "Brine Stalker scene must load")
