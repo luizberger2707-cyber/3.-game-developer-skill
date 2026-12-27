@@ -158,8 +158,10 @@ func travel_to(region_id: String) -> bool:
 	current_region = region_id
 	if not visited_regions.has(region_id):
 		visited_regions.append(region_id)
-	region_changed.emit(region_id)
+	# Persist the canonical destination before listeners react to the transition.
+	# UI, audio, and scene listeners may inspect the save immediately.
 	save_progress()
+	region_changed.emit(region_id)
 	return true
 
 func has_visited(region_id: String) -> bool:
@@ -197,8 +199,10 @@ func rollback_failed_travel(previous_state: Dictionary) -> void:
 	has_checkpoint = bool(previous_state.get("has_checkpoint", has_checkpoint))
 	pending_spawn_position = previous_state.get("pending_spawn_position", pending_spawn_position)
 	has_pending_spawn = bool(previous_state.get("has_pending_spawn", has_pending_spawn))
-	region_changed.emit(previous_region)
+	# Keep rollback notifications consistent with travel_to(): observers must
+	# never see a restored in-memory region paired with a stale on-disk region.
 	save_progress()
+	region_changed.emit(previous_region)
 
 static func milestone_threshold_reached(discovered_count: int, total_count: int, threshold_percent: int) -> bool:
 	return total_count > 0 and threshold_percent > 0 and discovered_count * 100 >= total_count * threshold_percent

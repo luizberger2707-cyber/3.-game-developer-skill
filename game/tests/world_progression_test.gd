@@ -153,7 +153,16 @@ func _run() -> void:
 	assert(checked_routes.size() == progression.manifest.get("links", []).size(),
 		"Every canonical manifest link must be covered by the route test.")
 	assert(not progression.can_travel("ashen", "sunken_abyss"), "Travel must follow an explicit graph edge")
+	var region_signal_saw_persisted_state := false
+	progression.region_changed.connect(func(region_id: String) -> void:
+		var saved_region := ConfigFile.new()
+		assert(saved_region.load(progression.save_path) == OK,
+			"Region changes must be saved before listeners are notified.")
+		region_signal_saw_persisted_state = saved_region.get_value("world", "current_region", "") == region_id
+	)
 	assert(progression.travel_to("emerald_forest"))
+	assert(region_signal_saw_persisted_state,
+		"Region-change listeners must observe the persisted destination.")
 	assert(progression.current_region == "emerald_forest")
 	assert(progression.has_visited("ashen"))
 	assert(progression.has_visited("emerald_forest"))
