@@ -19,6 +19,11 @@ func _run() -> void:
 	hazard.configure_for_phase(2)
 	assert(hazard.telegraph_duration < hazard.base_telegraph_duration, "Higher phases should shorten the warning window")
 	assert(hazard.scale.x > 1.0, "Higher phases should increase hazard width")
+	hazard._finish_hazard()
+	assert(hazard.finished, "Expired hazards should enter a finished state")
+	await process_frame
+	assert(not hazard.monitoring, "Finished hazards must stop monitoring player collisions")
+	assert(hazard.collision_shape.disabled, "Finished hazards must disable their collision shape")
 	hazard.queue_free()
 	print("Boss hazard feedback checks passed")
 	quit()
