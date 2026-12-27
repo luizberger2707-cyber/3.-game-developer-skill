@@ -19,6 +19,7 @@ var map_overlay: CanvasLayer
 
 func _ready() -> void:
 	MusicDirector.play_region(region_id)
+	RegionProgression.secret_discovered.connect(_on_secret_discovered)
 	var first_rooms: Variant = RegionProgression.region_data(region_id).get("rooms", [])
 	if first_rooms is Array and not first_rooms.is_empty():
 		RegionProgression.discover_room(region_id, str(first_rooms[0]))
@@ -56,6 +57,10 @@ func _process(delta: float) -> void:
 		if _interact_with_story_npc():
 			return
 		_show_message("As raízes sussurram. Procure os habitantes da clareira.", 2.5)
+
+func _on_secret_discovered(secret_id: String, fragments: int, item_id: String) -> void:
+	var relic_name := item_id.replace("_", " ").capitalize()
+	_show_message("SEGREDO DESCOBERTO: " + secret_id.replace("_", " ").capitalize() + "  •  +" + str(fragments) + " FRAGMENTOS  •  RELÍQUIA: " + relic_name, 5.5)
 
 func _on_health_changed(current: int, maximum: int) -> void:
 	health_label.text = "VIDA  " + "◆ ".repeat(current) + "◇ ".repeat(maximum - current)
