@@ -64,6 +64,10 @@ func _run() -> void:
 				"Ashen Warden scene identity must match the canonical boss roster.")
 		else:
 			assert(region.get_node_or_null("BossSpawner") != null, region_id + ": missing boss spawner")
+			var boss_spawner := region.get_node("BossSpawner") as BossEncounterSpawner
+			assert(boss_spawner != null, region_id + ": BossSpawner must use the shared encounter controller")
+			assert(boss_spawner.boss_id == expected_boss_id,
+				"%s: configured boss %s does not match manifest boss %s" % [region_id, boss_spawner.boss_id, expected_boss_id])
 			if region_id == "emerald_forest":
 				assert(region.get_node_or_null("ForestNPCSpawner") != null, "Emerald Forest: missing NPC spawner")
 				assert(region.get_node_or_null("ForestQuestObjectives") != null, "Emerald Forest: missing quest objective spawner")
