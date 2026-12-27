@@ -19,6 +19,8 @@ static func telegraph_duration_for_move(move_name: String) -> float:
 		return 0.96
 	if move == "marked_stomp":
 		return 1.02
+	if move.contains("crosswind"):
+		return 0.9
 	if move.contains("lane") or move.contains("column") or move.contains("bubble"):
 		return 0.82
 	if move.contains("ring") or move.contains("pulse") or move.contains("wave"):
@@ -33,6 +35,8 @@ static func warning_color_for_move(move_name: String) -> Color:
 		return Color(0.32, 0.82, 1.0, 0.58)
 	if move == "marked_stomp":
 		return Color(1.0, 0.82, 0.18, 0.58)
+	if move.contains("crosswind"):
+		return Color(0.35, 0.82, 1.0, 0.56)
 	if move.contains("column") or move.contains("bubble"):
 		return Color(0.28, 0.72, 1.0, 0.48)
 	if move.contains("root") or move.contains("tendril") or move.contains("spore"):
@@ -47,6 +51,8 @@ static func width_for_move(move_name: String) -> float:
 	var move := move_name.to_lower()
 	if move == "marked_stomp":
 		return 0.84
+	if move.contains("crosswind"):
+		return 1.8
 	if move.contains("lane") or move.contains("tendril") or move.contains("eruption"):
 		return 1.65
 	if move.contains("column") or move.contains("bubble"):
@@ -87,6 +93,8 @@ static func active_duration_for_move(move_name: String) -> float:
 		return 0.58
 	if move.contains("pulse") or move.contains("ring") or move.contains("wave"):
 		return 0.34
+	if move.contains("crosswind"):
+		return 0.56
 	if move.contains("root") or move.contains("tendril") or move.contains("eruption"):
 		return 0.5
 	return 0.42
