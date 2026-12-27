@@ -13,6 +13,10 @@ script = ExtResource("1_enemy")
 move_speed = 70.0
 patrol_range = 165.0
 contact_damage = 1
+detection_range = 205.0
+chase_speed = 78.0
+lose_target_range = 330.0
+engage_distance = 54.0
 [node name="Visual" type="Polygon2D" parent="."]
 polygon = PackedVector2Array(0, -34, 28, -8, 24, 24, 0, 30, -24, 24, -28, -8)
 color = Color(0.86, 0.72, 0.42, 1)
