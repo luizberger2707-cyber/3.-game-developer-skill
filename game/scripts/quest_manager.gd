@@ -62,8 +62,9 @@ func start_quest(quest_id: String) -> bool:
 			"description": str(objective.get("description", ""))
 		}
 	quest_states[quest_id] = {"status": "active", "objectives": objectives}
-	quest_updated.emit(quest_id, "active")
+	# Commit state before observers update quest markers or dialogue.
 	save_progress()
+	quest_updated.emit(quest_id, "active")
 	return true
 
 func has_quests_for_npc(npc_id: String) -> bool:
@@ -125,6 +126,8 @@ func report_event(event_id: String, amount: int = 1) -> int:
 	if event_id.strip_edges().is_empty() or amount <= 0:
 		return 0
 	var changed := 0
+	var objective_notifications: Array[Dictionary] = []
+	var quest_notifications: Array[Dictionary] = []
 	for quest_id in quest_states.keys():
 		var state: Dictionary = quest_states[quest_id]
 		if str(state.get("status", "")) != "active":
@@ -141,15 +144,31 @@ func report_event(event_id: String, amount: int = 1) -> int:
 				continue
 			objective["current"] = current
 			objectives[objective_id] = objective
-			objective_updated.emit(str(quest_id), str(objective_id), current, required)
+			objective_notifications.append({
+				"quest_id": str(quest_id),
+				"objective_id": str(objective_id),
+				"current": current,
+				"required": required
+			})
 			changed += 1
 		state["objectives"] = objectives
 		if _all_objectives_complete(objectives):
 			state["status"] = "ready_to_claim"
-			quest_updated.emit(str(quest_id), "ready_to_claim")
+			quest_notifications.append({"quest_id": str(quest_id), "status": "ready_to_claim"})
 		quest_states[quest_id] = state
 	if changed > 0:
+		# Persist every objective and completion transition before publishing
+		# notifications; listeners may immediately inspect or reload the journal.
 		save_progress()
+		for notification in objective_notifications:
+			objective_updated.emit(
+				str(notification.quest_id),
+				str(notification.objective_id),
+				int(notification.current),
+				int(notification.required)
+			)
+		for notification in quest_notifications:
+			quest_updated.emit(str(notification.quest_id), str(notification.status))
 	return changed
 
 func report_enemy_defeated(enemy_id: String) -> int:
@@ -176,8 +195,8 @@ func spend_currency(amount: int) -> bool:
 	if amount <= 0 or currency < amount:
 		return false
 	currency -= amount
-	currency_changed.emit(currency)
 	save_progress()
+	currency_changed.emit(currency)
 	return true
 
 func add_item(item_id: String, amount: int = 1) -> int:
@@ -186,8 +205,8 @@ func add_item(item_id: String, amount: int = 1) -> int:
 		return int(inventory.get(normalized_id, 0))
 	var total := int(inventory.get(normalized_id, 0)) + amount
 	inventory[normalized_id] = total
-	inventory_changed.emit(normalized_id, amount, total)
 	save_progress()
+	inventory_changed.emit(normalized_id, amount, total)
 	return total
 
 func add_currency(amount: int) -> int:
@@ -195,8 +214,8 @@ func add_currency(amount: int) -> int:
 	if safe_amount <= 0:
 		return currency
 	currency += safe_amount
-	currency_changed.emit(currency)
 	save_progress()
+	currency_changed.emit(currency)
 	return currency
 
 func claim_quest(quest_id: String) -> bool:
