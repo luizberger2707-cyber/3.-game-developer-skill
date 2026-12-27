@@ -165,6 +165,7 @@ static func exploration_milestone_reward(threshold_percent: int) -> int:
 
 func _award_exploration_milestones(region_id: String, discovered_count: int, total_count: int) -> void:
 	var claimed: Array = exploration_milestones.get(region_id, []).duplicate()
+	var pending_rewards: Array[Dictionary] = []
 	for threshold in [25, 50, 75, 100]:
 		var milestone := int(threshold)
 		if claimed.has(milestone) or not milestone_threshold_reached(discovered_count, total_count, milestone):
@@ -173,9 +174,18 @@ func _award_exploration_milestones(region_id: String, discovered_count: int, tot
 		if reward <= 0:
 			continue
 		claimed.append(milestone)
+		pending_rewards.append({"milestone": milestone, "fragments": reward})
+	if pending_rewards.is_empty():
+		return
+	exploration_milestones[region_id] = claimed
+	# Persist the claimed thresholds before issuing currency. If the process closes
+	# during a reward notification, loading the save cannot award them twice.
+	save_progress()
+	for pending in pending_rewards:
+		var milestone := int(pending.milestone)
+		var reward := int(pending.fragments)
 		QuestManager.add_currency(reward)
 		exploration_milestone_rewarded.emit(region_id, milestone, reward)
-	exploration_milestones[region_id] = claimed
 
 func discover_room(region_id: String, room_name: String) -> bool:
 	var normalized_room := room_name.strip_edges()
@@ -190,12 +200,14 @@ func discover_room(region_id: String, room_name: String) -> bool:
 		return false
 	discovered.append(normalized_room)
 	discovered_rooms[region_id] = discovered
+	# Record discovery before any reward is persisted by the economy service.
+	# This prevents a crash between the two saves from allowing reward farming.
+	save_progress()
 	QuestManager.report_room_discovered(region_id, normalized_room)
 	QuestManager.add_currency(ROOM_DISCOVERY_FRAGMENT_REWARD)
 	exploration_rewarded.emit(region_id, normalized_room, ROOM_DISCOVERY_FRAGMENT_REWARD)
 	room_discovered.emit(region_id, normalized_room)
 	_award_exploration_milestones(region_id, discovered.size(), rooms.size())
-	save_progress()
 	return true
 
 func discover_secret(secret_id: String, currency_reward: int = 0, item_id: String = "") -> bool:

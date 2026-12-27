@@ -16,6 +16,15 @@ func _run() -> void:
 
 	var original_currency := QuestManager.currency
 	var rewards: Array[String] = []
+	var discovery_was_saved_before_reward: Array[bool] = []
+	QuestManager.currency_changed.connect(func(_total: int) -> void:
+		var durable_discovery := ConfigFile.new()
+		var loaded_ok := durable_discovery.load(progression.save_path) == OK
+		var persisted_rooms: Dictionary = durable_discovery.get_value("world", "discovered_rooms", {}) if loaded_ok else {}
+		discovery_was_saved_before_reward.append(
+			loaded_ok and persisted_rooms.get("ashen", []).size() > 0
+		)
+	)
 	progression.exploration_milestone_rewarded.connect(
 		func(region_id: String, percent: int, fragments: int) -> void:
 			rewards.append("%s:%d:%d" % [region_id, percent, fragments])
@@ -41,6 +50,10 @@ func _run() -> void:
 	], "Every exploration threshold should award exactly once")
 	assert(QuestManager.currency == original_currency + 20 + 55,
 		"Ten rooms should award 20 discovery fragments plus 55 milestone fragments")
+	assert(discovery_was_saved_before_reward.size() == 14,
+		"Each room and milestone reward should emit exactly one currency update.")
+	assert(discovery_was_saved_before_reward.all(func(was_saved: bool) -> bool: return was_saved),
+		"Every discovery must be durable before its currency reward is emitted.")
 	assert(progression.exploration_milestones.get("ashen", []) == [25, 50, 75, 100])
 
 	for room_name in rooms:
