@@ -55,6 +55,8 @@ static func sequence_delay_for_move(move_name: String, hazard_index: int) -> flo
 		return minf(0.24 * float(hazard_index), 0.48)
 	if move.contains("falling_debris"):
 		return minf(0.28 * float(hazard_index), 0.56)
+	if move.contains("lane_eruption"):
+		return minf(0.16 * float(hazard_index), 0.64)
 	if move.contains("rhythm") or move.contains("sequence"):
 		return minf(0.18 * float(hazard_index), 0.36)
 	return 0.0
