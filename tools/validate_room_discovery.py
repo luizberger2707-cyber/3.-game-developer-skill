@@ -75,10 +75,12 @@ def main() -> None:
             child = next((block for block in blocks
                           if f'parent="{node_name}"' in block and 'type="CollisionShape2D"' in block), None)
             assert child is not None, f"{region_id}/{zone['room']}: missing CollisionShape2D"
-            shape = re.search(r'^shape = SubResource[(]"([^"]+)"[)]            assert shape and shape.group(1) in resources, (
+            shape_line = next((line for line in child.splitlines() if line.startswith("shape = SubResource(")), "")
+            shape_id = shape_line.removeprefix('shape = SubResource("').removesuffix('")')
+            assert shape_id in resources, (
                 f"{region_id}/{zone['room']}: missing valid rectangle collision resource"
             )
-            width = resources[shape.group(1)]
+            width = resources[shape_id]
             intervals.append((float(zone["x"]) - width / 2, float(zone["x"]) + width / 2))
 
         intervals.sort()
