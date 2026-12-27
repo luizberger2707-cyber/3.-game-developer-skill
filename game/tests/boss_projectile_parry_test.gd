@@ -9,6 +9,10 @@ func _run() -> void:
 	assert(not BossProjectile.can_be_parried(false, true, true), "An impacted projectile should not be parried")
 	assert(not BossProjectile.can_be_parried(false, false, false), "A projectile without a valid boss source should not be parried")
 	assert(not BossProjectile.can_damage_player(true), "A parried projectile should not damage the player on its return")
+	assert(is_equal_approx(BossProjectile.return_speed_multiplier(1.45), 1.45), "A parried projectile should gain a readable return-speed boost")
+	assert(BossProjectile.return_speed_multiplier(4.0) == 1.8, "Parry speed boost should remain capped")
+	assert(BossProjectile.return_speed_multiplier(0.2) == 1.0, "Return speed should never become slower than the base projectile")
+	assert(BossProjectile.return_velocity(Vector2.ZERO, Vector2(100, 0), 100, 1.5) == Vector2(150, 0), "Parried projectile velocity should use its configured multiplier")
 	assert(BossProjectile.can_damage_player(false), "An outbound projectile should retain its player threat")
 	var projectile_scene := load("res://scenes/boss_projectile.tscn") as PackedScene
 	assert(projectile_scene != null, "Boss projectile scene should load")
@@ -22,6 +26,8 @@ func _run() -> void:
 	assert(projectile.parry_from_player(Vector2.ZERO, 1), "A melee strike should send a valid boss projectile back")
 	assert(projectile.returning and projectile.was_parried, "A parried projectile should enter its return state")
 	assert(projectile.return_target == source, "A parried projectile should target the boss that fired it")
+	assert(projectile.return_visual_active, "Parrying should immediately activate the distinct return visual")
+	assert(projectile.visual.scale.x > 1.0, "A parried projectile should become easier to read")
 	assert(not projectile.parry_from_player(Vector2.ZERO, 1), "A returning projectile must reject a second parry")
 	projectile.queue_free()
 	var player_scene := load("res://scenes/player.tscn") as PackedScene
