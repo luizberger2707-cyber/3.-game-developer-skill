@@ -4,6 +4,12 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	assert(AdventureRegion.boss_health_label_text("Thornmother Vire", 8, 10) == "Thornmother Vire  " + "■ ".repeat(8) + "□ ".repeat(2),
+		"Boss HUD text should show the full starting health before the first damage event.")
+	assert(AdventureRegion.boss_health_label_text("Guardian", 12, 10) == "Guardian  " + "■ ".repeat(10),
+		"Boss HUD formatting must clamp health to its configured maximum.")
+	assert(AdventureRegion.boss_health_label_text("Guardian", -2, 10) == "Guardian  " + "□ ".repeat(10),
+		"Boss HUD formatting must safely clamp negative health.")
 	const BOSS_ID := "thornmother_vire"
 	RegionProgression.defeated_bosses.erase(BOSS_ID)
 	var spawner := BossEncounterSpawner.new()

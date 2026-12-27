@@ -54,6 +54,11 @@ func _ready() -> void:
 	_on_health_changed(player.health, player.max_health)
 	_on_charges_changed(player.heal_charges, player.max_heal_charges)
 	boss_label.text = boss_display_name
+	# BossEncounterSpawner creates its boss before this region's _ready runs.
+	# Its initial health signal has already fired, so explicitly hydrate the HUD
+	# after all region UI defaults have been assigned.
+	if boss_spawner.boss != null:
+		_on_boss_health_changed(boss_spawner.boss.health, boss_spawner.boss.max_health)
 	quest_label.text = LocaleManager.tr_key("explore")
 	message_label.text = region_title + " — descubra seus caminhos e segredos."
 	if RegionProgression.has_visited(region_id):
@@ -110,8 +115,13 @@ func _on_charges_changed(current: int, maximum: int) -> void:
 func _on_boss_phase_changed(current_phase: int) -> void:
 	_show_message(boss_display_name.to_upper() + " — FASE %d" % current_phase, 3.8)
 
+static func boss_health_label_text(display_name: String, current: int, maximum: int) -> String:
+	var safe_maximum := maxi(0, maximum)
+	var safe_current := clampi(current, 0, safe_maximum)
+	return display_name + "  " + "■ ".repeat(safe_current) + "□ ".repeat(safe_maximum - safe_current)
+
 func _on_boss_health_changed(current: int, maximum: int) -> void:
-	boss_label.text = boss_display_name + "  " + "■ ".repeat(current) + "□ ".repeat(maximum - current)
+	boss_label.text = boss_health_label_text(boss_display_name, current, maximum)
 
 func _restore_defeated_boss_state() -> void:
 	# Restoring a completed encounter must not replay victory messages or credits.
