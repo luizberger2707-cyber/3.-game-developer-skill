@@ -10,7 +10,7 @@ A 2D action Metroidvania built with Godot 4.3+.
 
 ## Controls
 - **A / D** or **Left / Right**: move
-- **Space**: jump; after unlocking the Return Wing in Sky City, press again in mid-air for a double jump
+- **Space**: jump; press while sliding against a wall to kick away from it; after unlocking the Return Wing in Sky City, press again in mid-air for a double jump
 - **J**: melee attack
 - **Shift**: dash
 - **Q**: spend a healing charge
