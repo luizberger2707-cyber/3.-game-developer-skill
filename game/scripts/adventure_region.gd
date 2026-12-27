@@ -44,7 +44,7 @@ func _ready() -> void:
 	boss_spawner.boss_health_changed.connect(_on_boss_health_changed)
 	boss_spawner.boss_defeated.connect(_on_boss_defeated)
 	if RegionProgression.is_boss_defeated(boss_spawner.boss_id):
-		_on_boss_defeated(boss_spawner.boss_id, "recompensa já obtida")
+		_restore_defeated_boss_state()
 	_on_health_changed(player.health, player.max_health)
 	_on_charges_changed(player.heal_charges, player.max_heal_charges)
 	boss_label.text = boss_display_name
@@ -71,6 +71,17 @@ func _on_charges_changed(current: int, maximum: int) -> void:
 
 func _on_boss_health_changed(current: int, maximum: int) -> void:
 	boss_label.text = boss_display_name + "  " + "■ ".repeat(current) + "□ ".repeat(maximum - current)
+
+func _restore_defeated_boss_state() -> void:
+	# Restoring a completed encounter must not replay victory messages or credits.
+	boss_defeated = true
+	if not unlock_ability.is_empty():
+		RegionProgression.unlock_ability(unlock_ability)
+		boss_label.text = LocaleManager.tr_key("boss_defeated")
+		quest_label.text = "HABILIDADE DESBLOQUEADA: " + unlock_ability.to_upper()
+	else:
+		boss_label.text = "GUARDIÃO DERROTADO"
+		quest_label.text = LocaleManager.tr_key("seal_obtained")
 
 func _on_boss_defeated(defeated_id: String, reward: String) -> void:
 	boss_defeated = true
