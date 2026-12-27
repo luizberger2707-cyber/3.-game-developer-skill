@@ -227,6 +227,19 @@ static func cooldown_for_boss_pattern(pattern: String, phase_number: int) -> flo
 			base = 1.18
 	return maxf(0.58, base - 0.08 * float(maxi(0, phase_number - 1)))
 
+static func telegraph_duration_for_boss_pattern(pattern: String, move_name: String, phase_number: int) -> float:
+	var multiplier := 1.0
+	match pattern:
+		"charge", "dive", "burrow", "bounce":
+			multiplier = 0.9
+		"roots", "spores", "tide", "shards":
+			multiplier = 1.12
+		"mirror", "echo", "stance", "linked":
+			multiplier = 1.18
+		"trial", "regent":
+			multiplier = 1.24
+	return maxf(0.48, telegraph_duration_for_move(move_name, phase_number) * multiplier)
+
 func _physics_process(delta: float) -> void:
 	if defeated_once or definition.is_empty(): return
 	if not is_on_floor(): velocity.y = minf(velocity.y + gravity * delta, 900.0)
@@ -294,7 +307,7 @@ func _begin_telegraph() -> void:
 	current_move = str(moves[chosen_index]) if not moves.is_empty() else pattern
 	previous_move = current_move
 	previous_family = move_family(current_move)
-	timer = telegraph_duration_for_move(current_move, phase)
+	timer = telegraph_duration_for_boss_pattern(pattern, current_move, phase)
 	warning.visible = true
 	warning.position = warning_offset_for_facing(facing)
 	warning.scale = warning_scale_for_facing(facing, phase)
