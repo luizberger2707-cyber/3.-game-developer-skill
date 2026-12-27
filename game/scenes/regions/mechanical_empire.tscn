@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="2_gate"]
@@ -10,10 +10,14 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/polarity_drone.tscn" id="8_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/polarity_drone.tscn" id="9_enemy"]
 
+[ext_resource type="Script" path="res://scripts/room_discovery_zone.gd" id="10_room_zone"]
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2400, 100)
 [sub_resource type="RectangleShape2D" id="PlatformShape"]
 size = Vector2(290, 26)
+
+[sub_resource type="RectangleShape2D" id="RoomDiscoveryShape1"]
+size = Vector2(230, 700)
 
 [node name="MechanicalEmpire" type="Node2D"]
 script = ExtResource("4_world")
@@ -162,3 +166,113 @@ offset_bottom = 100.0
 horizontal_alignment = 2
 autowrap_mode = 3
 text = "A/D: mover   ESPAÇO: pular\nJ: atacar   SHIFT: impulso\nQ: curar   E: interagir"
+
+[node name="RoomDiscovery01" type="Area2D" parent="."]
+position = Vector2(-1080, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("10_room_zone")
+region_id = "mechanical_empire"
+room_name = "Estação Central"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery01"]
+shape = SubResource("RoomDiscoveryShape1")
+
+[node name="RoomDiscovery02" type="Area2D" parent="."]
+position = Vector2(-840, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("10_room_zone")
+region_id = "mechanical_empire"
+room_name = "Linha de Montagem"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery02"]
+shape = SubResource("RoomDiscoveryShape1")
+
+[node name="RoomDiscovery03" type="Area2D" parent="."]
+position = Vector2(-600, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("10_room_zone")
+region_id = "mechanical_empire"
+room_name = "Pátio dos Engrenagens"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery03"]
+shape = SubResource("RoomDiscoveryShape1")
+
+[node name="RoomDiscovery04" type="Area2D" parent="."]
+position = Vector2(-360, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("10_room_zone")
+region_id = "mechanical_empire"
+room_name = "Arquivo de Cerâmica"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery04"]
+shape = SubResource("RoomDiscoveryShape1")
+
+[node name="RoomDiscovery05" type="Area2D" parent="."]
+position = Vector2(-120, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("10_room_zone")
+region_id = "mechanical_empire"
+room_name = "Oficina de Polaridade"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery05"]
+shape = SubResource("RoomDiscoveryShape1")
+
+[node name="RoomDiscovery06" type="Area2D" parent="."]
+position = Vector2(120, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("10_room_zone")
+region_id = "mechanical_empire"
+room_name = "Torre do Motor"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery06"]
+shape = SubResource("RoomDiscoveryShape1")
+
+[node name="RoomDiscovery07" type="Area2D" parent="."]
+position = Vector2(360, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("10_room_zone")
+region_id = "mechanical_empire"
+room_name = "Galeria Magnética"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery07"]
+shape = SubResource("RoomDiscoveryShape1")
+
+[node name="RoomDiscovery08" type="Area2D" parent="."]
+position = Vector2(600, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("10_room_zone")
+region_id = "mechanical_empire"
+room_name = "Câmara do Regente"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery08"]
+shape = SubResource("RoomDiscoveryShape1")
+
+[node name="RoomDiscovery09" type="Area2D" parent="."]
+position = Vector2(840, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("10_room_zone")
+region_id = "mechanical_empire"
+room_name = "Piso dos Protótipos"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery09"]
+shape = SubResource("RoomDiscoveryShape1")
+
+[node name="RoomDiscovery10" type="Area2D" parent="."]
+position = Vector2(1080, 0)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("10_room_zone")
+region_id = "mechanical_empire"
+room_name = "Doca de Sal"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDiscovery10"]
+shape = SubResource("RoomDiscoveryShape1")
