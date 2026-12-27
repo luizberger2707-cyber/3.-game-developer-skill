@@ -30,6 +30,7 @@ var copied_player_action_age: float = INF
 var skill_copy_action: String = "melee"
 # One hit per player per attack prevents a single overlap from draining health every frame.
 var hit_targets: Dictionary = {}
+var base_visual_color: Color = Color.WHITE
 @onready var visual: Polygon2D = $Visual
 @onready var warning: Polygon2D = $Warning
 @onready var attack_area: Area2D = $AttackArea
@@ -42,7 +43,8 @@ func _ready() -> void:
 		return
 	health = int(definition.hp)
 	max_health = health
-	visual.modulate = Color.from_hsv(float(BossRoster.all_ids().find(boss_id)) / 40.0, 0.48, 0.9)
+	base_visual_color = Color.from_hsv(float(BossRoster.all_ids().find(boss_id)) / 40.0, 0.48, 0.9)
+	visual.modulate = _phase_visual_color()
 	warning.visible = false
 	attack_area.monitoring = false
 	attack_shape.shape = attack_shape.shape.duplicate()
@@ -53,6 +55,9 @@ static func phase_visual_tint(phase_number: int) -> Color:
 		3: return Color(0.72, 0.58, 1.0, 1.0)
 		4: return Color(0.48, 0.88, 1.0, 1.0)
 		_: return Color.WHITE
+
+func _phase_visual_color() -> Color:
+	return base_visual_color * phase_visual_tint(phase)
 
 static func phase_warning_scale(phase_number: int) -> float:
 	return 1.0 + float(maxi(0, phase_number - 1)) * 0.18
@@ -362,11 +367,12 @@ func _physics_process(delta: float) -> void:
 				state = "recover"
 				timer = 0.95 if phase == 1 else 0.78
 				velocity.x = 0.0
-				visual.modulate = Color.WHITE
+				visual.modulate = _phase_visual_color()
 		"recover":
 			velocity.x = move_toward(velocity.x, 0.0, 1500.0 * delta)
 			if timer <= 0.0:
 				state = "idle"
+				visual.modulate = _phase_visual_color()
 				phase_transitioning = false
 				attack_index += 1
 				attack_cooldown = cooldown_for_boss_pattern(str(definition.pattern), phase)
@@ -405,7 +411,7 @@ func _activate_attack() -> void:
 		visual.scale.x = float(facing)
 	state = "attack"
 	warning.visible = false
-	visual.modulate = Color(1.0, 0.82, 0.52, 1.0)
+	visual.modulate = Color(1.0, 0.82, 0.52, 1.0) * phase_visual_tint(phase)
 	timer = attack_duration_for_move(current_move, phase)
 	var attack_size := Vector2(190, 90)
 	var offset := 35.0
@@ -646,7 +652,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 		warning.visible = false
 		visual.modulate = Color(1.0, 0.72, 0.32, 1.0)
 		var tween := create_tween()
-		tween.tween_property(visual, "modulate", Color.WHITE, 0.55)
+		tween.tween_property(visual, "modulate", _phase_visual_color(), 0.55)
 
 # Returns true only the first time a target is hit during the current attack.
 func _register_target_hit(target_id: int) -> bool:
