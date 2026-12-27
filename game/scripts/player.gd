@@ -92,6 +92,7 @@ func _ready() -> void:
 	QuestManager.objective_updated.connect(_on_quest_objective_updated)
 	QuestManager.quest_updated.connect(_on_quest_updated)
 	QuestManager.currency_changed.connect(_on_quest_currency_changed)
+	QuestManager.inventory_changed.connect(_on_inventory_item_changed)
 	QuestManager.reward_claimed.connect(_on_quest_reward_claimed)
 	RegionProgression.ability_unlocked.connect(_on_inventory_ability_unlocked)
 
@@ -188,6 +189,10 @@ func _on_quest_updated(_quest_id: String, _status: String) -> void:
 func _on_quest_currency_changed(_total: int) -> void:
 	if quest_journal_panel.visible:
 		_refresh_quest_journal()
+	if inventory_panel.visible:
+		_refresh_inventory()
+
+func _on_inventory_item_changed(_item_id: String, _amount: int, _total: int) -> void:
 	if inventory_panel.visible:
 		_refresh_inventory()
 
