@@ -22,6 +22,7 @@ var defeated_bosses: Array[String] = []
 var discovered_rooms: Dictionary = {}
 var discovered_secrets: Array[String] = []
 var pending_secret_rewards: Dictionary = {}
+var pending_exploration_rewards: Dictionary = {}
 var exploration_milestones: Dictionary = {}
 var carried_health: int = 6
 var carried_heal_charges: int = 1
@@ -38,6 +39,7 @@ func _ready() -> void:
 		unlocked_abilities.append(str(starting_ability))
 	load_progress()
 	call_deferred("_deliver_pending_secret_rewards")
+	call_deferred("_deliver_pending_exploration_rewards")
 
 func _load_manifest() -> void:
 	if not FileAccess.file_exists(MANIFEST_PATH):
@@ -212,9 +214,8 @@ static func milestone_threshold_reached(discovered_count: int, total_count: int,
 static func exploration_milestone_reward(threshold_percent: int) -> int:
 	return int(EXPLORATION_MILESTONES.get(threshold_percent, 0))
 
-func _award_exploration_milestones(region_id: String, discovered_count: int, total_count: int) -> void:
+func _queue_exploration_milestones(region_id: String, discovered_count: int, total_count: int) -> void:
 	var claimed: Array = exploration_milestones.get(region_id, []).duplicate()
-	var pending_rewards: Array[Dictionary] = []
 	for threshold in [25, 50, 75, 100]:
 		var milestone := int(threshold)
 		if claimed.has(milestone) or not milestone_threshold_reached(discovered_count, total_count, milestone):
@@ -223,18 +224,29 @@ func _award_exploration_milestones(region_id: String, discovered_count: int, tot
 		if reward <= 0:
 			continue
 		claimed.append(milestone)
-		pending_rewards.append({"milestone": milestone, "fragments": reward})
-	if pending_rewards.is_empty():
-		return
-	exploration_milestones[region_id] = claimed
-	# Persist the claimed thresholds before issuing currency. If the process closes
-	# during a reward notification, loading the save cannot award them twice.
-	save_progress()
-	for pending in pending_rewards:
-		var milestone := int(pending.milestone)
-		var reward := int(pending.fragments)
-		QuestManager.add_currency(reward)
-		exploration_milestone_rewarded.emit(region_id, milestone, reward)
+		pending_exploration_rewards["milestone:%s:%d" % [region_id, milestone]] = {
+			"kind": "milestone",
+			"region_id": region_id,
+			"milestone": milestone,
+			"fragments": reward
+		}
+	if claimed.size() > exploration_milestones.get(region_id, []).size():
+		exploration_milestones[region_id] = claimed
+
+func _deliver_pending_exploration_rewards() -> void:
+	for reward_id in pending_exploration_rewards.keys().duplicate():
+		var reward: Dictionary = pending_exploration_rewards[reward_id]
+		var kind := str(reward.get("kind", ""))
+		var region_id := str(reward.get("region_id", ""))
+		var fragments := maxi(0, int(reward.get("fragments", 0)))
+		var item_id := "exploration:" + str(reward_id)
+		QuestManager.grant_reward_once(item_id, fragments, "", 0)
+		pending_exploration_rewards.erase(reward_id)
+		save_progress()
+		if kind == "room":
+			exploration_rewarded.emit(region_id, str(reward.get("room_name", "")), fragments)
+		elif kind == "milestone":
+			exploration_milestone_rewarded.emit(region_id, int(reward.get("milestone", 0)), fragments)
 
 func discover_room(region_id: String, room_name: String) -> bool:
 	var normalized_room := room_name.strip_edges()
@@ -249,14 +261,19 @@ func discover_room(region_id: String, room_name: String) -> bool:
 		return false
 	discovered.append(normalized_room)
 	discovered_rooms[region_id] = discovered
-	# Record discovery before any reward is persisted by the economy service.
-	# This prevents a crash between the two saves from allowing reward farming.
+	pending_exploration_rewards["room:%s:%s" % [region_id, normalized_room]] = {
+		"kind": "room",
+		"region_id": region_id,
+		"room_name": normalized_room,
+		"fragments": ROOM_DISCOVERY_FRAGMENT_REWARD
+	}
+	_queue_exploration_milestones(region_id, discovered.size(), rooms.size())
+	# Discovery, claimed thresholds, and every earned reward enter one durable
+	# outbox before any economy update or observer notification is attempted.
 	save_progress()
 	QuestManager.report_room_discovered(region_id, normalized_room)
-	QuestManager.add_currency(ROOM_DISCOVERY_FRAGMENT_REWARD)
-	exploration_rewarded.emit(region_id, normalized_room, ROOM_DISCOVERY_FRAGMENT_REWARD)
+	_deliver_pending_exploration_rewards()
 	room_discovered.emit(region_id, normalized_room)
-	_award_exploration_milestones(region_id, discovered.size(), rooms.size())
 	return true
 
 func discover_secret(secret_id: String, currency_reward: int = 0, item_id: String = "") -> bool:
@@ -374,6 +391,7 @@ func save_progress() -> void:
 	config.set_value("world", "discovered_rooms", discovered_rooms)
 	config.set_value("world", "discovered_secrets", discovered_secrets)
 	config.set_value("world", "pending_secret_rewards", pending_secret_rewards)
+	config.set_value("world", "pending_exploration_rewards", pending_exploration_rewards)
 	config.set_value("world", "exploration_milestones", exploration_milestones)
 	config.set_value("player", "health", carried_health)
 	config.set_value("player", "heal_charges", carried_heal_charges)
@@ -465,6 +483,8 @@ func load_progress() -> void:
 				exploration_milestones[str(region_id)] = clean_milestones
 	var saved_pending_secret_rewards: Variant = config.get_value("world", "pending_secret_rewards", {})
 	pending_secret_rewards = saved_pending_secret_rewards if saved_pending_secret_rewards is Dictionary else {}
+	var saved_pending_exploration_rewards: Variant = config.get_value("world", "pending_exploration_rewards", {})
+	pending_exploration_rewards = saved_pending_exploration_rewards if saved_pending_exploration_rewards is Dictionary else {}
 	var saved_secrets: Variant = config.get_value("world", "discovered_secrets", [])
 	discovered_secrets.clear()
 	if saved_secrets is Array:
