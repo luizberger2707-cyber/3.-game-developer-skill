@@ -30,6 +30,11 @@ func _run_tests() -> void:
 	assert(FracturedBoss.warning_offset_for_facing(1).x == 100.0, "Right warning must sit at attack reach")
 	assert(FracturedBoss.warning_scale_for_facing(-1, 1).x < 0.0, "Left-facing warning must mirror")
 	assert(FracturedBoss.warning_scale_for_facing(1, 2).x > 1.0, "Later phases should widen right-facing warning")
+	assert(FracturedBoss.move_index_for_phase(0, 1, 3) == 0, "Opening phase should preserve its move order")
+	assert(FracturedBoss.move_index_for_phase(0, 2, 3) == 1, "Second phase should rotate its opening move")
+	assert(FracturedBoss.move_index_for_phase(1, 2, 3) == 0, "Second phase should reorder the move sequence")
+	assert(FracturedBoss.move_index_for_phase(4, 3, 3) < 3, "Later phase move index must remain in range")
+	assert(FracturedBoss.move_index_for_phase(0, 2, 0) == 0, "Empty moveset should safely return index zero")
 	# The same target may only be registered once during one attack.
 	var hit_guard := FracturedBoss.new()
 	assert(hit_guard._register_target_hit(12345), "First hit should be accepted")
