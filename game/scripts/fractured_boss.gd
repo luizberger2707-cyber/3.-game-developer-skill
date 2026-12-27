@@ -19,6 +19,8 @@ var facing: int = -1
 var attack_committed_facing: int = -1
 var attack_committed_target_position: Vector2 = Vector2.ZERO
 var has_attack_committed_target_position: bool = false
+var attack_committed_projectile_direction: Vector2 = Vector2.RIGHT
+var has_attack_committed_projectile_direction: bool = false
 var target: Node2D
 var defeated_once: bool = false
 var phase_transitioning: bool = false
@@ -89,6 +91,10 @@ static func warning_scale_for_facing(direction: int, phase_number: int) -> Vecto
 
 static func area_hazard_anchor(committed_target_position: Vector2, fallback_position: Vector2, has_committed_target: bool) -> Vector2:
 	return committed_target_position if has_committed_target else fallback_position
+
+static func projectile_aim_direction(origin: Vector2, target_position: Vector2, target_velocity: Vector2, projectile_speed: float) -> Vector2:
+	var predicted_position := predict_target_position(target_position - origin, target_velocity, projectile_speed)
+	return predicted_position.normalized() if predicted_position.length_squared() > 0.001 else Vector2.RIGHT
 
 static func move_index_for_phase(index: int, phase_number: int, move_count: int) -> int:
 	if move_count <= 0:
@@ -643,6 +649,7 @@ func _handle_signature_wall_impact() -> void:
 func _begin_telegraph() -> void:
 	state = "tell"
 	has_attack_committed_target_position = false
+	has_attack_committed_projectile_direction = false
 	if target != null and is_instance_valid(target):
 		facing = 1 if target.global_position.x > global_position.x else -1
 		attack_committed_target_position = target.global_position
@@ -654,6 +661,12 @@ func _begin_telegraph() -> void:
 	var target_distance := global_position.distance_to(target.global_position) if target != null and is_instance_valid(target) else 0.0
 	var chosen_index := choose_move_index(moves, phase, attack_index, target_distance, previous_move, previous_family)
 	current_move = str(moves[chosen_index]) if not moves.is_empty() else pattern
+	if target != null and is_instance_valid(target) and move_family(current_move) == "ranged":
+		var target_velocity := Vector2.ZERO
+		if target is CharacterBody2D:
+			target_velocity = (target as CharacterBody2D).velocity
+		attack_committed_projectile_direction = projectile_aim_direction(global_position, target.global_position, target_velocity, projectile_speed_for_move(current_move))
+		has_attack_committed_projectile_direction = true
 	previous_move = current_move
 	previous_family = move_family(current_move)
 	timer = telegraph_duration_for_boss_pattern(pattern, current_move, phase)
@@ -860,13 +873,13 @@ func _spawn_area_hazards() -> void:
 func _spawn_projectiles() -> void:
 	var projectile_count := signature_projectile_count(boss_id, current_move)
 	var base_direction := Vector2(float(facing), 0.0)
-	if target != null and is_instance_valid(target):
+	if has_attack_committed_projectile_direction:
+		base_direction = attack_committed_projectile_direction
+	elif target != null and is_instance_valid(target):
 		var target_velocity := Vector2.ZERO
 		if target is CharacterBody2D:
 			target_velocity = (target as CharacterBody2D).velocity
-		var predicted_position := predict_target_position(target.global_position - global_position, target_velocity, projectile_speed_for_move(current_move))
-		if predicted_position.length_squared() > 0.001:
-			base_direction = predicted_position.normalized()
+		base_direction = projectile_aim_direction(global_position, target.global_position, target_velocity, projectile_speed_for_move(current_move))
 	var parent := get_tree().current_scene
 	if parent == null:
 		parent = get_tree().root
