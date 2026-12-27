@@ -44,6 +44,7 @@ var attack_cooldown_timer: float = 0.0
 var combo_step: int = 0
 var combo_reset_timer: float = 0.0
 var active_attack_damage: int = 1
+var active_attack_airborne: bool = false
 @export var combo_reset_window: float = 0.78
 @export var combo_finisher_reach: float = 1.18
 var invulnerability_timer: float = 0.0
@@ -388,6 +389,7 @@ func _start_attack() -> void:
 	combo_reset_timer = combo_reset_window
 	var reach_scale := combo_reach_scale(combo_step, combo_finisher_reach)
 	active_attack_damage = combo_damage(attack_damage, combo_step)
+	active_attack_airborne = not is_on_floor()
 	attack_cooldown_timer = attack_cooldown
 	attack_timer = attack_duration
 	hit_targets.clear()
@@ -421,7 +423,9 @@ func _check_attack_hits() -> void:
 		if target.has_method("take_damage"):
 			hit_targets.append(target)
 			target.take_damage(active_attack_damage, facing)
-			if combo_step == 3 and target.has_method("apply_combo_finisher"):
+			if combo_step == 3 and active_attack_airborne and target.has_method("apply_aerial_combo_finisher"):
+				target.apply_aerial_combo_finisher(facing)
+			elif combo_step == 3 and target.has_method("apply_combo_finisher"):
 				target.apply_combo_finisher(facing)
 	for area in attack_area.get_overlapping_areas():
 		if area.has_method("parry_from_player"):
