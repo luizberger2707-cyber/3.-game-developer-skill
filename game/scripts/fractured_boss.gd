@@ -97,6 +97,13 @@ static func idle_reposition_velocity(family: String, distance: float, direction_
 		return signf(direction_to_player) * move_speed * 0.45
 	return 0.0
 
+static func predict_target_position(target_position: Vector2, target_velocity: Vector2, projectile_speed: float) -> Vector2:
+	if projectile_speed <= 0.0:
+		return target_position
+	# A short, capped lead rewards movement without making shots unavoidable.
+	var lead_time := clampf(target_position.length() / projectile_speed * 0.18, 0.0, 0.22)
+	return target_position + target_velocity * lead_time
+
 static func move_family(move_name: String) -> String:
 	var move := move_name.to_lower()
 	if _contains_any(move, ["charge", "dive", "dash", "burrow", "roll", "hop"]):
@@ -370,9 +377,12 @@ func _spawn_projectiles() -> void:
 	var projectile_count := projectile_count_for_move(current_move)
 	var base_direction := Vector2(float(facing), 0.0)
 	if target != null and is_instance_valid(target):
-		var toward_target := target.global_position - global_position
-		if toward_target.length_squared() > 0.001:
-			base_direction = toward_target.normalized()
+		var target_velocity := Vector2.ZERO
+		if target is CharacterBody2D:
+			target_velocity = (target as CharacterBody2D).velocity
+		var predicted_position := predict_target_position(target.global_position - global_position, target_velocity, projectile_speed_for_move(current_move))
+		if predicted_position.length_squared() > 0.001:
+			base_direction = predicted_position.normalized()
 	var parent := get_tree().current_scene
 	if parent == null:
 		parent = get_tree().root
