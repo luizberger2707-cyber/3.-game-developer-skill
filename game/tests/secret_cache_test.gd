@@ -28,6 +28,10 @@ func _run() -> void:
 	QuestManager.inventory_changed.connect(func(item_id: String, amount: int, total: int) -> void:
 		inventory_events.append("%s:%d:%d" % [item_id, amount, total])
 	)
+	var secret_events: Array[String] = []
+	RegionProgression.secret_discovered.connect(func(id: String, fragments: int, item_id: String) -> void:
+		secret_events.append("%s:%d:%s" % [id, fragments, item_id])
+	)
 	var opened_events: Array[String] = []
 	var cache: SecretCache = CACHE_SCENE.instantiate()
 	cache.secret_id = "secret_cache_test_unique"
@@ -61,6 +65,8 @@ func _run() -> void:
 	assert(QuestManager.currency == 25 and int(QuestManager.inventory.get("forest_seed_test", 0)) == 1,
 		"Duplicate discovery attempts must not change currency or inventory.")
 
+	assert(secret_events == ["secret_cache_test_unique:25:forest_seed_test"],
+		"A newly discovered cache should emit one HUD-ready reward event.")
 	assert(int(QuestManager.get_quest_state("nima").objectives.field_evidence.current) == 1,
 		"Finding the first cache must advance Nima's secret cartography quest.")
 	assert(RegionProgression.discover_secret("secret_cache_test_second", 0, ""),
