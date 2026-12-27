@@ -187,6 +187,21 @@ func _run() -> void:
 		"Failed scene changes must restore the previous checkpoint instead of leaving the destination spawn active.")
 	assert(not progression.has_pending_spawn and progression.pending_spawn_position == Vector2.ZERO,
 		"Failed scene changes must clear the destination's pending spawn.")
+	# The rollback must be durable too, not merely correct in memory. A quit or
+	# crash immediately after a failed scene load must reopen the original region.
+	var rollback_save := ConfigFile.new()
+	assert(rollback_save.load(progression.save_path) == OK,
+		"Failed travel must leave a readable progression save.")
+	assert(rollback_save.get_value("world", "current_region", "") == "ashen",
+		"Rollback must persist the original region before notifying listeners.")
+	assert(rollback_save.get_value("world", "visited_regions", []).has("emerald_forest"),
+		"Rollback must preserve the previously visited-region history on disk.")
+	assert(rollback_save.get_value("player", "checkpoint_x", 0.0) == 42.0
+		and rollback_save.get_value("player", "checkpoint_y", 0.0) == 84.0
+		and bool(rollback_save.get_value("player", "has_checkpoint", false)),
+		"Rollback must persist the original checkpoint coordinates.")
+	assert(not bool(rollback_save.get_value("player", "has_pending_spawn", true)),
+		"Rollback must persist removal of the failed destination spawn.")
 	assert(progression.travel_to("emerald_forest"),
 		"Travel should continue working after a failed transition has been rolled back.")
 	assert(not progression.travel_to("ancient_throne"), "Locked or non-adjacent travel must fail")
