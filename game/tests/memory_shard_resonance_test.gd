@@ -38,5 +38,33 @@ func _run() -> void:
 	collector.queue_free()
 	RegionProgression.unlocked_abilities.erase("Ressonância")
 
-	print("PASS: Resonance expands the memory shard collection radius.")
+	# A real player receives one healing charge, and the pickup cannot exceed the cap.
+	var player_scene := load("res://scenes/player.tscn") as PackedScene
+	assert(player_scene != null, "Player scene must load for shard reward validation")
+	var player := player_scene.instantiate() as VeyrController
+	root.add_child(player)
+	await process_frame
+	player.heal_charges = 0
+	var reward_shard := packed.instantiate() as MemoryShard
+	root.add_child(reward_shard)
+	await process_frame
+	var reward_signal_count := [0]
+	player.charges_changed.connect(func(_current: int, _maximum: int) -> void:
+		reward_signal_count[0] += 1
+	)
+	reward_shard._on_body_entered(player)
+	assert(player.heal_charges == 1,
+		"Collecting a Memory Shard should restore one healing charge")
+	assert(reward_signal_count[0] == 1,
+		"Memory Shard reward should refresh the healing-charge HUD")
+	var capped_shard := packed.instantiate() as MemoryShard
+	root.add_child(capped_shard)
+	await process_frame
+	player.heal_charges = player.max_heal_charges
+	capped_shard._on_body_entered(player)
+	assert(player.heal_charges == player.max_heal_charges,
+		"Memory Shard rewards must respect the player's healing-charge cap")
+	player.queue_free()
+
+	print("PASS: Resonance expands pickup reach and Memory Shards restore a capped healing charge.")
 	quit(0)
