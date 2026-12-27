@@ -170,11 +170,38 @@ func claim_quest(quest_id: String) -> bool:
 	var state: Dictionary = quest_states.get(quest_id, {})
 	state["status"] = "completed"
 	quest_states[quest_id] = state
+	_sync_legacy_quest_flag(quest_id, definition)
 	currency_changed.emit(currency)
 	quest_updated.emit(quest_id, "completed")
 	reward_claimed.emit(quest_id, reward)
 	save_progress()
 	return true
+
+func _sync_legacy_quest_flag(quest_id: String, definition: Dictionary) -> void:
+	var giver := str(definition.get("giver", ""))
+	if giver.is_empty():
+		return
+	if giver == "orun" and quest_id != "a_name_returned":
+		return
+	if giver == "aru" and quest_id != "fracture_survey":
+		return
+	var flag := NPCDialogueCatalog.quest_flag(giver)
+	if flag.is_empty():
+		return
+	var legacy_definition := StoryQuestRegistry.definition(giver)
+	if legacy_definition.is_empty():
+		return
+	var legacy_config := ConfigFile.new()
+	var load_error := legacy_config.load(StoryQuestRegistry.SAVE_PATH)
+	if load_error != OK and load_error != ERR_FILE_NOT_FOUND:
+		push_warning("Could not load legacy quest flags for %s: %s" % [giver, load_error])
+		return
+	legacy_config.set_value("quests", giver + ".state", "complete")
+	legacy_config.set_value("quests", giver + ".progress", int(legacy_definition.get("target", 1)))
+	legacy_config.set_value("flags", flag, true)
+	var save_error := legacy_config.save(StoryQuestRegistry.SAVE_PATH)
+	if save_error != OK:
+		push_warning("Could not sync legacy quest flag for %s: %s" % [giver, save_error])
 
 func get_active_quests() -> Array[String]:
 	var result: Array[String] = []
