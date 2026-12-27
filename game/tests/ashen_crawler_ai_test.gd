@@ -36,6 +36,15 @@ func _run() -> void:
 	assert(observed_attack_speeds[0] < observed_attack_speeds[-1], "Enemy attacks should have distinct lunge speeds")
 	assert(observed_detection_ranges[0] < observed_detection_ranges[-1], "Enemy archetypes should have distinct perception ranges")
 
+	var frost_ram_scene := load("res://scenes/enemies/frost_ram.tscn") as PackedScene
+	var frost_ram := frost_ram_scene.instantiate() as AshenCrawler
+	frost_ram._apply_attack_profile()
+	assert(frost_ram.attack_pattern == AshenCrawler.AttackPattern.HEAVY,
+		"Frost Ram should keep its deliberate heavy-charge profile")
+	assert(frost_ram.attack_windup >= 0.6 and frost_ram.attack_lunge_speed >= 300.0,
+		"Frost Ram should clearly telegraph before its powerful charge")
+	frost_ram.free()
+
 	var sentinel_scene := load("res://scenes/enemies/sky_sentinel.tscn") as PackedScene
 	var sentinel := sentinel_scene.instantiate() as AshenCrawler
 	sentinel._apply_attack_profile()
