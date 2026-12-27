@@ -135,6 +135,16 @@ func is_room_discovered(region_id: String, room_name: String) -> bool:
 func discovered_rooms_for_region(region_id: String) -> Array:
 	return discovered_rooms.get(region_id, []).duplicate()
 
+func region_room_count(region_id: String) -> int:
+	var rooms: Variant = region_data(region_id).get("rooms", [])
+	return rooms.size() if rooms is Array else 0
+
+func room_discovery_percentage(region_id: String) -> int:
+	var total := region_room_count(region_id)
+	if total <= 0:
+		return 0
+	return roundi(float(discovered_rooms_for_region(region_id).size()) * 100.0 / float(total))
+
 func save_progress() -> void:
 	var config := ConfigFile.new()
 	config.set_value("world", "current_region", current_region)
