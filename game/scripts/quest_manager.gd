@@ -1,0 +1,177 @@
+extends Node
+## Persistent quest journal and event-driven objective progression.
+signal quest_updated(quest_id: String, status: String)
+signal objective_updated(quest_id: String, objective_id: String, current: int, required: int)
+signal currency_changed(total: int)
+signal reward_claimed(quest_id: String, reward: Dictionary)
+
+const CATALOG_PATH := "res://data/quest_catalog.json"
+var save_path := "user://quest_progress.cfg"
+var catalog: Dictionary = {}
+var quest_states: Dictionary = {}
+var currency: int = 0
+var inventory: Dictionary = {}
+
+func _ready() -> void:
+	_load_catalog()
+	load_progress()
+
+func _load_catalog() -> void:
+	if not FileAccess.file_exists(CATALOG_PATH):
+		push_error("Quest catalog not found: " + CATALOG_PATH)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CATALOG_PATH))
+	if parsed is Dictionary:
+		catalog = parsed
+	else:
+		push_error("Quest catalog is not a valid JSON object.")
+
+func get_quest_definition(quest_id: String) -> Dictionary:
+	var quests: Dictionary = catalog.get("quests", {})
+	return quests.get(quest_id, {})
+
+func get_quest_state(quest_id: String) -> Dictionary:
+	return quest_states.get(quest_id, {}).duplicate(true)
+
+func get_quest_status(quest_id: String) -> String:
+	return str(quest_states.get(quest_id, {}).get("status", "available"))
+
+func can_start_quest(quest_id: String) -> bool:
+	var definition := get_quest_definition(quest_id)
+	if definition.is_empty() or get_quest_status(quest_id) != "available":
+		return false
+	for prerequisite in definition.get("prerequisites", []):
+		if get_quest_status(str(prerequisite)) != "completed":
+			return false
+	return true
+
+func start_quest(quest_id: String) -> bool:
+	if not can_start_quest(quest_id):
+		return false
+	var definition := get_quest_definition(quest_id)
+	var objectives: Dictionary = {}
+	for objective in definition.get("objectives", []):
+		var objective_id := str(objective.get("id", ""))
+		if objective_id.is_empty():
+			continue
+		objectives[objective_id] = {
+			"event": str(objective.get("event", "")),
+			"required": maxi(1, int(objective.get("required", 1))),
+			"current": 0,
+			"description": str(objective.get("description", ""))
+		}
+	quest_states[quest_id] = {"status": "active", "objectives": objectives}
+	quest_updated.emit(quest_id, "active")
+	save_progress()
+	return true
+
+func report_event(event_id: String, amount: int = 1) -> int:
+	if event_id.strip_edges().is_empty() or amount <= 0:
+		return 0
+	var changed := 0
+	for quest_id in quest_states.keys():
+		var state: Dictionary = quest_states[quest_id]
+		if str(state.get("status", "")) != "active":
+			continue
+		var objectives: Dictionary = state.get("objectives", {})
+		for objective_id in objectives.keys():
+			var objective: Dictionary = objectives[objective_id]
+			if str(objective.get("event", "")) != event_id:
+				continue
+			var required := maxi(1, int(objective.get("required", 1)))
+			var previous := int(objective.get("current", 0))
+			var current := mini(previous + amount, required)
+			if current == previous:
+				continue
+			objective["current"] = current
+			objectives[objective_id] = objective
+			objective_updated.emit(str(quest_id), str(objective_id), current, required)
+			changed += 1
+		state["objectives"] = objectives
+		if _all_objectives_complete(objectives):
+			state["status"] = "ready_to_claim"
+			quest_updated.emit(str(quest_id), "ready_to_claim")
+		quest_states[quest_id] = state
+	if changed > 0:
+		save_progress()
+	return changed
+
+func report_enemy_defeated(enemy_id: String) -> int:
+	return report_event("enemy:" + enemy_id)
+
+func report_boss_defeated(boss_id: String) -> int:
+	return report_event("boss:" + boss_id)
+
+func report_npc_spoken(npc_id: String) -> int:
+	return report_event("npc:" + npc_id)
+
+func report_room_discovered(region_id: String, room_id: String) -> int:
+	return report_event("room:" + region_id + ":" + room_id)
+
+func _all_objectives_complete(objectives: Dictionary) -> bool:
+	if objectives.is_empty():
+		return false
+	for objective in objectives.values():
+		if int(objective.get("current", 0)) < int(objective.get("required", 1)):
+			return false
+	return true
+
+func claim_quest(quest_id: String) -> bool:
+	if get_quest_status(quest_id) != "ready_to_claim":
+		return false
+	var definition := get_quest_definition(quest_id)
+	var reward: Dictionary = definition.get("reward", {})
+	currency += maxi(0, int(reward.get("currency", 0)))
+	for item_id in reward.get("items", []):
+		var key := str(item_id)
+		inventory[key] = int(inventory.get(key, 0)) + 1
+	for ability_id in reward.get("abilities", []):
+		if is_instance_valid(RegionProgression):
+			RegionProgression.unlock_ability(str(ability_id))
+	var state: Dictionary = quest_states.get(quest_id, {})
+	state["status"] = "completed"
+	quest_states[quest_id] = state
+	currency_changed.emit(currency)
+	quest_updated.emit(quest_id, "completed")
+	reward_claimed.emit(quest_id, reward)
+	save_progress()
+	return true
+
+func get_active_quests() -> Array[String]:
+	var result: Array[String] = []
+	for quest_id in quest_states.keys():
+		if str(quest_states[quest_id].get("status", "")) in ["active", "ready_to_claim"]:
+			result.append(str(quest_id))
+	result.sort()
+	return result
+
+func get_available_quests() -> Array[String]:
+	var result: Array[String] = []
+	var definitions: Dictionary = catalog.get("quests", {})
+	for quest_id in definitions.keys():
+		if can_start_quest(str(quest_id)):
+			result.append(str(quest_id))
+	result.sort()
+	return result
+
+func save_progress() -> void:
+	var config := ConfigFile.new()
+	config.set_value("quests", "states", quest_states)
+	config.set_value("economy", "currency", currency)
+	config.set_value("economy", "inventory", inventory)
+	var error := config.save(save_path)
+	if error != OK:
+		push_warning("Could not save quest progress: %s" % error)
+
+func load_progress() -> void:
+	var config := ConfigFile.new()
+	if config.load(save_path) != OK:
+		return
+	var saved_states: Variant = config.get_value("quests", "states", {})
+	quest_states = saved_states if saved_states is Dictionary else {}
+	currency = maxi(0, int(config.get_value("economy", "currency", 0)))
+	var saved_inventory: Variant = config.get_value("economy", "inventory", {})
+	inventory = saved_inventory if saved_inventory is Dictionary else {}
+	for quest_id in quest_states.keys():
+		if get_quest_definition(str(quest_id)).is_empty():
+			quest_states.erase(quest_id)
