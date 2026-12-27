@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/region_gate.tscn" id="2_gate"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/bog_maskling.tscn" id="9_enemy"]
 
 [ext_resource type="Script" path="res://scripts/room_discovery_zone.gd" id="10_room_zone"]
+[ext_resource type="Script" path="res://scripts/bog_mire.gd" id="11_bog_mire"]
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(2400, 100)
 [sub_resource type="RectangleShape2D" id="PlatformShape"]
@@ -18,6 +19,8 @@ size = Vector2(290, 26)
 
 [sub_resource type="RectangleShape2D" id="RoomDiscoveryShape1"]
 size = Vector2(267, 700)
+[sub_resource type="RectangleShape2D" id="BogMireShape"]
+size = Vector2(430, 110)
 
 [node name="CursedSwamp" type="Node2D"]
 script = ExtResource("4_world")
@@ -73,6 +76,30 @@ shape = SubResource("PlatformShape")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(-900, 250)
+[node name="BogMire" type="Area2D" parent="."]
+position = Vector2(140, 325)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("11_bog_mire")
+movement_multiplier = 0.58
+
+[node name="Visual" type="Polygon2D" parent="BogMire"]
+polygon = PackedVector2Array(-215, -55, 215, -55, 215, 55, -215, 55)
+color = Color(0.28, 0.48, 0.19, 0.34)
+
+[node name="Bubble1" type="Polygon2D" parent="BogMire"]
+position = Vector2(-130, -18)
+polygon = PackedVector2Array(-12, 0, -7, -9, 5, -11, 13, -2, 8, 8, -4, 10)
+color = Color(0.62, 0.76, 0.28, 0.55)
+
+[node name="Bubble2" type="Polygon2D" parent="BogMire"]
+position = Vector2(95, 12)
+polygon = PackedVector2Array(-10, 0, -6, -8, 5, -9, 11, -1, 7, 7, -3, 9)
+color = Color(0.62, 0.76, 0.28, 0.55)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BogMire"]
+shape = SubResource("BogMireShape")
+
 [node name="ReturnGate" parent="." instance=ExtResource("2_gate")]
 position = Vector2(-1080, 340)
 destination_region = "eternal_volcano"
