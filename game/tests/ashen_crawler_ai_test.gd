@@ -206,8 +206,24 @@ func _run() -> void:
 	enemy._update_target_state(player)
 	assert(enemy.target == player and is_zero_approx(enemy.investigate_timer), "Enemy should reacquire the player and stop investigating")
 
+	assert(AshenCrawler.is_front_guard_hit(-1, 1), "A hit from the front should meet the Anchor Guard shield")
+	assert(not AshenCrawler.is_front_guard_hit(-1, -1), "A hit from behind should bypass the Anchor Guard shield")
+	var anchor_scene := load("res://scenes/enemies/anchor_guard.tscn") as PackedScene
+	assert(anchor_scene != null, "Anchor Guard scene must exist")
+	var anchor_guard := anchor_scene.instantiate() as AshenCrawler
+	root.add_child(anchor_guard)
+	await process_frame
+	anchor_guard.direction = -1
+	anchor_guard.anchor_guard_timer = 0.3
+	var shielded_health := anchor_guard.health
+	anchor_guard.take_damage(1, 1)
+	assert(anchor_guard.health == shielded_health, "Active Anchor Guard shield must block frontal hits")
+	anchor_guard.take_damage(1, -1)
+	assert(anchor_guard.health == shielded_health - 1, "Attacks from behind must bypass the shield")
+	anchor_guard.queue_free()
+
 	player.queue_free()
 	enemy.queue_free()
 	await process_frame
-	print("PASS: 13 enemy profiles validated with distinct attack timings and speeds; pursuit, telegraphed lunge, recovery, cooldown, interruption and target leash verified.")
+	print("PASS: 13 enemy profiles validated; pursuit, combat recovery, target leash and Anchor Guard directional shield verified.")
 	quit(0)
