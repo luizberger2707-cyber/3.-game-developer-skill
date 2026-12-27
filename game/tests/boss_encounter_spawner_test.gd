@@ -60,5 +60,23 @@ func _run() -> void:
 	assert((victory_fragments[0] as Node2D).global_position == spawner.boss.global_position,
 		"Boss fragments should appear at the guardian's arena position.")
 	spawner.queue_free()
-	print("PASS: Boss encounter spawner forwards initial health and defeat signals.")
+	await process_frame
+
+	# The Emerald Forest uses RegionWorld rather than AdventureRegion. Verify the
+	# real scene hydrates its boss HUD even though the spawner's first signal fired
+	# before the region parent connected to it.
+	RegionProgression.defeated_bosses.erase(BOSS_ID)
+	var forest_scene := load("res://scenes/regions/emerald_forest.tscn") as PackedScene
+	assert(forest_scene != null, "Emerald Forest scene must load for the HUD integration test.")
+	var forest := forest_scene.instantiate() as Node2D
+	root.add_child(forest)
+	await process_frame
+	var forest_spawner := forest.get_node("BossSpawner") as BossEncounterSpawner
+	var forest_boss_label := forest.get_node("HUD/BossHealth") as Label
+	assert(forest_spawner.boss != null, "Emerald Forest must spawn Thornmother Vire in a fresh encounter.")
+	assert(forest_boss_label.text.count("■") == forest_spawner.boss.max_health,
+		"Emerald Forest HUD must display the guardian's full health immediately after scene initialization.")
+	forest.queue_free()
+	await process_frame
+	print("PASS: Boss encounter spawner forwards initial health and defeat signals; Emerald Forest HUD initializes correctly.")
 	quit(0)
