@@ -279,6 +279,8 @@ static func projectile_speed_for_move(move_name: String) -> float:
 
 static func hazard_count_for_move(move_name: String) -> int:
 	var move := move_name.to_lower()
+	if move.contains("lane_eruption"):
+		return 5
 	if move.contains("paired_rings"):
 		return 2
 	if move.contains("falling_debris"):
@@ -634,6 +636,9 @@ static func hazard_offset_for_move(move_name: String, index: int, count: int, sp
 		return Vector2.ZERO
 	var move := move_name.to_lower()
 	var centered_index := float(index) - float(count - 1) * 0.5
+	if move == "lane_eruption":
+		var vertical_offset := -32.0 if index % 2 == 0 else 32.0
+		return Vector2(centered_index * spacing, vertical_offset)
 	if _contains_any(move, ["root", "tendril", "spore"]):
 		var vertical_step := 42.0 if index % 2 == 0 else -42.0
 		return Vector2(centered_index * spacing, vertical_step)
