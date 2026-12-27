@@ -30,6 +30,7 @@ func _ready() -> void:
 	var ambience = preload("res://scripts/region_ambience.gd").new()
 	ambience.region_id = region_id
 	ambience.follow_target = player
+	ambience.name = "BiomeAmbience"
 	add_child(ambience)
 	if RegionProgression.has_pending_spawn:
 		player.global_position = RegionProgression.consume_pending_spawn()
