@@ -95,6 +95,7 @@ var start_x: float = 0.0
 var target: Node2D
 var flank_side: float = -1.0
 var flank_target_instance_id: int = 0
+var attack_warning: Polygon2D
 var hurt_flash_timer: float = 0.0
 var knockback_timer: float = 0.0
 var attack_state: AttackState = AttackState.READY
@@ -139,10 +140,48 @@ func _ready() -> void:
 	_apply_alert_profile()
 	_apply_combat_approach_profile()
 	add_to_group("common_enemies")
+	_create_attack_warning()
 	$ContactArea.body_entered.connect(_on_contact_body_entered)
 
 static func is_target_in_attack_lane(enemy_position: Vector2, target_position: Vector2, horizontal_range: float, vertical_tolerance: float = 54.0) -> bool:
 	return absf(target_position.x - enemy_position.x) <= horizontal_range and absf(target_position.y - enemy_position.y) <= vertical_tolerance
+
+static func attack_warning_polygon(horizontal_range: float) -> PackedVector2Array:
+	var length := clampf(horizontal_range - 18.0, 28.0, 110.0)
+	return PackedVector2Array([
+		Vector2(0.0, -4.0), Vector2(length, -4.0),
+		Vector2(length, -10.0), Vector2(length + 12.0, 0.0),
+		Vector2(length, 10.0), Vector2(length, 4.0), Vector2(0.0, 4.0)
+	])
+
+static func attack_warning_color(enemy_identifier: String) -> Color:
+	match enemy_identifier:
+		"PolarityDrone":
+			return Color(0.35, 0.82, 1.0, 0.9)
+		"FrostRam":
+			return Color(0.62, 0.9, 1.0, 0.92)
+		_:
+			return Color(1.0, 0.68, 0.22, 0.88)
+
+func _create_attack_warning() -> void:
+	attack_warning = Polygon2D.new()
+	attack_warning.name = "AttackDirectionWarning"
+	attack_warning.z_index = 3
+	attack_warning.polygon = attack_warning_polygon(attack_range)
+	attack_warning.color = attack_warning_color(String(name))
+	attack_warning.visible = false
+	add_child(attack_warning)
+
+func _update_attack_warning_visual() -> void:
+	if not is_instance_valid(attack_warning):
+		return
+	var is_winding_up := attack_state == AttackState.WINDUP
+	attack_warning.visible = is_winding_up
+	if is_winding_up:
+		attack_warning.polygon = attack_warning_polygon(attack_range)
+		attack_warning.position = Vector2(float(direction) * 24.0, -8.0)
+		attack_warning.scale = Vector2(float(direction), 1.0)
+		attack_warning.color = attack_warning_color(String(name))
 
 func _physics_process(delta: float) -> void:
 	_update_target_state(get_tree().get_first_node_in_group("player") as Node2D)
@@ -231,6 +270,7 @@ func _physics_process(delta: float) -> void:
 		visual.modulate = Color(0.42, 0.86, 1.0, 1.0)
 	elif attack_state == AttackState.WINDUP:
 		visual.modulate = Color(1.0, 0.78, 0.28, 1.0)
+	_update_attack_warning_visual()
 
 func _try_start_sentinel_guard() -> void:
 	if String(name) != "SkySentinel" or not is_instance_valid(target):
@@ -322,6 +362,7 @@ func _start_attack() -> void:
 	attack_lunges_remaining = 2 if attack_pattern == AttackPattern.DOUBLE else 1
 	attack_timer = attack_windup
 	velocity.x = 0.0
+	_update_attack_warning_visual()
 	if String(name) == "PolarityDrone":
 		visual.modulate = Color(0.42, 0.86, 1.0, 1.0)
 	elif String(name) == "FrostRam":
