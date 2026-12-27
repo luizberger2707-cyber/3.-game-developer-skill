@@ -7,6 +7,18 @@ var panel: PanelContainer
 var list: VBoxContainer
 var summary: Label
 
+static func format_gate_hint(gate: String) -> String:
+	var requirements: Array[String] = []
+	for requirement in gate.split("/"):
+		var ability := str(requirement).strip_edges()
+		if not ability.is_empty():
+			requirements.append(ability)
+	if requirements.is_empty():
+		return ""
+	if requirements.size() == 1:
+		return requirements[0]
+	return "um destes: " + " ou ".join(requirements)
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 30
@@ -155,5 +167,5 @@ func _refresh() -> void:
 		route_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		route_row.text = "%s  %s → %s  •  %s" % [LocaleManager.tr_key("map_open") if is_open else LocaleManager.tr_key("map_sealed"), from_name, to_name, route_type]
 		if not is_open and not gate.is_empty():
-			route_row.text += "  •  " + (LocaleManager.tr_key("map_requires") % gate)
+			route_row.text += "  •  " + (LocaleManager.tr_key("map_requires") % format_gate_hint(gate))
 		list.add_child(route_row)
