@@ -412,6 +412,12 @@ func _handle_combat() -> void:
 	if Input.is_action_just_pressed("attack") and attack_cooldown_timer <= 0.0 and dash_timer <= 0.0:
 		_start_attack()
 
+static func aerial_finisher_rebound_velocity(current_velocity: Vector2, attack_facing: int, rebound_speed: float = -340.0, horizontal_boost: float = 55.0) -> Vector2:
+	var safe_facing := 1 if attack_facing >= 0 else -1
+	var upward_speed := clampf(rebound_speed, -520.0, -220.0)
+	var boost := clampf(horizontal_boost, 0.0, 100.0)
+	return Vector2(clampf(current_velocity.x + float(safe_facing) * boost, -move_toward(0.0, 520.0, 520.0), 520.0), minf(current_velocity.y, upward_speed))
+
 static func combo_display_text(step: int) -> String:
 	if step <= 0:
 		return ""
@@ -470,8 +476,13 @@ func _check_attack_hits() -> void:
 		if target.has_method("take_damage"):
 			hit_targets.append(target)
 			target.take_damage(active_attack_damage, facing)
-			if combo_step == 3 and active_attack_airborne and target.has_method("apply_aerial_combo_finisher"):
-				target.apply_aerial_combo_finisher(facing)
+			if combo_step == 3 and active_attack_airborne:
+				if target.has_method("apply_aerial_combo_finisher"):
+					target.apply_aerial_combo_finisher(facing)
+				velocity = aerial_finisher_rebound_velocity(velocity, facing)
+				body_visual.modulate = Color(0.52, 0.9, 1.0, 1.0)
+				var rebound_tween := create_tween()
+				rebound_tween.tween_property(body_visual, "modulate", Color.WHITE, 0.18)
 			elif combo_step == 3 and target.has_method("apply_combo_finisher"):
 				target.apply_combo_finisher(facing)
 	for area in attack_area.get_overlapping_areas():
