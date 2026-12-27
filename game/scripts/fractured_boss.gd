@@ -17,6 +17,7 @@ var timer: float = 1.0
 var facing: int = -1
 var target: Node2D
 var defeated_once: bool = false
+var phase_transitioning: bool = false
 var attack_cooldown: float = 0.0
 var attack_index: int = 0
 var current_move: String = ""
@@ -240,6 +241,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 1500.0 * delta)
 			if timer <= 0.0:
 				state = "idle"
+				phase_transitioning = false
 				attack_index += 1
 				attack_cooldown = maxf(0.35, 1.05 - 0.12 * float(phase - 1))
 				attack_area.set_deferred("monitoring", false)
@@ -411,7 +413,7 @@ func _damage_overlapping_targets() -> void:
 		var damage := 2 if phase >= 2 and current_move.contains("slam") else 1
 		body.take_damage(damage, global_position)
 func take_damage(amount: int, attack_direction: int) -> void:
-	if defeated_once or amount <= 0: return
+	if defeated_once or phase_transitioning or amount <= 0: return
 	health = maxi(0, health - amount)
 	health_changed.emit(health, max_health)
 	if health <= 0:
@@ -425,6 +427,7 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	var next_phase := mini(phase_count, 1 + int((1.0 - float(health) / float(max_health)) * float(phase_count)))
 	if next_phase > phase:
 		phase = next_phase
+		phase_transitioning = true
 		attack_index = 0
 		previous_move = ""
 		previous_family = ""
