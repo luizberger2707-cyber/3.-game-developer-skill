@@ -283,7 +283,10 @@ func _run_tests() -> void:
 	hit_guard.hit_targets.clear()
 	assert(hit_guard._register_target_hit(12345), "A new attack should allow a fresh hit")
 	hit_guard.free()
+	var boss_index := 0
 	for boss_id in BossRosterData.all_ids():
+		boss_index += 1
+		print("BOSS_SMOKE_PROGRESS %d/40: %s" % [boss_index, boss_id])
 		var definition: Dictionary = BossRosterData.get_boss(boss_id)
 		assert(not definition.is_empty())
 		assert(int(definition.hp) >= 10)
@@ -306,7 +309,10 @@ func _run_tests() -> void:
 		await process_frame
 	assert(DialogueCatalog.all_ids().size() == 25, "Expected 25 NPC definitions")
 	assert(ResourceLoader.exists("res://scenes/quest_objective.tscn"), "Missing quest objective scene")
+	var npc_index := 0
 	for npc_id in DialogueCatalog.all_ids():
+		npc_index += 1
+		print("NPC_SMOKE_PROGRESS %d/25: %s" % [npc_index, npc_id])
 		for state_index in range(6):
 			assert(not DialogueCatalog.line_for(npc_id, state_index).is_empty(), "Missing NPC line")
 		var npc_path := "res://scenes/npcs/%s.tscn" % npc_id
