@@ -40,9 +40,9 @@ static func quest_summary_lines(definition: Dictionary, state: Dictionary) -> Pa
 			if not objective_value is Dictionary:
 				continue
 			var objective: Dictionary = objective_value
-			var objective_description := str(objective.get("description", objective.get("id", "Objetivo")))
-			var required := maxi(1, int(objective.get("required", 1)))
-			lines.append("• %s (0/%d)" % [objective_description, required])
+			var available_objective_description := str(objective.get("description", objective.get("id", "Objetivo")))
+			var available_required := maxi(1, int(objective.get("required", 1)))
+			lines.append("• %s (0/%d)" % [available_objective_description, available_required])
 	var reward: Dictionary = definition.get("reward", {})
 	var currency_reward := maxi(0, int(reward.get("currency", 0)))
 	if currency_reward > 0:
