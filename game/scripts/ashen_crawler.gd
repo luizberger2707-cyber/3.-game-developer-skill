@@ -110,6 +110,13 @@ var investigate_timer: float = 0.0
 var sentinel_guard_windup_timer: float = 0.0
 var sentinel_guard_timer: float = 0.0
 var sentinel_guard_cooldown_timer: float = 1.8
+var anchor_guard_windup_timer: float = 0.0
+var anchor_guard_timer: float = 0.0
+var anchor_guard_cooldown_timer: float = 1.2
+const ANCHOR_GUARD_WINDUP := 0.42
+const ANCHOR_GUARD_DURATION := 0.48
+const ANCHOR_GUARD_COOLDOWN := 3.2
+const ANCHOR_GUARD_RANGE := 118.0
 const SENTINEL_GUARD_WINDUP := 0.34
 const SENTINEL_GUARD_DURATION := 0.62
 const SENTINEL_GUARD_COOLDOWN := 4.4
@@ -146,8 +153,15 @@ func _physics_process(delta: float) -> void:
 			sentinel_guard_timer = SENTINEL_GUARD_DURATION
 	sentinel_guard_timer = maxf(sentinel_guard_timer - delta, 0.0)
 	sentinel_guard_cooldown_timer = maxf(sentinel_guard_cooldown_timer - delta, 0.0)
+	if anchor_guard_windup_timer > 0.0:
+		anchor_guard_windup_timer = maxf(anchor_guard_windup_timer - delta, 0.0)
+		if anchor_guard_windup_timer <= 0.0:
+			anchor_guard_timer = ANCHOR_GUARD_DURATION
+	anchor_guard_timer = maxf(anchor_guard_timer - delta, 0.0)
+	anchor_guard_cooldown_timer = maxf(anchor_guard_cooldown_timer - delta, 0.0)
 	_try_start_sentinel_guard()
-	if is_instance_valid(target) and knockback_timer <= 0.0 and sentinel_guard_timer <= 0.0 and sentinel_guard_windup_timer <= 0.0 and attack_state == AttackState.READY and attack_cooldown_timer <= 0.0:
+	_try_start_anchor_guard()
+	if is_instance_valid(target) and knockback_timer <= 0.0 and sentinel_guard_timer <= 0.0 and sentinel_guard_windup_timer <= 0.0 and anchor_guard_timer <= 0.0 and anchor_guard_windup_timer <= 0.0 and attack_state == AttackState.READY and attack_cooldown_timer <= 0.0:
 		if is_target_in_attack_lane(global_position, target.global_position, attack_range) and _has_group_attack_priority():
 			_start_attack()
 	if knockback_timer > 0.0 or not is_on_floor():
@@ -159,7 +173,7 @@ func _physics_process(delta: float) -> void:
 		knockback_timer = maxf(knockback_timer - delta, 0.0)
 		velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 	else:
-		if sentinel_guard_timer > 0.0 or sentinel_guard_windup_timer > 0.0:
+		if sentinel_guard_timer > 0.0 or sentinel_guard_windup_timer > 0.0 or anchor_guard_timer > 0.0 or anchor_guard_windup_timer > 0.0:
 			velocity.x = 0.0
 		elif _advance_attack_state(delta):
 			pass
@@ -192,6 +206,10 @@ func _physics_process(delta: float) -> void:
 		visual.modulate = Color(0.42, 0.86, 1.0, 1.0)
 	elif sentinel_guard_windup_timer > 0.0:
 		visual.modulate = Color(1.0, 0.78, 0.28, 1.0)
+	elif anchor_guard_timer > 0.0:
+		visual.modulate = Color(0.55, 0.92, 0.72, 1.0)
+	elif anchor_guard_windup_timer > 0.0:
+		visual.modulate = Color(1.0, 0.68, 0.3, 1.0)
 	elif hurt_flash_timer <= 0.0 and attack_state != AttackState.WINDUP:
 		visual.modulate = Color.WHITE
 	elif attack_state == AttackState.WINDUP and String(name) == "PolarityDrone":
@@ -211,6 +229,22 @@ func _try_start_sentinel_guard() -> void:
 	sentinel_guard_windup_timer = SENTINEL_GUARD_WINDUP
 	sentinel_guard_cooldown_timer = SENTINEL_GUARD_COOLDOWN
 	visual.modulate = Color(1.0, 0.78, 0.28, 1.0)
+
+static func is_front_guard_hit(enemy_facing: int, incoming_attack_direction: int) -> bool:
+	return signi(incoming_attack_direction) == -signi(enemy_facing) and enemy_facing != 0
+
+func _try_start_anchor_guard() -> void:
+	if String(name) != "AnchorGuard" or not is_instance_valid(target):
+		return
+	if anchor_guard_cooldown_timer > 0.0 or anchor_guard_timer > 0.0 or anchor_guard_windup_timer > 0.0:
+		return
+	if attack_state != AttackState.READY or knockback_timer > 0.0:
+		return
+	if global_position.distance_to(target.global_position) > ANCHOR_GUARD_RANGE:
+		return
+	anchor_guard_windup_timer = ANCHOR_GUARD_WINDUP
+	anchor_guard_cooldown_timer = ANCHOR_GUARD_COOLDOWN
+	visual.modulate = Color(1.0, 0.68, 0.3, 1.0)
 
 func _apply_attack_profile() -> void:
 	var profile: Dictionary = ATTACK_PROFILES.get(String(name), {})
@@ -419,6 +453,12 @@ func take_damage(amount: int, attack_direction: int) -> void:
 	if sentinel_guard_timer > 0.0:
 		hurt_flash_timer = 0.08
 		visual.modulate = Color(0.7, 0.94, 1.0, 1.0)
+		return
+	if anchor_guard_windup_timer > 0.0:
+		anchor_guard_windup_timer = 0.0
+	if anchor_guard_timer > 0.0 and is_front_guard_hit(direction, attack_direction):
+		hurt_flash_timer = 0.08
+		visual.modulate = Color(0.72, 1.0, 0.82, 1.0)
 		return
 	health = maxi(health - amount, 0)
 	attack_state = AttackState.READY
