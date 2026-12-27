@@ -74,6 +74,7 @@ var last_known_target_position: Vector2 = Vector2.ZERO
 var has_last_known_target_position: bool = false
 var investigate_timer: float = 0.0
 @export var investigate_duration: float = 2.2
+@export var alert_hearing_range: float = 190.0
 
 @onready var visual: Polygon2D = $Visual
 
@@ -249,9 +250,28 @@ func _update_target_state(candidate: Node2D) -> void:
 		last_known_target_position = candidate.global_position
 		has_last_known_target_position = true
 		investigate_timer = 0.0
+		_alert_nearby_enemies(candidate.global_position)
 	if is_instance_valid(target):
 		direction = 1 if target.global_position.x > global_position.x else -1
 		visual.scale.x = absf(visual.scale.x) * float(direction)
+
+static func is_within_alert_range(enemy_position: Vector2, alert_position: Vector2, hearing_range: float) -> bool:
+	return enemy_position.distance_to(alert_position) <= hearing_range
+
+func _alert_nearby_enemies(alert_position: Vector2) -> void:
+	for node in get_tree().get_nodes_in_group("common_enemies"):
+		if node == self or not is_instance_valid(node):
+			continue
+		if node is AshenCrawler:
+			(node as AshenCrawler).receive_alert(alert_position)
+
+func receive_alert(alert_position: Vector2) -> bool:
+	if is_instance_valid(target) or not is_within_alert_range(global_position, alert_position, alert_hearing_range):
+		return false
+	last_known_target_position = alert_position
+	has_last_known_target_position = true
+	investigate_timer = maxf(investigate_timer, investigate_duration)
+	return true
 
 func take_damage(amount: int, attack_direction: int) -> void:
 	if health <= 0:
