@@ -689,6 +689,10 @@ static func hazard_spacing_for_phase(move_name: String, phase_number: int) -> fl
 	return hazard_spacing_for_move(move_name) * phase_scale
 
 static func signature_hazard_offset(boss_identifier: String, move_name: String, index: int, count: int, spacing: float) -> Vector2:
+	if boss_identifier == "root_beneath_roots" and move_name == "delayed_tendril" and count == 3:
+		var centered_tendril := float(index) - 1.0
+		var vertical_step := 58.0 if index == 1 else -24.0
+		return Vector2(centered_tendril * spacing * 1.35, vertical_step)
 	if boss_identifier == "glasswing_matriarch" and move_name == "glass_columns" and count > 1:
 		var centered_lane := float(index) - float(count - 1) * 0.5
 		return Vector2(centered_lane * spacing * 0.35, centered_lane * 64.0)

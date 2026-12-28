@@ -21,6 +21,10 @@ func _run_tests() -> void:
 	projectile.queue_free()
 	damage_dummy.queue_free()
 	await process_frame
+	assert(FracturedBoss.signature_hazard_offset("root_beneath_roots", "delayed_tendril", 0, 3, 150.0) == Vector2(-202.5, -24.0), "Root Beneath Roots should stagger the left tendril")
+	assert(FracturedBoss.signature_hazard_offset("root_beneath_roots", "delayed_tendril", 1, 3, 150.0) == Vector2(0.0, 58.0), "Root Beneath Roots should raise the center tendril")
+	assert(FracturedBoss.signature_hazard_offset("root_beneath_roots", "delayed_tendril", 2, 3, 150.0) == Vector2(202.5, -24.0), "Root Beneath Roots should mirror the right tendril")
+	assert(FracturedBoss.signature_hazard_offset("mire_matron", "delayed_tendril", 0, 3, 150.0) == FracturedBoss.hazard_offset_for_move("delayed_tendril", 0, 3, 150.0), "Tendril staggering should remain exclusive to Root Beneath Roots")
 	assert(FracturedBoss.hazard_count_for_move("sound_lanes") == 3, "Lane attacks should cover multiple positions")
 	assert(FracturedBoss.hazard_count_for_move("glass_columns") == 3, "Column attacks should cover multiple positions")
 	assert(FracturedBoss.hazard_count_for_move("silence_pillar") == 3, "Silent Choir should create three staggered silence pillars")
