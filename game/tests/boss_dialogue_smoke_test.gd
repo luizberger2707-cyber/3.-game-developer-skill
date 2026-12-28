@@ -28,6 +28,13 @@ func _run_tests() -> void:
 	assert(FracturedBoss.signature_hazard_offset("silent_choir", "silence_pillar", 1, 3, 105.0) == Vector2(0.0, -54.0), "Middle silence pillar should occupy the upper-center stagger")
 	assert(FracturedBoss.signature_hazard_offset("glasswing_matriarch", "silence_pillar", 0, 3, 105.0) == FracturedBoss.hazard_offset_for_move("silence_pillar", 0, 3, 105.0), "Silence pillar layout should remain exclusive to Silent Choir")
 	assert(FracturedBoss.hazard_count_for_move("sound_ring") == 1, "Ring attacks should create one centered hazard")
+	assert(FracturedBoss.signature_hazard_count("cinder_sovereign", "vent_burst") == 3, "Cinder Sovereign Vent Burst should create three distinct vent zones")
+	assert(FracturedBoss.signature_hazard_count("ashen_warden", "vent_burst") == 1, "Vent Burst formation should remain exclusive to Cinder Sovereign")
+	assert(FracturedBoss.signature_hazard_offset("cinder_sovereign", "vent_burst", 0, 3, 100.0) == Vector2(-82.0, 28.0), "First Cinder vent should occupy the lower-left lane")
+	assert(FracturedBoss.signature_hazard_offset("cinder_sovereign", "vent_burst", 1, 3, 100.0) == Vector2(0.0, -28.0), "Second Cinder vent should occupy the upper-center lane")
+	assert(FracturedBoss.signature_hazard_offset("cinder_sovereign", "vent_burst", 2, 3, 100.0) == Vector2(82.0, 28.0), "Third Cinder vent should occupy the lower-right lane")
+	assert(FracturedBoss.signature_hazard_offset("ashen_warden", "vent_burst", 0, 3, 100.0) == FracturedBoss.hazard_offset_for_move("vent_burst", 0, 3, 100.0), "Cinder vent layout should not affect other bosses")
+
 	assert(FracturedBoss.hazard_count_for_move("paired_rings") == 2, "Paired ring attacks should create two staged hazards")
 	assert(FracturedBoss.projectile_count_for_move("seed_fan") == 3, "Fan attacks should spawn a spread")
 	assert(FracturedBoss.projectile_count_for_move("line_projectile") == 1, "Line attacks should spawn one projectile")
