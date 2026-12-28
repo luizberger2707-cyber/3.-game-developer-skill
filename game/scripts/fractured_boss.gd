@@ -524,6 +524,10 @@ func _physics_process(delta: float) -> void:
 				var current_target := target as CharacterBody2D
 				if current_target.global_position.distance_to(global_position) <= 420.0:
 					current_target.velocity = reverse_current_velocity(current_target.velocity, current_target.global_position.x, global_position.x)
+			if boss_id == "prime_anchor" and current_move == "anchor_pulse" and target is CharacterBody2D:
+				var anchored_target := target as CharacterBody2D
+				if anchored_target.global_position.distance_to(global_position) <= 320.0:
+					anchored_target.velocity = anchor_field_velocity(anchored_target.velocity, 320.0 * delta)
 			_damage_overlapping_targets()
 			if timer <= 0.0:
 				attack_area.set_deferred("monitoring", false)
@@ -862,6 +866,9 @@ static func signature_swap_destination(boss_identifier: String, move_name: Strin
 	var direction := 1.0 if facing_direction >= 0 else -1.0
 	var distance := 135.0 + 20.0 * float(clampi(phase_number - 1, 0, 3))
 	return target_position + Vector2(direction * distance, 0.0)
+
+static func anchor_field_velocity(current_velocity: Vector2, damping: float = 320.0) -> Vector2:
+	return Vector2(move_toward(current_velocity.x, 0.0, maxf(damping, 0.0)), current_velocity.y)
 
 static func reverse_current_velocity(current_velocity: Vector2, target_x: float, boss_x: float, current_strength: float = 220.0) -> Vector2:
 	var direction := signf(target_x - boss_x)
