@@ -263,6 +263,11 @@ static func signature_projectile_spread(boss_identifier: String, move_name: Stri
 		return 0.42
 	return projectile_spread_for_move(move_name)
 
+static func signature_projectile_speed(boss_identifier: String, move_name: String) -> float:
+	if boss_identifier == "unwritten_bishop" and move_name == "glass_beam":
+		return 520.0
+	return projectile_speed_for_move(move_name)
+
 static func signature_projectile_offset(boss_identifier: String, move_name: String, projectile_index: int, projectile_total: int) -> Vector2:
 	if boss_identifier == "first_architect" and move_name == "projectile_grid":
 		var lane := float(projectile_index) - float(projectile_total - 1) * 0.5
@@ -757,7 +762,7 @@ func _spawn_projectiles() -> void:
 			continue
 		var spread_index := float(index) - float(projectile_count - 1) * 0.5
 		projectile.direction = base_direction.rotated(spread_index * signature_projectile_spread(boss_id, current_move))
-		projectile.speed = projectile_speed_for_move(current_move)
+		projectile.speed = signature_projectile_speed(boss_id, current_move)
 		parent.add_child(projectile)
 		var lane_offset := signature_projectile_offset(boss_id, current_move, index, projectile_count)
 		projectile.global_position = global_position + Vector2(float(facing) * 42.0, -18.0) + lane_offset
