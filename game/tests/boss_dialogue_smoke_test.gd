@@ -21,6 +21,12 @@ func _run_tests() -> void:
 	projectile.queue_free()
 	damage_dummy.queue_free()
 	await process_frame
+	assert(FracturedBoss.hazard_count_for_move("cloud_gap") == 4, "Mire Matron should create four hazards around a readable central gap")
+	assert(FracturedBoss.signature_hazard_offset("mire_matron", "cloud_gap", 0, 4, 150.0) == Vector2(-180.0, -42.0), "Cloud Gap should place its first warning in the upper-left pocket")
+	assert(FracturedBoss.signature_hazard_offset("mire_matron", "cloud_gap", 1, 4, 150.0) == Vector2(-180.0, 42.0), "Cloud Gap should pair the lower-left pocket")
+	assert(FracturedBoss.signature_hazard_offset("mire_matron", "cloud_gap", 2, 4, 150.0) == Vector2(180.0, -42.0), "Cloud Gap should mirror the upper-right pocket")
+	assert(FracturedBoss.signature_hazard_offset("mire_matron", "cloud_gap", 3, 4, 150.0) == Vector2(180.0, 42.0), "Cloud Gap should mirror the lower-right pocket")
+	assert(FracturedBoss.signature_hazard_offset("mire_matron", "sound_lanes", 0, 4, 150.0) == FracturedBoss.hazard_offset_for_move("sound_lanes", 0, 4, 150.0), "Cloud Gap formation should remain exclusive to Mire Matron")
 	assert(FracturedBoss.hazard_count_for_move("sound_lanes") == 3, "Lane attacks should cover multiple positions")
 	assert(FracturedBoss.hazard_count_for_move("glass_columns") == 3, "Column attacks should cover multiple positions")
 	assert(FracturedBoss.hazard_count_for_move("silence_pillar") == 3, "Silent Choir should create three staggered silence pillars")
