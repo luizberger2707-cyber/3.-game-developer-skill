@@ -71,6 +71,10 @@ func _run_tests() -> void:
 	assert(FracturedBoss.signature_swap_destination("forgeheart_twin", "active_swap", Vector2(500.0, 240.0), 1, 1) == Vector2(635.0, 240.0), "Forgeheart Twin should swap to the far side of the target")
 	assert(FracturedBoss.signature_swap_destination("forgeheart_twin", "active_swap", Vector2(500.0, 240.0), -1, 2) == Vector2(345.0, 240.0), "Forgeheart Twin swap should mirror correctly when facing left and scale by phase")
 	assert(FracturedBoss.signature_swap_destination("capless_king", "active_swap", Vector2(500.0, 240.0), 1, 1) == Vector2(500.0, 240.0), "Active Swap should remain exclusive to Forgeheart Twin")
+	assert(FracturedBoss.leviathan_wreck_shift_destination(Vector2(300.0, 40.0), 1, 1) == Vector2(150.0, 28.0), "Leviathan wreck shift should appear behind the target")
+	assert(FracturedBoss.leviathan_wreck_shift_destination(Vector2(300.0, 40.0), -1, 1) == Vector2(450.0, 28.0), "Leviathan wreck shift should mirror its landing side")
+	assert(FracturedBoss.leviathan_wreck_shift_destination(Vector2(300.0, 40.0), 1, 3) == Vector2(114.0, 28.0), "Leviathan wreck shift should expand its landing distance in later phases")
+
 	assert(FracturedBoss.signature_attack_velocity("salt_archivist", "marked_burrow", 1, 100.0) == 0.0, "Marked burrow dash should remain exclusive to Dune Cartographer")
 	assert(FracturedBoss.attack_reach_scale_for_phase(9) == 1.28, "Attack reach should remain capped beyond the final phase")
 	assert(BossHazard.telegraph_for_phase(0.68, 1) == 0.68, "First phase arena hazard should keep base warning time")
