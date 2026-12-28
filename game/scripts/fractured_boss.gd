@@ -524,6 +524,10 @@ func _physics_process(delta: float) -> void:
 				var current_target := target as CharacterBody2D
 				if current_target.global_position.distance_to(global_position) <= 420.0:
 					current_target.velocity = reverse_current_velocity(current_target.velocity, current_target.global_position.x, global_position.x)
+			if boss_id == "seraph_broken_lift" and current_move == "crosswind" and target is CharacterBody2D:
+				var wind_target := target as CharacterBody2D
+				if wind_target.global_position.distance_to(global_position) <= 380.0:
+					wind_target.velocity = crosswind_velocity(wind_target.velocity, wind_target.global_position.x, global_position.x, delta)
 			_damage_overlapping_targets()
 			if timer <= 0.0:
 				attack_area.set_deferred("monitoring", false)
@@ -874,6 +878,12 @@ static func polarity_pull_velocity(current_velocity: Vector2, target_x: float, b
 	if is_zero_approx(direction):
 		return current_velocity
 	return Vector2(move_toward(current_velocity.x, direction * pull_strength, pull_strength), current_velocity.y)
+
+static func crosswind_velocity(current_velocity: Vector2, target_x: float, boss_x: float, delta: float, wind_speed: float = 210.0, acceleration: float = 900.0) -> Vector2:
+	var wind_direction := signf(target_x - boss_x)
+	if is_zero_approx(wind_direction):
+		return current_velocity
+	return Vector2(move_toward(current_velocity.x, wind_direction * wind_speed, maxf(0.0, acceleration) * maxf(0.0, delta)), current_velocity.y)
 
 static func incoming_damage_multiplier(boss_identifier: String, move_name: String, boss_state: String) -> float:
 	if boss_state == "attack":
