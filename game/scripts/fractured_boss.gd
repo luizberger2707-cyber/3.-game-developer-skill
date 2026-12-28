@@ -254,11 +254,15 @@ static func signature_projectile_returns(boss_identifier: String, move_name: Str
 	return boss_identifier == "salt_archivist" and move_name == "orb_return"
 
 static func signature_projectile_count(boss_identifier: String, move_name: String) -> int:
+	if boss_identifier == "ashas_regret" and move_name == "memory_orb":
+		return 3
 	if boss_identifier == "mycella_shared_crown" and move_name == "spore_orb":
 		return 3
 	return projectile_count_for_move(move_name)
 
 static func signature_projectile_spread(boss_identifier: String, move_name: String) -> float:
+	if boss_identifier == "ashas_regret" and move_name == "memory_orb":
+		return 0.48
 	if boss_identifier == "mycella_shared_crown" and move_name == "spore_orb":
 		return 0.42
 	return projectile_spread_for_move(move_name)
