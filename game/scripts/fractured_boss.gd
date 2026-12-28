@@ -327,6 +327,8 @@ static func telegraph_duration_for_move(move_name: String, phase_number: int) ->
 	return maxf(0.42, base - 0.08 * float(maxi(0, phase_number - 1)))
 
 static func attack_duration_for_move(move_name: String, phase_number: int) -> float:
+	if move_name == "deck_tilt":
+		return 0.9 + 0.04 * float(maxi(0, phase_number - 1))
 	var base := 0.5
 	match move_family(move_name):
 		"rush": base = 0.38
@@ -524,6 +526,11 @@ func _physics_process(delta: float) -> void:
 				var current_target := target as CharacterBody2D
 				if current_target.global_position.distance_to(global_position) <= 420.0:
 					current_target.velocity = reverse_current_velocity(current_target.velocity, current_target.global_position.x, global_position.x)
+			if boss_id == "drowned_captain" and current_move == "deck_tilt" and target is CharacterBody2D:
+				var deck_target := target as CharacterBody2D
+				if deck_target.global_position.distance_to(global_position) <= 420.0:
+					var tilt_elapsed := attack_duration_for_move(current_move, phase) - timer
+					deck_target.velocity = deck_tilt_velocity(deck_target.velocity, tilt_elapsed, delta)
 			_damage_overlapping_targets()
 			if timer <= 0.0:
 				attack_area.set_deferred("monitoring", false)
@@ -868,6 +875,12 @@ static func reverse_current_velocity(current_velocity: Vector2, target_x: float,
 	if is_zero_approx(direction):
 		return current_velocity
 	return Vector2(move_toward(current_velocity.x, direction * current_strength, current_strength), current_velocity.y)
+
+static func deck_tilt_velocity(current_velocity: Vector2, elapsed: float, delta: float, wind_speed: float = 155.0, acceleration: float = 700.0) -> Vector2:
+	var sway := sin(maxf(0.0, elapsed) * 6.0)
+	if absf(sway) < 0.12:
+		return current_velocity
+	return Vector2(move_toward(current_velocity.x, signf(sway) * wind_speed, maxf(0.0, acceleration) * maxf(0.0, delta)), current_velocity.y)
 
 static func polarity_pull_velocity(current_velocity: Vector2, target_x: float, boss_x: float, pull_strength: float = 260.0) -> Vector2:
 	var direction := signf(boss_x - target_x)
